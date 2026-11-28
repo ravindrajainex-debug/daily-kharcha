@@ -833,8 +833,8 @@ function salesPeriodSummary(records,prefix){
  const yearly=accepted.filter(x=>(x.order_date||'').slice(0,4)===year);
  return 'Monthly Sales ('+month+'): '+formatSales(monthly)+' | Yearly Sales ('+year+'): '+formatSales(yearly)+' | All-time Sales: '+formatSales(accepted);
 }
-for(const id of ['employeeSalesMonth','employeeSalesYear'])$(id).addEventListener('change',refreshEmployeeCumulativeSales);
-for(const id of ['orderSalesMonth','orderSalesYear'])$(id).addEventListener('change',refreshOrderCumulativeSales);
+$('employeeSalesMonth').addEventListener('change',()=>{   if($('employeeSalesMonth').value){     $('employeeSalesYear').value=$('employeeSalesMonth').value.split('-')[0];   }   refreshEmployeeCumulativeSales(); }); $('employeeSalesYear').addEventListener('change',refreshEmployeeCumulativeSales);
+$('orderSalesMonth').addEventListener('change',()=>{   if($('orderSalesMonth').value){     $('orderSalesYear').value=$('orderSalesMonth').value.split('-')[0];   }   refreshOrderCumulativeSales(); }); $('orderSalesYear').addEventListener('change',refreshOrderCumulativeSales);
 let incentiveRates=new Map();
 let incentiveFixedAmounts=new Map();
 let incentiveVisible=new Map();
