@@ -731,8 +731,8 @@ const orderReportColumns=[
  ['Client',x=>x.client_name],['Product',x=>x.product_name],['Code',x=>x.product_code],
  ['Qty',x=>x.quantity],['Per Piece (₹)',x=>x.unit_price],['GST Rate',x=>x.gst_rate==null?'—':x.gst_rate+'%'],['GST Type',x=>x.gst_mode],
  ['Basic Amount (Excl. GST ₹)',x=>orderBasicAmount(x)],['Total (Incl. GST ₹)',x=>x.order_value],['PO Number',x=>x.po_number],['Order Date',x=>x.order_date],
- ['Expected Delivery',x=>x.expected_delivery],['Approval',x=>x.approval_status],
- ['Delivery Status',x=>x.delivery_status],['Delivery Updated',x=>x.delivery_updated_at?new Date(x.delivery_updated_at).toLocaleString('en-IN'):'—'],
+ ['Expected Delivery',x=>x.expected_delivery],['Approval',x=>({accepted:'Accepted',pending:'Pending',rejected:'Rejected'}[x.approval_status]||x.approval_status||'—')],
+ ['Delivery Status',x=>({order_received:'Order Received',approval_pending:'Approval Pending',order_accepted:'Order Accepted',under_production:'Under Production / Processing',ready_for_dispatch:'Ready for Dispatch',dispatched:'Dispatched',in_transit:'In Transit',delivered:'Delivered',on_hold_delayed:'On Hold / Delayed',rejected:'Rejected'}[x.delivery_status]||x.delivery_status||'—')],['Delivery Updated',x=>x.delivery_updated_at?new Date(x.delivery_updated_at).toLocaleString('en-IN'):'—'],
  ['Delivery Remarks',x=>x.delivery_remarks],['Rejection Reason',x=>x.rejection_reason]
 ];
 async function getOrderReportRecords(){
