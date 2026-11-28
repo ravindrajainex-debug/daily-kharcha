@@ -65,9 +65,32 @@ main{max-width:1120px;margin:26px auto;padding:0 18px}.panel,.stat{background:wh
   cursor: pointer;
 }
 
+/* Colorful Order Action Buttons */
+
+#ordersRows button[data-order-edit] {
+  background: #2563eb;
+}
+
+#ordersRows button[data-order-review="accepted"] {
+  background: #15803d;
+}
+
+#ordersRows button[data-order-review="rejected"] {
+  background: #dc2626;
+}
+
+#ordersRows button[data-order-delivery] {
+  background: #7e22ce;
+}
+
+#ordersRows button[data-order-po] {
+  background: #c2410c;
+}
+
 #ordersRows button:hover {
-  background: #173b32;
-}</style>
+  filter: brightness(0.90);
+}
+</style>
 
 </head>
 <body>
