@@ -924,7 +924,7 @@ async function exportOrdersReport(format){
  try{
  const records=await getOrderReportRecords();if(!records.length)throw Error('No orders for selected employee.');
  const emp=$('orderReportEmployee').value==='all'?'All Employees':orderNames.get($('orderReportEmployee').value)||'Employee';
- const summary=orderReportSummary(records),company=activeCompany?.name||'Company';
+ const summary=orderReportSummary(records),company=||'Company';
  const date=new Date().toISOString().slice(0,10);
  if(format==='csv'){
  const safe=v=>{let x=String(v??'');if(/^[=+@\-\t\r]/.test(x))x="'"+x;return '"'+x.replace(/"/g,'""')+'"';};
@@ -1083,7 +1083,7 @@ $('sampleReportDownload').onclick=async()=>{
  try{
   const records=await getSampleReportRecords();if(!records.length){msg('sampleMessage','No records for selected employee.',true);return;}
   const name=$('sampleReportEmployee').value==='all'?'All Employees':sampleNames.get($('sampleReportEmployee').value)||'Employee';
-  const reportEmployeeNames=[...new Set(records.map(x=>sampleNames.get(x.employee_id)||'Employee'))].sort();const reportCompany=activeCompany?.name||'Company';
+  const reportEmployeeNames=[...new Set(records.map(x=>sampleNames.get(x.employee_id)||'Employee'))].sort();const reportCompany=||'Company';
   const headings=sampleReportColumns.map(c=>'<th>'+sampleReportCell(c[0])+'</th>').join('');
   const rows=records.map(x=>'<tr>'+sampleReportColumns.map(c=>'<td>'+sampleReportCell(c[1](x))+'</td>').join('')+'</tr>').join('');
   const html='<!doctype html><html><head><meta charset="utf-8"><title>Daily Kharcha Samples Report</title><style>body{font:12px Arial,sans-serif;padding:16px;color:#222}table{border-collapse:collapse;width:100%}th,td{border:1px solid #aaa;padding:5px;text-align:left;overflow-wrap:anywhere}th{background:#eee}h2{margin-bottom:4px}.toolbar{margin:12px 0}.toolbar button{padding:9px 16px;cursor:pointer}@page{size:297mm 210mm;margin:8mm}@media print{.toolbar{display:none}html,body{width:auto;margin:0;padding:0}table{width:100%;table-layout:fixed;font-size:9px}th,td{padding:3px;overflow-wrap:anywhere;word-break:break-word}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}}</style></head><body><h2>Daily Kharcha - Employee-wise Samples Report</h2><p><strong>Company:</strong> '+sampleReportCell(reportCompany)+' | <strong>Employee:</strong> '+sampleReportCell(name)+' | <strong>Report Date:</strong> '+new Date().toLocaleDateString('en-IN')+' | <strong>Total Records:</strong> '+records.length+'</p><p><strong>Employee Details:</strong> '+sampleReportCell(reportEmployeeNames.join(', '))+'</p><div class="toolbar"><button onclick="window.print()">Print / Save as PDF</button> <span>Open this downloaded file first, then print.</span></div><table><thead><tr>'+headings+'</tr></thead><tbody>'+rows+'</tbody></table></body></html>';
