@@ -1096,7 +1096,7 @@ $('sampleReportPrint').onclick=async()=>{
  try{
   const records=await getSampleReportRecords();if(!records.length){msg('sampleMessage','No records for selected employee.',true);return;}
   const csvCell=v=>{const value=String(v??'');const safe=/^[=+@\-\t\r]/.test(value)?"'"+value:value;return '"'+safe.replace(/"/g,'""')+'"';};
-  const csv='\uFEFF'+[sampleReportColumns.map(c=>csvCell(c[0])).join(','),...records.map(x=>sampleReportColumns.map(c=>csvCell(c[1](x))).join(','))].join('\r\n');
+const csv='\uFEFF'+[['Company',activeCompany?.company_name||'Company'],['Employee',$('sampleReportEmployee').value==='all'?'All Employees':sampleNames.get($('sampleReportEmployee').value)||'Employee'],['Report Date',new Date().toLocaleDateString('en-IN')],['Total Records',records.length]].map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n\r\n'+[sampleReportColumns.map(c=>csvCell(c[0])).join(','),...records.map(x=>sampleReportColumns.map(c=>csvCell(c[1](x))).join(','))].join('\r\n');
   downloadSampleFile(csv,'text/csv;charset=utf-8','Daily-Kharcha-Samples-'+new Date().toISOString().slice(0,10)+'.csv');
   msg('sampleMessage','Excel CSV download started.');
  }catch(e){msg('sampleMessage','CSV download failed: '+friendlyError(e),true);}finally{btn.disabled=false;}
