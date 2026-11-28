@@ -940,7 +940,7 @@ async function refreshEmployeeCumulativeSales(){
  const panel=$('employeeCumulativeSales'),show=ordersCanManage()&&!ordersCanReview();
  panel.classList.toggle('hidden',!show);if(!show)return;
  const token=++employeeCumulativeRequest,el=$('employeeCumulativeValue');
- el.textContent='Calculating...';
+ if(!el.querySelector('.sales-summary-grid')) el.textContent='Calculating...';
  try{
   let records=[];
   for(let offset=0;offset<50000;offset+=500){
