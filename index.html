@@ -836,7 +836,7 @@ async function loadOrders(){
  }catch(e){msg('ordersMessage','Unable to load orders: '+friendlyError(e),true);}
 }
 function populateOrderReportEmployees(){
- const panel=$('ordersReports');panel.classList.toggle('hidden',!ordersCanReview());if(!ordersCanReview())return;
+ const panel=$('ordersReports');panel.classList.toggle('hidden',!ordersCanManage());if(!ordersCanManage())return; $('orderReportCsv').hidden=!ordersCanReview(); $('orderReportHtml').hidden=!ordersCanReview(); $('orderCumulativeSales').hidden=!ordersCanReview(); if(!ordersCanReview()){ const sel=$('orderReportEmployee'); sel.innerHTML=''; const option=document.createElement('option'); option.value=currentUser.id; option.textContent=orderNames.get(currentUser.id)||'My Orders'; sel.appendChild(option); sel.value=currentUser.id; sel.disabled=true; return; } $('orderReportEmployee').disabled=false;
  const sel=$('orderReportEmployee'),previous=sel.value;
  sel.innerHTML='<option value="all">All Employees</option>';
  for(const id of [...new Set(orderRecords.map(x=>x.employee_id))]){
@@ -860,8 +860,8 @@ const orderReportColumns=[
  ['Delivery Remarks',x=>x.delivery_remarks],['Rejection Reason',x=>x.rejection_reason]
 ];
 async function getOrderReportRecords(){
- if(!ordersCanReview())throw Error('Owner / Admin access required.');
- const employee=$('orderReportEmployee').value,records=[];
+ if(!ordersCanManage()||!currentUser?.id)throw Error('Active company access required.');
+ const employee=ordersCanReview()?$('orderReportEmployee').value:currentUser.id,records=[];
  for(let offset=0;offset<50000;offset+=500){
  let q=client.from('company_orders_received').select('employee_id,client_name,product_name,product_code,quantity,unit_price,gst_rate,gst_mode,order_value,po_number,order_date,expected_delivery,approval_status,delivery_status,delivery_updated_at,delivery_remarks,rejection_reason').eq('company_id',activeCompany.id).order('created_at',{ascending:false}).range(offset,offset+499);
  if(employee!=='all')q=q.eq('employee_id',employee);
@@ -1050,7 +1050,7 @@ function orderReportSummary(records){
     rejected:records.filter(x=>x.approval_status==='rejected').length
   };
 }
-async function exportOrdersReport(format){
+async function exportOrdersReport(format){if(!ordersCanReview())return;
  const btn=$(format==='csv'?'orderReportCsv':'orderReportHtml');btn.disabled=true;
  try{
  const records=await getOrderReportRecords();if(!records.length)throw Error('No orders for selected employee.');
