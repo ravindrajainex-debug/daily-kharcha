@@ -90,7 +90,58 @@ main{max-width:1120px;margin:26px auto;padding:0 18px}.panel,.stat{background:wh
 #ordersRows button:hover {
   filter: brightness(0.90);
 }
-</style>
+/* Soft Daily Kharcha Orders Theme */
+
+#ordersTab table:has(#ordersRows) thead th {
+  background: #e5efe9;
+  color: #173b32;
+  border-right: 1px solid #d5e3dc;
+}
+
+#ordersRows tr:nth-child(odd) {
+  background: #ffffff;
+}
+
+#ordersRows tr:nth-child(even) {
+  background: #f5f8f6;
+}
+
+#ordersRows tr:hover {
+  background: #edf3ef;
+}
+
+#ordersRows button {
+  background: #e8f0eb !important;
+  color: #245747 !important;
+  border: 1px solid #d3e2d8 !important;
+  box-shadow: none !important;
+}
+
+#ordersRows button[data-order-delivery] {
+  background: #e9f1f4 !important;
+  color: #365d70 !important;
+  border-color: #d4e2e9 !important;
+}
+
+#ordersRows button[data-order-review="accepted"] {
+  background: #e4f2e8 !important;
+  color: #286344 !important;
+}
+
+#ordersRows button[data-order-review="rejected"] {
+  background: #f9eaea !important;
+  color: #a53b32 !important;
+  border-color: #efd5d5 !important;
+}
+
+#ordersRows button[data-order-po] {
+  background: #f5f0e5 !important;
+  color: #80652e !important;
+}
+
+#ordersRows button:hover {
+  filter: brightness(0.97);
+}</style>
 
 </head>
 <body>
