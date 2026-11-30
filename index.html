@@ -754,17 +754,24 @@ async function loadAccessories(append=false){
    if(canManage)active.forEach(x=>{const o=document.createElement('option');o.value=x.user_id;o.textContent=accessoryNames.get(x.user_id)||'Employee';select.appendChild(o);});
    if([...select.options].some(x=>x.value===selected))select.value=selected;
   }
-  renderAccessories();msg('accessoryMessage',accessoryRecords.length+' record(s) loaded.');
+  renderAccessories();updateAccessoryCounts();
  }catch(e){if(!append){accessoryRecords=previousRecords;accessoryNames=previousNames;renderAccessories();}msg('accessoryMessage','Unable to load accessories: '+friendlyError(e),true);}
- finally{accessoryLoading=false;more.disabled=false;more.classList.toggle('hidden',!accessoryHasMore);$('accessoryPageStatus').textContent=accessoryRecords.length+' loaded';}
+ finally{accessoryLoading=false;more.disabled=false;more.classList.toggle('hidden',!accessoryHasMore);updateAccessoryCounts();}
+}
+function updateAccessoryCounts(){
+ const filter=$('accessoryFilter').value;
+ const count=accessoryRecords.filter(x=>filter==='all'||(filter==='returned'?!!x.returned_at:!x.returned_at)).length;
+ const message=$('accessoryMessage');
+ if(!message.textContent.startsWith('Unable to load accessories:'))msg('accessoryMessage',count+' record(s) shown.');
+ $('accessoryPageStatus').textContent=count+' shown / '+accessoryRecords.length+' loaded';
 }
 function renderAccessories(){
  const filter=$('accessoryFilter').value;
  const items=accessoryRecords.filter(x=>filter==='all'||(filter==='returned'?!!x.returned_at:!x.returned_at));
- $('accessoryRows').innerHTML=items.map(x=>'<tr><td>'+esc(accessoryNames.get(x.employee_id)||'Employee')+'</td><td>'+esc(x.accessory_name)+'</td><td>'+esc(x.item_code||'—')+'</td><td>'+esc(x.quantity)+'</td><td>'+esc(x.issue_date)+'</td><td>'+esc(x.expected_return_date||'—')+'</td><td>'+esc(x.returned_at?'Returned '+x.returned_at:'Issued')+'</td><td>'+(accessoryCanManage()&&!x.returned_at?'<span style="display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap"><span style="padding:5px 9px;border:1px solid #aab8af;border-radius:7px;background:#edf2ee;font-weight:600">Issued</span><button type="button" data-return-accessory="'+esc(x.id)+'" style="background:#245747;color:white;border:0;border-radius:7px;padding:7px 11px">Returned ✓</button></span>':'<span style="font-weight:600;color:#245747">✓ Returned</span>')+'</td></tr>').join('')||'<tr><td colspan="8">No records found.</td></tr>';
+ $('accessoryRows').innerHTML=items.map(x=>'<tr><td>'+esc(accessoryNames.get(x.employee_id)||'Employee')+'</td><td>'+esc(x.accessory_name)+'</td><td>'+esc(x.item_code||'—')+'</td><td>'+esc(x.quantity)+'</td><td>'+esc(x.issue_date)+'</td><td>'+esc(x.expected_return_date||'—')+'</td><td>'+esc(x.returned_at?'Returned '+x.returned_at:'Issued')+'</td><td>'+(accessoryCanManage()&&!x.returned_at?'<span style="display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap"><span style="padding:5px 9px;border:1px solid #aab8af;border-radius:7px;background:#edf2ee;font-weight:600">Issued</span><button type="button" data-return-accessory="'+esc(x.id)+'" style="background:#245747;color:white;border:0;border-radius:7px;padding:7px 11px">Returned ✓</button></span>':(x.returned_at?'<span style="font-weight:600;color:#245747">✓ Returned</span>':'<span class="muted">Not Returned</span>'))+'</td></tr>').join('')||'<tr><td colspan="8">No records found.</td></tr>';
 }
 $('accessoryIssueDate').value=new Date().toLocaleDateString('en-CA');
-$('accessoryFilter').onchange=renderAccessories;
+$('accessoryFilter').onchange=()=>{renderAccessories();updateAccessoryCounts();};
 $('accessoryRefresh').onclick=()=>loadAccessories();
 $('accessoryLoadMore').onclick=()=>loadAccessories(true);
 $('openCompanyFromAccessories').onclick=()=>{showTab('company');Promise.allSettled([loadCompanyMembers(),loadInvitationRequests()]).then(results=>{if(results.some(x=>x.status==='rejected'))showRuntimeNotice('Company data could not load. Please retry.');});};
