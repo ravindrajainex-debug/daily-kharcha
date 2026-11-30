@@ -436,7 +436,7 @@ async function loadCompanyMembers(){
  if(error){notice.textContent='Unable to load employees: '+friendlyError(error);return;}
  const ids=(data||[]).map(m=>m.user_id);
  if(!ids.length){notice.textContent='No company members found.';return;}
- const p=await client.from('profiles').select('id,full_name,designation').in('id',ids);
+ const p=await client.rpc('company_employee_directory',{p_company_id:activeCompany.id});
  if(p.error){notice.textContent='Unable to load employee details: '+friendlyError(p.error);return;}
  const names=new Map((p.data||[]).map(x=>[x.id,x]));
  rows.innerHTML=(data||[]).map(m=>{const person=names.get(m.user_id);return '<tr><td>'+esc(person?.full_name||'Member')+'</td><td>'+esc(person?.designation||'—')+'</td><td>'+esc(m.role)+'</td><td>'+esc(m.status)+'</td></tr>';}).join('');
