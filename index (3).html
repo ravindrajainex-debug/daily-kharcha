@@ -1,0 +1,1546 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173b32"><link rel="icon" type="image/svg+xml" href="/daily-kharcha-original-logo.svg">
+<script defer src="/_vercel/insights/script.js"></script>
+<title>Daily Kharcha | हर खर्च का हिसाब, एक ही जगह।</title>
+<style>
+:root{--green:#173b32;--green2:#245747;--gold:#d7a94b;--bg:#f4f6f3;--ink:#202923;--muted:#6b756e;--line:#e3e8e3;--white:#fff;--red:#a53b32}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+header{position:sticky;top:0;z-index:1000;background:var(--green);color:white;padding:15px max(18px,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border:1px solid #ffffff65;border-radius:12px;display:grid;place-items:center;color:var(--gold);font-size:25px;font-weight:800}.brand-original{width:74px;height:74px;object-fit:contain;background:#fff;border-radius:10px;padding:3px}.brand h1{font-size:20px;line-height:1.1;margin:0}.brand small{color:#d5e1db;font-size:12px;display:block;margin-top:4px}.header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex-shrink:0}#language{display:block!important;min-width:115px;max-width:100%;background:#fff;color:#173b32;border:1px solid #d7dfd8}#language option{background:#fff;color:#173b32}
+main{max-width:1120px;margin:26px auto;padding:0 18px}.panel,.stat{background:white;border:1px solid var(--line);border-radius:15px;padding:20px;box-shadow:0 4px 18px #1b34220a}.auth{max-width:560px;margin:38px auto}.auth-brand{display:flex;align-items:center;gap:14px;margin-bottom:10px}.auth-brand img{width:82px;height:82px;object-fit:contain;border-radius:12px}.auth-brand h2{margin:0}.auth-brand p{margin:3px 0 0}.auth h2,.section-title{margin:0 0 5px}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:13px;font-weight:650;color:#46534a}.field input,.field select,.field textarea{width:100%;padding:11px 12px;border:1px solid #d7dfd8;border-radius:9px;background:white;min-width:0}.field textarea{min-height:72px;resize:vertical}.full{grid-column:1/-1}.btn{border:0;border-radius:9px;padding:10px 15px;background:var(--green2);color:white;font-weight:650}.btn.gold{background:var(--gold);color:#2d281c}.btn.light{background:#edf2ee;color:var(--green)}.btn.outline{background:transparent;border:1px solid #ffffff70;color:white}.btn.danger{background:#fff0ee;color:var(--red)}.btn:disabled{opacity:.5;cursor:not-allowed}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.tabs{display:flex;gap:8px;margin:18px 0;flex-wrap:wrap}.tab{background:#e8eee9;color:var(--green);border:0;padding:9px 14px;border-radius:9px;font-weight:650}.tab.active{background:var(--green);color:white}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:16px 0}.stat small{color:var(--muted)}.stat strong{display:block;font-size:24px;margin-top:4px}.form-panel{margin-bottom:16px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line)}th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}td.amount,th.amount{text-align:right}.empty{text-align:center;padding:28px;color:var(--muted)}.note{font-size:12px;color:var(--muted);margin-top:14px}.error{color:var(--red);font-size:13px;min-height:18px}.success{color:#17613c;font-size:13px;min-height:18px}.pill{font-size:12px;background:#edf3ee;color:var(--green);padding:3px 8px;border-radius:20px}.print-head{display:none}.statusbox{padding:14px;border-radius:10px;background:#f5f7f5;border:1px solid var(--line);margin:12px 0}.actions{display:flex;gap:6px;flex-wrap:wrap}.small{font-size:12px}
+@media(max-width:650px){header{align-items:flex-start;flex-wrap:wrap}.brand{min-width:0;flex:1 1 100%}.header-actions{width:100%;justify-content:flex-start}.header-actions #language{flex:0 1 180px}.brand-original{width:56px;height:56px}.brand h1{font-size:18px}.stats{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.full{grid-column:auto}main{margin:18px auto}.panel{padding:16px}}
+@page{size:A4 portrait;margin:14mm}
+@media print{body{background:white;font-size:11px}header,.no-print,.tabs,.form-panel,.screen-only{display:none!important}main{max-width:none;margin:0;padding:0}.panel,.stat{box-shadow:none;border:0;padding:0}.print-head{display:block;margin-bottom:16px}.print-head h2{font-size:18px;margin:0 0 4px}.print-head p{margin:2px 0}.stats{grid-template-columns:repeat(3,1fr);margin:10px 0 15px}.stat{border:1px solid #bbb;padding:8px}.stat strong{font-size:15px}table{min-width:0}th,td{padding:7px 5px;border-bottom:1px solid #bbb}th{color:#333}.table-wrap{overflow:visible}.print-hide{display:none!important}}
+.sales-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}.sales-summary-card{border:1px solid var(--line);border-radius:10px;padding:14px;background:#f7f9f7;min-width:0}.sales-summary-card small{display:block;color:var(--muted)}.sales-summary-card strong{display:block;font-size:19px;overflow-wrap:anywhere}@media(max-width:580px){.sales-summary-grid{grid-template-columns:1fr}}
+.about-hero{background:#f4f8f5;border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:22px}.about-hero h2{font-size:25px;line-height:1.25;margin:12px 0 6px;color:var(--green)}.about-hero p{margin:8px 0}.about-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 24px}.about-card{border:1px solid var(--line);border-radius:12px;padding:15px;background:#fff}.about-card h4{margin:0 0 7px;color:var(--green)}.about-card p{margin:0;color:var(--muted);font-size:14px}.about-support{border-top:1px solid var(--line);margin-top:22px;padding-top:10px}.about-support a{color:var(--green2);font-weight:650;overflow-wrap:anywhere}@media(max-width:650px){.about-grid{grid-template-columns:1fr}.about-hero{padding:15px}.about-hero h2{font-size:21px}}
+
+.global-vision{margin:24px 0;padding:24px;border-radius:17px;background:linear-gradient(135deg,#102f29,#194b3e);color:#fff;overflow:hidden}.global-vision-copy{max-width:780px}.global-eyebrow{color:#e4bf73;font-size:11px;font-weight:800;letter-spacing:.14em}.global-vision h3{color:#fff;font-size:23px;line-height:1.3;margin:10px 0 12px}.global-vision p{color:#e0eee6;margin:10px 0}.global-vision .global-disclaimer{font-size:12px;color:#c6d8ce}.global-map{max-width:790px;margin:12px auto 0}.global-map svg{display:block;width:100%;height:auto}@media(max-width:650px){.global-vision{padding:17px}.global-vision h3{font-size:20px}}
+/* Colorful Orders Table */ #ordersRows td span[style*="display:inline-block"] {     background: #e8f0eb !important;     color: #173b32 !important;     border: 1px solid #000000 !important; }
+#ordersTab table:has(#ordersRows) {
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid #d5e3dc;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+#ordersTab table:has(#ordersRows) thead th {
+  background: #173b32;
+  color: #ffffff;
+  text-align: center;
+  padding: 14px 10px;
+  font-weight: 700;
+  border-right: 1px solid #ffffff30;
+}
+
+#ordersRows td {
+  text-align: center;
+  vertical-align: middle;
+  padding: 12px 9px;
+  border-bottom: 1px solid #dce7e1;
+}
+
+#ordersRows tr:nth-child(odd) {
+  background: #ffffff;
+}
+
+#ordersRows tr:nth-child(even) {
+  background: #edf6f1;
+}
+
+#ordersRows tr:hover {
+  background: #e0eee7;
+}
+
+#ordersRows button {
+  background: #245747;
+  color: #ffffff;
+  border: 0;
+  border-radius: 6px;
+  padding: 7px 10px;
+  margin: 3px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Colorful Order Action Buttons */
+
+#ordersRows button[data-order-edit] {
+  background: #2563eb;
+}
+
+#ordersRows button[data-order-review="accepted"] {
+  background: #15803d;
+}
+
+#ordersRows button[data-order-review="rejected"] {
+  background: #dc2626;
+}
+
+#ordersRows button[data-order-delivery] {
+  background: #7e22ce;
+}
+
+#ordersRows button[data-order-po] {
+  background: #c2410c;
+}
+
+#ordersRows button:hover {
+  filter: brightness(0.90);
+}
+/* Soft Daily Kharcha Orders Theme */
+
+#ordersTab table:has(#ordersRows) thead th {
+  background: #e5efe9;
+  color: #173b32;
+  border-right: 1px solid #d5e3dc;
+}
+
+#ordersRows tr:nth-child(odd) {
+  background: #ffffff;
+}
+
+#ordersRows tr:nth-child(even) {
+  background: #f5f8f6;
+}
+
+#ordersRows tr:hover {
+  background: #edf3ef;
+}
+
+#ordersRows button {
+  background: #e8f0eb !important;
+  color: #245747 !important;
+  border: 1px solid #d3e2d8 !important;
+  box-shadow: none !important;
+}
+
+#ordersRows button[data-order-delivery] {
+  background: #e9f1f4 !important;
+  color: #365d70 !important;
+  border-color: #d4e2e9 !important;
+}
+
+#ordersRows button[data-order-review="accepted"] {
+  background: #e4f2e8 !important;
+  color: #286344 !important;
+}
+
+#ordersRows button[data-order-review="rejected"] {
+  background: #f9eaea !important;
+  color: #a53b32 !important;
+  border-color: #efd5d5 !important;
+}
+
+#ordersRows button[data-order-po] {
+  background: #f5f0e5 !important;
+  color: #80652e !important;
+}
+
+#ordersRows button:hover {
+  filter: brightness(0.97);
+}</style>
+
+</head>
+<body>
+<header><div class="brand"><img class="brand-original" src="daily-kharcha-original-logo.svg" alt="Daily Kharcha original logo and slogan"><div class="brand-copy"><h1>Daily Kharcha</h1><small>हर खर्च का हिसाब, एक ही जगह।</small></div></div><div class="header-actions"><select id="language" aria-label="Language" class="btn outline"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option><option value="gu">ગુજરાતી</option><option value="kn">ಕನ್ನಡ</option><option value="ur">اردو</option></select><button id="logoutBtn" class="btn outline hidden">Log out</button></div></header>
+<main>
+<section id="authView" class="panel auth">
+ <div class="auth-brand"><img src="daily-kharcha-original-logo.svg" alt="Daily Kharcha original logo"><div><h2>Welcome to Daily Kharcha</h2><p class="muted">हर खर्च का हिसाब, एक ही जगह।</p></div></div><p class="muted">Securely manage your company's travel and daily expenses.</p>
+ <div class="tabs no-print"><button class="tab active" id="loginTab" type="button">Login</button><button class="tab" id="signupTab" type="button">Create account</button></div>
+ <form id="authForm">
+  <div id="signupFields" class="grid hidden">
+   <div class="field full"><label>Company name *</label><input id="company" autocomplete="organization" placeholder="Company / business name"></div>
+   <div class="field"><label>Your name *</label><input id="person" autocomplete="name" placeholder="Full name"></div>
+   <div class="field"><label>Designation</label><input id="designation" placeholder="Your designation"></div>
+   <div class="field"><label>Mobile number</label><input id="mobile" inputmode="tel" maxlength="15" placeholder="Mobile number"></div>
+   <div class="field"><label>Email address *</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com"></div>
+  </div>
+  <div class="grid" style="margin-top:12px"><div class="field full" id="loginEmailField"><label>Email address</label><input id="loginEmail" type="email" required autocomplete="username" placeholder="Enter your email"></div><div class="field full"><label>Password</label><input id="password" type="password" required minlength="8" autocomplete="current-password" placeholder="At least 8 characters"></div></div>
+  <p id="authError" class="error" role="alert"></p><p id="authMessage" class="success" role="status"></p>
+  <div class="row"><button class="btn" id="authSubmit" type="submit">Login</button><button class="btn light" id="forgotBtn" type="button">Forgot password?</button></div>
+ </form>
+ <form id="resetForm" class="hidden" autocomplete="off">
+  <h3>Set a new password</h3>
+  <div class="field"><label for="newPassword">New password</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password" required></div>
+  <div class="field" style="margin-top:12px"><label for="confirmNewPassword">Confirm new password</label><input id="confirmNewPassword" type="password" minlength="8" autocomplete="new-password" required></div>
+  <p id="resetMessage" role="status"></p>
+  <button class="btn" id="resetSubmit" type="submit">Update password</button>
+ </form>
+ <p class="note">Your account and records are securely stored in the Daily Kharcha database. Never share your password or email verification code.</p>
+</section>
+<section id="appView" class="hidden">
+ <div class="row between screen-only"><div><h2 class="section-title" id="welcomeTitle">Expense summary</h2><div class="muted" id="profileLine"></div></div><div class="row"><label class="muted" for="monthFilter">Month</label><input id="monthFilter" type="month" style="padding:9px;border:1px solid var(--line);border-radius:9px"></div></div>
+ <div id="accessNotice" class="statusbox hidden"></div>
+ <div class="stats"><div class="stat"><small>Total expenses</small><strong id="totalAmount">₹0.00</strong></div><div class="stat"><small>Number of entries</small><strong id="entryCount">0</strong></div><div class="stat"><small>Selected month</small><strong id="monthAmount">₹0.00</strong></div></div>
+ <div class="tabs no-print" id="appTabs"><button class="tab hidden" id="companyTabButton" data-tab="company">Company Dashboard</button><button class="tab active" data-tab="expenses">Expenses</button><button class="tab" data-tab="attendance">Attendance</button><button class="tab" data-tab="profile">My profile</button><button class="tab" data-tab="salary">Salary</button><button class="tab" data-tab="leave">Leave / Approval</button><button class="tab" data-tab="accessories">Accessories</button><button class="tab" data-tab="samples">Samples</button><button class="tab" data-tab="orders">Orders Received</button><button class="tab" data-tab="about">About Us</button><button class="tab hidden" id="adminTab" data-tab="admin">Owner Admin</button></div>
+ <section id="companyTab" class="panel hidden"><h3>Company Dashboard</h3><p class="muted">Your approved company and access details.</p><div class="stats"><div class="stat"><small>Company</small><strong id="companyDashName">—</strong></div><div class="stat"><small>Company status</small><strong id="companyDashStatus">—</strong></div><div class="stat"><small>Your role</small><strong id="companyDashRole">—</strong></div></div><div class="panel" id="companyAttendanceSettingsPanel"><h3>Attendance Settings (Optional)</h3><p class="muted">Choose weekly off days and maintain company holidays. Sunday is the default. Salary is not changed automatically.</p><div class="row" style="flex-wrap:wrap;gap:12px"><label><input type="checkbox" id="weeklyOffSunday" checked> Sunday off</label><label><input type="checkbox" id="weeklyOffSaturday"> All Saturdays off</label><button class="btn" type="button" id="saveWeeklyOff">Save Weekly Off</button></div><div class="row" style="flex-wrap:wrap;gap:10px"><span>Specific Saturdays off:</span><label><input type="checkbox" class="saturdayWeek" value="1"> 1st</label><label><input type="checkbox" class="saturdayWeek" value="2"> 2nd</label><label><input type="checkbox" class="saturdayWeek" value="3"> 3rd</label><label><input type="checkbox" class="saturdayWeek" value="4"> 4th</label><label><input type="checkbox" class="saturdayWeek" value="5"> 5th</label></div><p class="muted">Choose any Saturday combination, or select All Saturdays off. These are calendar-week positions within each month.</p><p id="attendanceSettingsMessage" class="muted"></p><h4>Company Leave Allowance</h4><p class="muted">Set the allowance for each leave type per month or per year. This is a policy setting only; existing leave approvals and salary remain unchanged.</p><div class="row" style="flex-wrap:wrap;gap:12px"><label>Allowance period <select id="leaveAllowancePeriod"><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select></label><label>Casual Leave (CL) <input id="casualLeaveAllowance" type="number" min="0" max="366" step="1" value="0" style="width:85px"></label><label>Sick Leave (SL) <input id="sickLeaveAllowance" type="number" min="0" max="366" step="1" value="0" style="width:85px"></label><label>Earned Leave (EL) <input id="earnedLeaveAllowance" type="number" min="0" max="366" step="1" value="0" style="width:85px"></label><button class="btn" id="saveLeaveAllowance" type="button">Save Leave Allowance</button></div><p id="leaveAllowanceMessage" class="muted"></p><h4>Leave Deduction Policy</h4><p class="muted">Choose whether approved leave dates that fall on weekly offs or company holidays count toward used leave. These options will affect the leave balance preview after integration, not payroll or leave approval records.</p><div class="row" style="flex-wrap:wrap;gap:12px"><label><input type="checkbox" id="deductWeeklyOffLeave" checked> Deduct Weekly Off days from Leave</label><label><input type="checkbox" id="deductHolidayLeave" checked> Deduct Company Holiday days from Leave</label><button class="btn" type="button" id="saveLeaveDeductionPolicy">Save Deduction Policy</button></div><p id="leaveDeductionMessage" class="muted"></p><h4>Company Holidays</h4><div class="row" style="flex-wrap:wrap"><input id="companyHolidayDate" type="date" aria-label="Holiday date"><input id="companyHolidayName" placeholder="Holiday name" maxlength="120" aria-label="Holiday name"><button class="btn" type="button" id="addCompanyHoliday">Add Holiday</button></div><div id="companyHolidayList" class="table-wrap">No holidays loaded.</div></div><div class="row between" style="gap:12px"><h3>Employee Management</h3><button class="btn" type="button" id="refreshCompanyMembers">Refresh Employees</button></div><p class="muted" id="companyMembersMessage">Loading company members…</p><div class="table-wrap"><table><thead><tr><th>Employee</th><th>Designation</th><th>Role</th><th>Access</th></tr></thead><tbody id="companyMembersRows"></tbody></table></div><p class="note">Only employees belonging to this company are listed.</p><div id="employeeInvitePanel"><h3>Request Employee Invitation</h3><form id="employeeInviteForm" class="grid"><div class="field"><label>Employee email *</label><input id="inviteEmployeeEmail" type="email" required maxlength="254" placeholder="employee@example.com"></div><div class="field"><label>Role *</label><select id="inviteEmployeeRole"><option value="employee">Employee</option><option value="manager">Manager</option><option value="hr_admin">HR Admin</option><option value="company_admin">Company Admin</option></select></div><div class="field"><button class="btn" type="submit">Save Invitation Request</button></div></form><p class="muted" id="employeeInviteMessage">This records an invitation request only; no email is sent and no account access is granted.</p></div><h3>Invitation Requests</h3><p class="muted" id="invitationListMessage"></p><div class="table-wrap"><table><thead><tr><th>Email</th><th>Role</th><th>Status</th></tr></thead><tbody id="invitationRows"></tbody></table></div></section>
+ <section id="expensesTab">
+  <div class="panel form-panel no-print"><h3 class="section-title" id="expenseFormTitle">Add an expense</h3><p class="muted" style="margin-top:0">Enter journey or daily expense details.</p>
+   <form id="expenseForm" class="grid">
+    <div class="field"><label>Date *</label><input id="expenseDate" type="date" required></div>
+    <div class="field"><label>Expense category *</label><input id="category" list="categoryOptions" required placeholder="Travel, Food, Hotel..."><datalist id="categoryOptions"><option>Travel</option><option>Food</option><option>Hotel</option><option>Office</option><option>Fuel</option><option>Other</option></datalist></div>
+    <div class="field"><label>Travel mode</label><select id="mode"><option value="">Not applicable</option><option>Train</option><option>Bus</option><option>Car</option><option>Taxi / Cab</option><option>Air</option><option>Other</option></select></div>
+    <div class="field"><label>Start location</label><input id="from" placeholder="e.g. Mumbai"></div>
+    <div class="field"><label>End location</label><input id="to" placeholder="e.g. Pune"></div>
+    <div class="field"><label>Amount (₹) *</label><input id="amount" type="number" min="0.01" step="0.01" required placeholder="0.00"></div>
+    <div class="field"><label>Receipt / bill number</label><input id="receipt" placeholder="Optional"></div>
+    <div class="field full"><label>Remarks</label><textarea id="remarks" placeholder="Optional note"></textarea></div>
+    <div class="full row"><button class="btn" id="saveExpenseBtn" type="submit">Save expense</button><button class="btn light hidden" id="cancelEditBtn" type="button">Cancel edit</button><span id="expenseMessage" class="muted" role="status"></span></div>
+   </form>
+  </div>
+  <div class="panel"><div class="print-head"><h2 id="printCompany">Daily Kharcha Expense Summary</h2><p id="printPerson"></p><p id="printPeriod"></p></div>
+   <div class="row between no-print" style="margin-bottom:12px"><h3 class="section-title">Expense register</h3><div class="row"><button class="btn light" id="printBtn" type="button">Print A4</button><button class="btn light" id="csvBtn" type="button">Export CSV</button></div></div>
+   <div class="table-wrap"><table><thead><tr><th>Sr.</th><th>Date</th><th>Category</th><th>Mode</th><th>From – To</th><th>Receipt</th><th class="amount">Amount (₹)</th><th class="no-print print-hide">Action</th></tr></thead><tbody id="expenseRows"></tbody></table><div id="emptyState" class="empty">No expenses for this month yet. Add your first entry above.</div></div>
+   <div class="row between" style="margin-top:12px"><strong>Total</strong><strong id="tableTotal">₹0.00</strong></div>
+  </div>
+ </section>
+ <section id="attendanceTab" class="hidden">
+  <div class="panel form-panel"><h3 class="section-title">Office attendance</h3><p class="muted">Record your duty start and end time. Location is collected only when you give permission and press Punch In or Punch Out.</p>
+   <div class="row" style="margin:12px 0"><label style="display:flex;gap:8px;align-items:flex-start"><input id="locationConsent" type="checkbox" style="margin-top:5px"> I consent to share my location at Punch In and Punch Out.</label></div>
+   <div class="row"><button class="btn" id="punchInBtn" type="button">Punch In</button><button class="btn light" id="punchOutBtn" type="button" disabled>Punch Out</button><span id="attendanceStatus" class="pill">Not punched in</span></div><p id="locationMessage" class="note" role="status">Location permission is optional. No background tracking is performed.</p>
+  </div>
+  <div class="panel"><h3 class="section-title">Attendance history</h3><div class="table-wrap"><table><thead><tr><th>Date</th><th>Punch In</th><th>Punch Out</th><th>Location consent</th><th>Status</th></tr></thead><tbody id="attendanceRows"></tbody></table><div id="attendanceEmpty" class="empty">No attendance records yet.</div></div><div class="panel"><h3>Monthly Attendance Summary</h3><div class="row"><label for="attendanceSummaryMonth">Month</label><input id="attendanceSummaryMonth" type="month"><button class="btn light" id="attendanceSummaryRefresh" type="button">Refresh Summary</button><button class="btn light" id="attendancePrintReport" type="button">Download A4 Attendance PDF</button></div><div id="attendanceMonthlySummary" class="muted" role="status">Select a month to view your summary.</div></div><div class="panel"><h3>My Leave Balance</h3><p class="muted">Read-only leave balance based on approved leave and your company’s leave allowance and deduction policy. Weekly offs and company holidays are included or excluded according to company settings. This does not affect payroll or existing leave approvals.</p><div class="row"><label for="leaveBalanceYear">Year</label><input id="leaveBalanceYear" type="number" min="2020" max="2100" step="1" style="width:110px"><button class="btn light" type="button" id="leaveBalanceRefresh">Refresh Balance</button></div><div id="leaveBalanceTable" class="table-wrap">Open Attendance to load leave balance.</div></div><div class="panel"><h3>My Approved Leave</h3><p class="muted">Approved leave is shown separately from punch attendance. Salary and attendance punches are not changed automatically.</p><div id="attendanceApprovedLeave" class="table-wrap">Open Attendance to load approved leave.</div></div></div>
+ </section>
+ <section id="leaveTab" class="panel hidden"><h3>Leave Request / Approval</h3><p class="muted">Apply for leave and check approval status. Company Owner, Admin, HR and Manager can review requests.</p>
+<form id="leaveForm" class="grid">
+<div class="field"><label>Leave Type</label><select id="leaveType"><option>Casual</option><option>Sick</option><option>Earned</option><option>Unpaid</option><option>Other</option></select></div>
+<div class="field"><label>From Date</label><input id="leaveStart" type="date" required></div>
+<div class="field"><label>To Date</label><input id="leaveEnd" type="date" required></div>
+<div class="field full"><label>Reason</label><textarea id="leaveReason" required maxlength="1000"></textarea></div>
+<div class="field full"><button class="btn" type="submit" id="leaveApplyBtn">Apply Leave</button><span id="leaveMessage" class="muted" role="status"></span></div>
+</form><div class="row"><h4>Leave Requests</h4><button class="btn light" id="leaveRefresh" type="button">Refresh</button></div><div id="leaveList" class="table-wrap"></div></section>
+ <section id="salaryTab" class="panel hidden">
+<h3>Employee Salary Slip</h3><p class="muted">Monthly salary draft with secure save and retrieval. Company HR/Admin can approve drafts.</p>
+<div class="grid">
+<div class="field"><label>Employee ID</label><input id="salaryEmpId" placeholder="e.g. AYZ"></div>
+<div class="field"><label>Employee Name</label><input id="salaryEmployee" placeholder="Full name"></div>
+<div class="field"><label>Department / Designation</label><input id="salaryDepartment" placeholder="Manager"></div>
+<div class="field"><label>Date of Joining</label><input id="salaryDoj" type="date"></div>
+<div class="field"><label>Salary Month</label><input id="salaryMonth" type="month"></div>
+<div class="field"><label>Total Days</label><input id="salaryDays" type="number" min="0" max="31" placeholder="30"></div>
+<div class="field"><label>UAN Number</label><input id="salaryUan" placeholder="UAN number"></div>
+<div class="field"><label>ESI Number</label><input id="salaryEsi" placeholder="N/A"></div>
+</div>
+<h4>Earnings</h4><div class="grid">
+<div class="field"><label>Basic Pay (₹)</label><input id="salaryBasic" type="number" min="0" step="0.01"></div>
+<div class="field"><label>HRA (₹)</label><input id="salaryHra" type="number" min="0" step="0.01"></div>
+<div class="field"><label>Conveyance (₹)</label><input id="salaryConveyance" type="number" min="0" step="0.01"></div>
+<div class="field"><label>T.A. (₹)</label><input id="salaryTa" type="number" min="0" step="0.01"></div>
+<div class="field"><label>Special Allowance (₹)</label><input id="salarySpecial" type="number" min="0" step="0.01"></div>
+<div class="field"><label>Leave Encashment (₹)</label><input id="salaryLeave" type="number" min="0" step="0.01"></div>
+</div>
+<h4>Deductions</h4><div class="grid">
+<div class="field"><label>T.D.S. (₹)</label><input id="salaryTds" type="number" min="0" step="0.01"></div>
+<div class="field"><label>E.S.I.C. (₹)</label><input id="salaryEsic" type="number" min="0" step="0.01"></div>
+<div class="field"><label>P.F. (₹)</label><input id="salaryPf" type="number" min="0" step="0.01"></div>
+<div class="field"><label>Advances (₹)</label><input id="salaryAdvance" type="number" min="0" step="0.01"></div>
+<div class="field"><label>Others (₹)</label><input id="salaryOthers" type="number" min="0" step="0.01"></div>
+<div class="field"><label>Welfare Fund (₹)</label><input id="salaryWelfare" type="number" min="0" step="0.01"></div>
+</div>
+<div class="stats" style="margin-top:16px"><div class="stat"><small>Total Earnings</small><strong id="salaryEarningsPreview">₹0.00</strong></div><div class="stat"><small>Total Deductions</small><strong id="salaryDeductionsPreview">₹0.00</strong></div><div class="stat"><small>Net Pay</small><strong id="salaryNetPreview">₹0.00</strong></div></div>
+<div class="row" style="margin-top:12px"><button class="btn" id="salarySave" type="button">Save Salary Draft</button><span id="salarySaveStatus" class="muted" role="status"></span><button class="btn light" id="salaryLoad" type="button">Load Saved Draft</button><button class="btn light" id="salaryNextMonth" type="button">Prepare Next Month Draft</button><button class="btn light" id="salaryDraftPrint" type="button">Print Draft Salary Slip</button><button class="btn light" id="salaryDraftPdf" type="button">Download Original Salary Slip</button><button class="btn light hidden" id="salaryFinalPrint" type="button">Download Final Approved Slip</button><span class="muted" id="salaryStatusLabel">Draft only — not approved or final</span></div><p class="note">Drafts are stored securely for your active company and account. Final salary slips require Admin/HR approval.</p>
+<div id="salaryApprovalPanel" class="hidden"><h4>Bulk Monthly Salary Preparation</h4><p class="note">Preview employees with approved slips in the source month. No salary is created or changed during preview.</p><div class="row"><label for="bulkSalarySource">Approved source month</label><input id="bulkSalarySource" type="month"><button class="btn light" id="bulkSalaryPreview" type="button">Preview Bulk Salary</button><button class="btn" id="bulkSalaryGenerate" type="button">Generate Bulk Salary Drafts</button></div><p id="bulkSalaryMessage" role="status"></p><div id="bulkSalaryList"></div><h4>Approved Salary Correction (Owner / Admin / HR)</h4><p class="note">Only zero-gross approved slips can be reopened for correction. The previous approved details are preserved in the record history. Re-approval is required.</p><button class="btn light" id="salaryRefreshCorrections" type="button">Find Zero-Salary Approved Slips</button><p id="salaryCorrectionMessage" role="status"></p><div id="salaryCorrectionList"></div><h4>HR / Admin Salary Approvals</h4><button class="btn light" id="salaryRefreshApprovals" type="button">Refresh Pending Drafts</button><p id="salaryApprovalMessage"></p><div id="salaryApprovalList"></div></div>
+</section>
+ <section id="accessoriesTab" class="panel hidden"><h3>Employee Accessories Issue / Return</h3><div id="companyDashboardShortcut" class="hidden" style="margin:10px 0 18px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#f4f6f3"><strong>Employee Invitations</strong><p class="muted" style="margin:4px 0 10px">Open your Company Dashboard to manage employee invitations.</p><button id="openCompanyFromAccessories" type="button">Open Company Dashboard</button></div><p class="muted">Track items issued to employees and record returns. No inventory management.</p>
+<div id="accessoryEditor"><form id="accessoryIssueForm" class="grid">
+<div class="field"><label>Employee *</label><select id="accessoryEmployee" required><option value="">Select employee</option></select></div>
+<div class="field"><label>Accessory Name *</label><input id="accessoryName" required maxlength="120" placeholder="Laptop, ID card, charger"></div>
+<div class="field"><label>Item / Serial Code</label><input id="accessoryCode" maxlength="100"></div>
+<div class="field"><label>Quantity *</label><input id="accessoryQty" type="number" min="1" max="10000" value="1" required></div>
+<div class="field"><label>Issue Date *</label><input id="accessoryIssueDate" type="date" required></div>
+<div class="field"><label>Expected Return Date</label><input id="accessoryDueDate" type="date"></div>
+<div class="field"><label>Notes</label><input id="accessoryNotes" maxlength="500"></div>
+<div class="field"><label>&nbsp;</label><button id="accessoryIssueButton" type="submit">Issue to Employee</button></div>
+</form></div><p id="accessoryMessage" role="status"></p><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:12px 0"><button id="accessoryRefresh" type="button">Refresh Records</button><select id="accessoryFilter" aria-label="Filter accessory records"><option value="all">All Records</option><option value="issued">Not Returned</option><option value="returned">Returned</option></select></div>
+<div style="overflow-x:auto"><table><thead><tr><th>Employee</th><th>Accessory</th><th>Code</th><th>Qty</th><th>Issued</th><th>Due</th><th>Status</th><th>Action</th></tr></thead><tbody id="accessoryRows"></tbody></table></div><div class="row" style="margin-top:10px"><button type="button" class="btn light hidden" id="accessoryLoadMore">Load More (Next 50)</button><span id="accessoryPageStatus" class="muted"></span></div></section>
+ <section id="samplesTab" class="panel hidden"><h3>Samples Issue / Return / Approval</h3><p class="muted">Employees submit their own samples for approval. Company Owner / authorized managers approve, reject and confirm returns.</p>
+<div id="sampleEditor"><form id="sampleForm" class="grid">
+<div class="field"><label>Employee *</label><select id="sampleEmployee" required><option value="">Select employee</option></select></div>
+<div class="field"><label>Product Name *</label><input id="sampleName" maxlength="200" required></div>
+<div class="field"><label>Item / Serial Code</label><input id="sampleCode" maxlength="100"></div>
+<div class="field"><label>Quantity *</label><input id="sampleQty" type="number" min="1" max="10000" value="1" required></div>
+<div class="field"><label>Issue Date *</label><input id="sampleIssueDate" type="date" required></div>
+<div class="field"><label>Expected Return Date</label><input id="sampleDueDate" type="date"></div>
+<div class="field"><label>Client Name *</label><input id="sampleCompanyName" maxlength="200" required placeholder="e.g. Sun Pharma, Lupin, IPCA"></div><div class="field"><label>Submitted To Department *</label><select id="sampleDepartment" required><option value="">Select department</option><option>PMT</option><option>PURCHASE</option><option>MARKETING</option><option>ADMIN</option></select></div><div class="field"><label>Person Name</label><input id="samplePerson" maxlength="120" placeholder="e.g. Vivek Sir"></div><div class="field"><label>Sample Photo (JPG, PNG, WEBP; max 5 MB)</label><input id="sampleImage" type="file" accept="image/jpeg,image/png,image/webp"></div><div class="field full"><label>Notes</label><textarea id="sampleNotes" maxlength="500"></textarea></div>
+<div class="full"><button class="btn" id="sampleSave" type="submit">Issue Sample (Pending Approval)</button></div>
+</form></div>
+<p id="sampleMessage" role="status"></p><div class="row no-print" style="margin:12px 0"><button class="btn light" id="sampleRefresh" type="button">Refresh Samples</button><select id="sampleFilter"><option value="all">All Records</option><option value="pending">Pending Approval</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="not_returned">Not Returned</option><option value="returned">Returned</option></select></div>
+<div id="sampleReportPanel" class="row no-print hidden" style="margin:12px 0;gap:8px;flex-wrap:wrap"><label for="sampleReportEmployee">Employee-wise Report</label><select id="sampleReportEmployee"><option value="all">All Employees</option></select><button type="button" class="btn light" id="sampleReportDownload">Download Report (Print / PDF)</button><button type="button" class="btn light" id="sampleReportPrint">Download Excel CSV</button></div>
+<div class="table-wrap"><table><thead><tr><th>Employee</th><th>Product Name</th><th>Photo</th><th>Client Name</th><th>Submitted To</th><th>Person Name</th><th>Code</th><th>Qty</th><th>Issue Date</th><th>Due</th><th>Approval</th><th>Status</th><th>Action</th></tr></thead><tbody id="sampleRows"></tbody></table></div></section>
+ <section id="ordersTab" class="panel hidden"><h3>Orders Received</h3><p class="muted">Company-wise order tracking and PO uploads</p><div id="orderDeliveryPanel" class="panel hidden"><h4>Update Order Delivery</h4><p id="orderDeliveryTitle"></p><div class="grid"><div class="field"><label>Delivery Status<select id="orderDeliverySelect"><option value="under_production">Under Production / Processing</option><option value="ready_for_dispatch">Ready for Dispatch</option><option value="dispatched">Dispatched</option><option value="in_transit">In Transit</option><option value="delivered">Delivered</option><option value="on_hold_delayed">On Hold / Delayed</option></select></label></div><div class="field"><label>Delivery Remarks<textarea id="orderDeliveryRemarks" maxlength="1000" placeholder="Enter delivery remarks"></textarea></label></div></div><div class="row"><button type="button" class="btn" id="orderDeliverySave">Save Delivery Status</button><button type="button" class="btn light" id="orderDeliveryCancel">Cancel</button></div><p id="orderDeliveryMessage" role="status"></p></div><div id="adminOrderEditPanel" class="panel hidden"><h4>Admin — Edit Existing Order</h4><p id="adminOrderEditTitle"></p><div class="grid">
+<div class="field"><label>Client Name<input id="editOrderClient" maxlength="200"></label></div><div class="field"><label>Product Name<input id="editOrderProduct" maxlength="200"></label></div><div class="field"><label>Product Code<input id="editOrderCode" maxlength="100"></label></div><div class="field"><label>Quantity<input id="editOrderQty" type="number" min="1"></label></div><div class="field"><label>Per Piece Price<input id="editOrderPrice" type="number" min="0" step="0.01"></label></div><div class="field"><label>GST Type<select id="editOrderGstMode"><option value="extra">GST Extra</option><option value="inclusive">GST Inclusive</option></select></label></div><div class="field"><label>GST Rate<select id="editOrderGstRate"><option value="5">5%</option><option value="12">12%</option><option value="18">18%</option><option value="28">28%</option></select></label></div><div class="field"><label>PO Number<input id="editOrderPo" maxlength="120"></label></div><div class="field"><label>Order Date<input id="editOrderDate" type="date"></label></div><div class="field"><label>Expected Delivery<input id="editOrderDue" type="date"></label></div><div class="field"><label>Customization / Notes<textarea id="editOrderNotes" maxlength="1000"></textarea></label></div></div>
+<p id="adminOrderEditTotal"></p><div class="row"><button type="button" class="btn" id="adminOrderEditSave">Save Order Changes</button><button type="button" class="btn light" id="adminOrderEditCancel">Cancel</button></div><p id="adminOrderEditMessage" role="status"></p></div>
+<div id="ordersEditor"><form id="ordersForm" class="grid">
+<div class="field"><label>Employee *</label><select id="orderEmployee" required></select></div>
+<div class="field"><label>Client Name *</label><input id="orderClient" required maxlength="200"></div>
+<div class="field"><label>Product Name *</label><input id="orderProduct" required maxlength="200"></div>
+<div class="field"><label>Product Code</label><input id="orderCode" maxlength="100"></div>
+<div class="field"><label>Quantity *</label><input id="orderQty" type="number" min="1" value="1" required></div>
+<div class="field"><label>Per Piece Price (₹) *</label><input id="orderUnitPrice" type="number" min="0" step="0.01" required></div>
+<div class="field"><label>GST Type *</label><select id="orderGstMode"><option value="extra">GST Extra</option><option value="inclusive">GST Inclusive</option></select></div>
+<div class="field"><label>GST Rate *</label><select id="orderGstRate"><option value="5">5%</option><option value="12">12%</option><option value="18" selected>18%</option><option value="28">28%</option></select></div>
+<div class="field"><label>Taxable Amount (₹)</label><output id="orderTaxable">₹0.00</output></div>
+<div class="field"><label>GST Amount (₹)</label><output id="orderGstAmount">₹0.00</output></div>
+<div class="field"><label>Total Order Value (₹)</label><output id="orderValue">₹0.00</output></div>
+<div class="field"><label>PO Number</label><input id="orderPoNumber" maxlength="120"></div>
+<div class="field"><label>Order Date *</label><input id="orderDate" type="date" required></div>
+<div class="field"><label>Expected Delivery</label><input id="orderDue" type="date"></div>
+<div class="field"><label>Approval</label><p class="note">Submitted order goes to Company Owner for Accept / Reject.</p></div>
+<div class="field"><label>PO Upload (PDF / Image, max 10 MB)</label><input id="orderFile" type="file" accept="application/pdf,image/jpeg,image/png,image/webp"></div>
+<div class="field"><label>Customization Details</label><textarea id="orderNotes" maxlength="1000" rows="3" placeholder="Logo printing, engraving, colour, packaging, branding instructions, etc."></textarea></div>
+<div class="full"><button class="btn" type="submit" id="orderSave">Save Order</button></div>
+</form></div><p id="ordersMessage" role="status"></p>
+<div class="row no-print" style="margin:12px 0"><button class="btn light" type="button" id="ordersRefresh">Refresh Orders</button><select id="ordersFilter"><option value="all">All Orders</option><option value="received">Received</option><option value="processing">Processing</option><option value="dispatched">Dispatched</option><option value="delivered">Delivered</option><option value="cancelled">Cancelled</option></select></div>
+<div id="employeeIncentive" class="panel hidden"><h4>My Incentive Details</h4><p id="employeeIncentiveValue">Loading...</p><div id="employeeIncentiveHistory" class="table-wrap"></div><p class="muted">Estimated only; not approved or payable until company approval. Historical estimates use the currently configured incentive rate.</p></div>
+<div id="employeeCumulativeSales" class="panel hidden"><h4>My Cumulative Sales (Without GST)</h4><div class="row"><label>Month <input type="month" id="employeeSalesMonth"></label><label>Year <input type="number" id="employeeSalesYear" min="2020" max="2100" style="width:100px"></label></div><div id="employeeCumulativeValue" role="status">Loading...</div><p class="muted">Accepted orders only. GST excluded.</p></div>
+<div id="ordersIncentiveVisibility" class="panel hidden"><h4>Employee Incentive Visibility (Owner / Admin / HR)</h4><div class="row"><label>Employee <select id="incentiveVisibilityEmployee"></select></label><label><input type="checkbox" id="incentiveVisibilityAllowed"> Allow employee to see incentive</label><button type="button" class="btn light" id="incentiveVisibilitySave">Save Visibility</button></div><p id="incentiveVisibilityMessage" role="status"></p></div>
+<div id="ordersIncentiveAdmin" class="panel hidden"><h4>Employee Incentive Rates (Owner / Admin)</h4><div class="row"><label>Employee <select id="incentiveEmployee"></select></label><label>Incentive % <input type="number" id="incentiveRate" min="0" max="100" step="0.01" style="width:110px"></label><label>Manual Monthly Incentive Amount (₹, optional) <input type="number" id="incentiveFixedAmount" min="0" step="0.01" placeholder="Leave blank for %" style="width:170px"></label><button type="button" class="btn light" id="incentiveSave">Save Rate</button></div><p id="incentiveMessage" role="status"></p></div>
+<div id="ordersReports" class="panel hidden"><h4>Orders &amp; Sales Report</h4><div class="row"><label for="orderReportEmployee">Employee</label><select id="orderReportEmployee"><option value="all">All Employees</option></select><button type="button" class="btn light" id="orderReportCsv">Export Raw Data (CSV)</button><button type="button" class="btn light" id="orderReportXlsx">Download Excel (.xlsx)</button><button type="button" class="btn light" id="orderReportHtml">Download / Print A4 Report</button></div><div class="row"><label>Month <input type="month" id="orderSalesMonth"></label><label>Year <input type="number" id="orderSalesYear" min="2020" max="2100" style="width:100px"></label></div><p id="orderCumulativeSales" class="note" role="status">Cumulative Sales (Without GST): Loading...</p><p id="orderReportMessage" role="status"></p></div>
+<div class="table-wrap"><table><thead><tr><th>Employee</th><th>Client</th><th>Product</th><th>Code</th><th>Qty</th><th>Per Piece (₹)</th><th>GST</th><th>Total (₹)</th><th>PO Number</th><th>Order Date</th><th>Delivery</th><th>Approval</th><th>Delivery Status</th><th>Last Updated</th><th>Delivery Remarks</th><th>PO</th><th>Action</th></tr></thead><tbody id="ordersRows"></tbody></table></div></section>
+ <section id="aboutTab" class="panel hidden" aria-labelledby="aboutTitle">
+  <div class="about-hero"><span class="pill">About Daily Kharcha</span><h2 id="aboutTitle">Everyday work, organized in one place.</h2><p>हर खर्च का हिसाब, एक ही जगह।</p><p class="muted">Daily Kharcha helps companies and their teams organize daily expenses, attendance, salary records and operational workflows in one easy-to-use workspace.</p></div>
+  <h3>What you can manage</h3>
+  <div class="about-grid">
+    <div class="about-card"><h4>Expenses &amp; Reports</h4><p>Record daily travel and other expenses, review entries, export CSV reports and prepare A4 printouts.</p></div>
+    <div class="about-card"><h4>Attendance &amp; Leave</h4><p>Track attendance, view monthly summaries, submit leave requests and check leave balances.</p></div>
+    <div class="about-card"><h4>Salary Slips</h4><p>Prepare salary drafts, review earnings and deductions, and view approved salary slips according to your role.</p></div>
+    <div class="about-card"><h4>Orders &amp; Samples</h4><p>Keep order and sample records organized, including their progress and relevant status updates.</p></div>
+    <div class="about-card"><h4>Employee Accessories</h4><p>Track accessories issued to employees and record their returns with item or serial details.</p></div>
+    <div class="about-card"><h4>Company Administration</h4><p>Manage company access, employee invitations and role-based workflows with the appropriate approvals.</p></div>
+  </div>
+  <h3>Built for teams</h3><p>Daily Kharcha supports company owners, administrators, managers and employees with different access levels. Available actions depend on the user's assigned role and company membership.</p>
+  <section class="global-vision" aria-labelledby="globalVisionTitle">
+    <div class="global-vision-copy"><span class="global-eyebrow">OUR GLOBAL VISION</span><h3 id="globalVisionTitle">Built in India. Designed for a Connected World.</h3><p>Daily Kharcha is an India-based digital business management platform with a vision to simplify everyday operations for companies and teams across the world.</p><p>Our goal is to make expenses, attendance, salary records and everyday business workflows easier to manage — wherever teams work.</p><p class="global-disclaimer">Global expansion is our vision. This illustration does not represent verified customer or visitor locations.</p></div>
+    <div class="global-map" role="img" aria-label="Decorative world map representing Daily Kharcha's global vision, not actual visitor locations">
+      
+<img src="./daily-kharcha-world-map.svg"
+     alt="Daily Kharcha Global Vision - World Map"
+     style="width:100%; height:auto; display:block; margin:0 auto;"
+     loading="lazy">
+
+       
+    </div>
+  </section>
+  <h3>Privacy &amp; responsible access</h3><p>Company and employee records are managed with account authentication and database access policies. Always sign out on shared devices and avoid sharing passwords. Access permissions are reviewed and improved as the platform develops.</p>
+  <div class="about-support"><h3>Contact &amp; Support</h3><p>For account assistance, company onboarding or product feedback, contact <a href="mailto:admin@dailykharcha.in">admin@dailykharcha.in</a>.</p><p class="note">Features and access may vary by company role and configuration. This page provides product information and does not change your saved records.</p></div>
+ </section>
+ <section id="profileTab" class="panel hidden"><h3>My profile</h3><form id="profileForm" class="grid"><div class="field"><label>Full name</label><input id="profileName"></div><div class="field"><label>Mobile</label><input id="profileMobile"></div><div class="field"><label>Designation</label><input id="profileDesignation"></div><div class="field"><label>Language</label><select id="profileLanguage"><option value="en">English</option><option value="hi">Hindi</option><option value="mr">Marathi</option><option value="gu">Gujarati</option><option value="kn">Kannada</option><option value="ur">Urdu</option></select></div><div class="full"><button class="btn" type="submit">Save profile</button><span id="profileMessage" class="muted"></span></div></form><p class="note" id="profileEmail"></p></section>
+ <section id="adminTabPanel" class="panel hidden"><h3>Owner Admin – Daily Kharcha</h3><p class="muted">Platform overview and company signup requests.</p><div class="stats"><div class="stat"><small>Registered users</small><strong id="adminUserCount">—</strong></div><div class="stat"><small>Company applications</small><strong id="adminCompanyCount">—</strong></div><div class="stat"><small>Expense entries</small><strong id="adminExpenseCount">—</strong></div></div><div class="row between" style="margin:18px 0 10px;gap:12px"><h3 style="margin:0">User Management</h3><input id="adminUserSearch" type="search" placeholder="Search name, mobile, designation or user ID" aria-label="Search registered users" style="max-width:360px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px"></div><p class="muted small">Manage account access. Suspended accounts cannot use company features. Existing records are retained.</p><div class="table-wrap"><table><thead><tr><th>Name</th><th>Mobile</th><th>Designation</th><th>Company</th><th>Account</th><th>Access</th><th>User ID</th><th>Joined</th><th>Action</th></tr></thead><tbody id="adminUsersRows"></tbody></table><div id="adminUsersEmpty" class="empty">No matching user profiles found.</div></div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><h3>Company applications</h3><p class="muted">Approving an application activates its owner membership.</p><p id="adminMessage" class="muted"></p><div class="table-wrap"><table><thead><tr><th>Company</th><th>Contact</th><th>Email</th><th>Mobile</th><th>Status</th><th>Action</th></tr></thead><tbody id="applicationsRows"></tbody></table><div id="applicationsEmpty" class="empty">No company applications found.</div></div></section>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+'use strict';
+const SUPABASE_URL='https://hgohkyzjlqpmzruxymqu.supabase.co';
+const SUPABASE_KEY='sb_publishable_VfNSxKLXfLE30OpqMe4Cgg_Qzj7kuAz';
+const $=id=>document.getElementById(id);
+let runtimeNoticeAt=0;
+function showRuntimeNotice(message){
+ const now=Date.now();if(now-runtimeNoticeAt<2500)return;runtimeNoticeAt=now;
+ let el=$('runtimeNotice');
+ if(!el){el=document.createElement('div');el.id='runtimeNotice';el.setAttribute('role','alert');el.style.cssText='position:fixed;bottom:14px;left:14px;right:14px;max-width:560px;margin:auto;background:#fff4e5;color:#5a3212;border:1px solid #e4ad5b;padding:12px 16px;border-radius:10px;box-shadow:0 4px 20px #0002;z-index:9999;font-size:14px';document.body.appendChild(el);}
+ el.textContent=message+' ';const close=document.createElement('button');close.type='button';close.textContent='Close';close.style.cssText='float:right;margin-left:12px';close.onclick=()=>el.remove();el.appendChild(close);
+}
+window.addEventListener('error',e=>{showRuntimeNotice('A page error occurred. Please refresh and try again.');});
+window.addEventListener('unhandledrejection',e=>{showRuntimeNotice('A request failed. Please check your connection and try again.');});
+
+const money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'}).format(Number(n)||0);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const client=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser=null, profile=null, activeCompany=null, membership=null, isAdmin=false, mode='login', activeTab='expenses', expenses=[], attendance=[], editingId=null;
+const today=new Date(); $('expenseDate').value=today.toISOString().slice(0,10); $('monthFilter').value=today.toISOString().slice(0,7);
+function msg(id,text,isError=false){$(id).textContent=text||'';$(id).style.color=isError?'#a53b32':'';}
+function setMode(next){mode=next;const signup=next==='signup';$('loginTab').classList.toggle('active',!signup);$('signupTab').classList.toggle('active',signup);$('signupFields').classList.toggle('hidden',!signup);$('loginEmailField').classList.toggle('hidden',signup);$('forgotBtn').classList.toggle('hidden',signup);$('authSubmit').textContent=signup?'Create account':'Login';$('loginEmail').required=!signup;$('company').required=signup;$('person').required=signup;$('email').required=signup;$('password').autocomplete=signup?'new-password':'current-password';msg('authError','');msg('authMessage','');}
+$('loginTab').onclick=()=>setMode('login');$('signupTab').onclick=()=>setMode('signup');
+function friendlyError(e){const s=e?.message||'Something went wrong. Please try again.';if(/Invalid login credentials/i.test(s))return 'Email or password is incorrect.';if(/Email not confirmed/i.test(s))return 'Please verify your email using the link sent to your inbox.';if(/already registered/i.test(s))return 'This email is already registered. Please Login.';return s;}
+$('authForm').addEventListener('submit',async e=>{e.preventDefault();if(!client){msg('authError','Secure login could not load. Please refresh the page.',true);return;}$('authSubmit').disabled=true;msg('authError','');msg('authMessage','Please wait...');
+try{
+ if(mode==='signup'){
+  const email=$('email').value.trim().toLowerCase(), full=$('person').value.trim(), company=$('company').value.trim(), password=$('password').value;
+  if(!company||!full||!email||password.length<8)throw new Error('Please complete required fields. Password must be at least 8 characters.');
+  const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:location.origin, data:{full_name:full,mobile:$('mobile').value.trim(),designation:$('designation').value.trim(),preferred_language:$('language').value,company_name:company}}});
+  if(error)throw error;
+  if(!data.session){msg('authMessage','Account created. Please open the verification email, confirm your address, then return here and Login.');}
+  else {msg('authMessage','Account created. Preparing your company application...');await loadApp(data.user);}
+ } else {
+  const loginRequest=client.auth.signInWithPassword({email:$('loginEmail').value.trim().toLowerCase(),password:$('password').value});const {data,error}=await Promise.race([loginRequest,new Promise((_,reject)=>setTimeout(()=>reject(new Error('Login authentication timed out after 15 seconds. Please check your connection and try again.')),15000))]);if(error)throw error;if(!data?.user)throw new Error('Login did not return a user. Please retry.');msg('authMessage','Login verified. Opening dashboard...');await Promise.race([loadApp(data.user),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Dashboard loading timed out after 15 seconds. Please refresh and retry.')),15000))]);
+ }
+}catch(err){msg('authError',friendlyError(err),true);msg('authMessage','');}finally{$('authSubmit').disabled=false;}
+});
+$('forgotBtn').onclick=async()=>{const email=(mode==='signup'?$('email').value:$('loginEmail').value).trim();if(!email){msg('authError','Enter your email address first.',true);return;}const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/'});if(error)msg('authError',friendlyError(error),true);else msg('authMessage','Password reset link sent. Please check your email.');};
+async function loadApp(user){
+ currentUser=user;
+ // Fetch identity and active membership concurrently. Authorization is still checked before showing the app.
+ const [p,m]=await Promise.all([
+  client.from('profiles').select('*').eq('id',user.id).single(),
+  client.from('company_memberships').select('company_id,role,status').eq('user_id',user.id).eq('status','active')
+ ]);
+ if(p.error)throw p.error;if(m.error)throw m.error;
+ profile=p.data;
+ if(profile.account_status==='suspended'){await client.auth.signOut();currentUser=null;profile=null;throw new Error('This account is suspended. Please contact Daily Kharcha support.');}
+ membership=m.data?.[0]||null;activeCompany=null;
+ // Existing active members do not need the company-application signup check on each login.
+ if(!membership)await ensureCompanyApplication();
+ if(membership){const c=await client.from('companies').select('*').eq('id',membership.company_id).single();if(!c.error)activeCompany=c.data;}
+ isAdmin=!!profile.is_platform_admin;
+ const payrollEditor=canApproveSalary();
+ ['salarySave','salaryNextMonth','salaryDraftPrint','salaryDraftPdf'].forEach(id=>$(id).classList.toggle('hidden',!payrollEditor));
+ $('salaryLoad').textContent=payrollEditor?'Load Saved Draft':'View Approved Salary Slip';
+ $('salaryTab').querySelector('p.note').textContent=payrollEditor?'Drafts are stored securely. Final salary slips require HR/Admin approval.':'Only HR/Admin-approved salary slips are available to employees. Select a month and click View Approved Salary Slip.';
+ salaryFields.filter(id=>id!=='salaryMonth').forEach(id=>{$(id).readOnly=!payrollEditor;});
+ $('salaryTab').querySelector('h3').textContent=payrollEditor?'Employee Salary Slip':'My Approved Salary Slip';
+ salarySetStatus(salaryLoadedStatus);
+ $('salaryTab').querySelector('p.muted').textContent=payrollEditor?'Prepare and approve company payroll.':'View and print your approved monthly salary slip. Only HR/Admin can prepare or change salary.';
+ $('salaryApprovalPanel').classList.toggle('hidden',!canApproveSalary());if(canApproveSalary())refreshSalaryApprovals();
+ const companyDashboardAllowed=!!activeCompany&&activeCompany.status==='active'&&membership?.status==='active'&&['company_owner','company_admin','hr_admin'].includes(membership.role);
+ $('companyTabButton').classList.toggle('hidden',!companyDashboardAllowed);
+ $('companyDashboardShortcut').classList.toggle('hidden',!companyDashboardAllowed);
+ $('companyDashName').textContent=activeCompany?.company_name||'—';$('companyDashStatus').textContent=activeCompany?.status||'—';$('companyDashRole').textContent=membership?.role||'—';
+ // Load secondary company data after the primary screen is visible.
+ $('employeeInvitePanel').classList.toggle('hidden',!membership||!['company_owner','company_admin'].includes(membership.role));
+ $('authView').classList.add('hidden');$('appView').classList.remove('hidden');$('logoutBtn').classList.remove('hidden');
+ $('adminTab').classList.toggle('hidden',!isAdmin);
+ $('welcomeTitle').textContent='Hello, '+(profile.full_name||user.email);
+ $('profileLine').textContent=[profile.designation,activeCompany?.company_name,user.email].filter(Boolean).join(' • ');
+ $('profileName').value=profile.full_name||'';$('profileMobile').value=profile.mobile||'';$('profileDesignation').value=profile.designation||'';$('profileDesignation').readOnly=!(isAdmin||['company_owner','owner','hr_admin'].includes(membership?.role));$('profileDesignation').title=$('profileDesignation').readOnly?'Designation can be changed by Company Owner or HR Admin only.':'';$('profileLanguage').value=profile.preferred_language||'en';$('profileEmail').textContent='Login email: '+user.email;
+ $('language').value=profile.preferred_language||'en';
+ const notice=$('accessNotice');notice.classList.toggle('hidden',!!activeCompany||isAdmin);
+ if(!activeCompany&&!isAdmin){notice.innerHTML='<strong>Company approval pending.</strong><br>Your signup has been received. The Daily Kharcha Owner/Admin must approve your company before expense and attendance features become available. You can log in again later to check status.';}
+ showTab('expenses');
+ if(activeCompany||isAdmin){
+  // Do not block login or navigation while expense and attendance requests complete.
+  Promise.allSettled([loadExpenses(),loadAttendance()]).then(results=>{
+   if(results.some(x=>x.status==='rejected'))showRuntimeNotice('Some data could not load. Please retry or check your connection.');
+  });
+ // Secondary management data loads only when its tab is opened.
+ }else{expenses=[];attendance=[];renderExpenses();renderAttendance();}
+
+}
+async function ensureCompanyApplication(){
+ if(profile?.is_platform_admin || currentUser.email?.toLowerCase()==='admin@dailykharcha.in')return;
+ const own=await client.from('companies').select('id,status,company_name').eq('owner_user_id',currentUser.id).order('created_at',{ascending:false}).limit(1);
+ if(own.error)throw own.error;
+ if(own.data?.length)return;
+ const company=(currentUser.user_metadata?.company_name||'').trim();if(!company)return;
+ const {error}=await client.from('companies').insert({company_name:company,contact_name:profile.full_name||'',contact_email:currentUser.email,contact_mobile:profile.mobile||null,owner_user_id:currentUser.id,status:'pending'});
+ if(error && !/duplicate/i.test(error.message))throw error;
+}
+async function loadCompanyMembers(){
+ const rows=$('companyMembersRows'),notice=$('companyMembersMessage');rows.innerHTML='';
+ if(!activeCompany||!membership||!['company_owner','company_admin','hr_admin'].includes(membership.role)){notice.textContent='Company management access is not available.';return;}
+ const {data,error}=await client.from('company_memberships').select('user_id,role,status').eq('company_id',activeCompany.id);
+ if(error){notice.textContent='Unable to load employees: '+friendlyError(error);return;}
+ const ids=(data||[]).map(m=>m.user_id);
+ if(!ids.length){notice.textContent='No company members found.';return;}
+ const p=await client.rpc('company_employee_directory',{p_company_id:activeCompany.id});
+ if(p.error){notice.textContent='Unable to load employee details: '+friendlyError(p.error);return;}
+ const names=new Map((p.data||[]).map(x=>[x.id,x]));
+ rows.innerHTML=(data||[]).map(m=>{const person=names.get(m.user_id);return '<tr><td>'+esc(person?.full_name||'Member')+'</td><td>'+esc(person?.designation||'—')+'</td><td>'+esc(m.role)+'</td><td>'+esc(m.status)+'</td></tr>';}).join('');
+ notice.textContent=ids.length+' company member(s)';
+}
+async function loadInvitationRequests(){
+ const rows=$('invitationRows'),note=$('invitationListMessage');rows.innerHTML='';
+ if(!activeCompany||!membership||!['company_owner','company_admin','hr_admin'].includes(membership.role)){note.textContent='Invitation management unavailable.';return;}
+ const {data,error}=await client.from('employee_invitations').select('email,role,status').eq('company_id',activeCompany.id).order('created_at',{ascending:false});
+ if(error){note.textContent=friendlyError(error);return;}
+ rows.innerHTML=(data||[]).map(x=>'<tr><td>'+esc(x.email)+'</td><td>'+esc(x.role)+'</td><td>'+esc(x.status)+'</td></tr>').join('');
+ note.textContent=(data||[]).length+' invitation request(s)';
+}
+$('employeeInviteForm').onsubmit=async e=>{
+ e.preventDefault();const note=$('employeeInviteMessage');
+ if(!activeCompany||!membership||!['company_owner','company_admin'].includes(membership.role)){note.textContent='Only a Company Owner or Company Admin can request invitations.';return;}
+ const email=$('inviteEmployeeEmail').value.trim().toLowerCase(),role=$('inviteEmployeeRole').value;
+ if(!email||!['employee','manager','hr_admin','company_admin'].includes(role))return;
+ const {error}=await client.from('employee_invitations').insert({company_id:activeCompany.id,email,role,invited_by:currentUser.id,status:'pending'});
+ if(error){note.textContent=friendlyError(error);return;}
+ note.textContent='Invitation request saved. No email sent or account access granted.';$('employeeInviteForm').reset();await loadInvitationRequests();
+};
+async function loadExpenses(){
+ if(!activeCompany){expenses=[];renderExpenses();return;}
+ const {data,error}=await client.from('expenses').select('*').eq('company_id',activeCompany.id).eq('user_id',currentUser.id).order('expense_date',{ascending:false});if(error)throw error;expenses=data||[];renderExpenses();
+}
+function renderExpenses(){
+ const month=$('monthFilter').value,list=expenses.filter(x=>!month||x.expense_date?.startsWith(month)).sort((a,b)=>a.expense_date.localeCompare(b.expense_date));
+ const total=list.reduce((s,x)=>s+Number(x.amount),0);$('totalAmount').textContent=money(expenses.reduce((s,x)=>s+Number(x.amount),0));$('entryCount').textContent=expenses.length;$('monthAmount').textContent=money(total);$('tableTotal').textContent=money(total);
+ $('expenseRows').innerHTML=list.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.expense_date)+'</td><td>'+esc(x.category)+'</td><td>'+esc(x.travel_mode||'—')+'</td><td>'+esc([x.from_location,x.to_location].filter(Boolean).join(' – ')||'—')+'</td><td>'+esc(x.receipt_number||'—')+'</td><td class="amount">'+money(x.amount)+'</td><td class="no-print print-hide"><div class="actions"><button class="btn light" data-edit="'+x.id+'" type="button">Edit</button><button class="btn danger" data-del="'+x.id+'" type="button">Delete</button></div></td></tr>').join('');
+ $('emptyState').classList.toggle('hidden',list.length>0);$('printCompany').textContent=activeCompany?.company_name||'Daily Kharcha Expense Summary';$('printPerson').textContent='Name: '+(profile.full_name||'')+(profile.designation?' | Designation: '+profile.designation:'')+(profile.mobile?' | Mobile: '+profile.mobile:'');$('printPeriod').textContent='Expense statement for '+(month||'All months');
+}
+$('expenseForm').addEventListener('submit',async e=>{e.preventDefault();if(!activeCompany){msg('expenseMessage','Your company must be approved before adding expenses.',true);return;}
+ const payload={company_id:activeCompany.id,user_id:currentUser.id,expense_date:$('expenseDate').value,category:$('category').value.trim(),travel_mode:$('mode').value||null,from_location:$('from').value.trim()||null,to_location:$('to').value.trim()||null,description:$('remarks').value.trim()||null,receipt_number:$('receipt').value.trim()||null,amount:Number($('amount').value),status:'draft'};
+ if(!payload.category||!payload.expense_date||!(payload.amount>0)){msg('expenseMessage','Enter date, category and a valid amount.',true);return;}
+ $('saveExpenseBtn').disabled=true;
+ try{let result;if(editingId)result=await client.from('expenses').update(payload).eq('id',editingId).eq('user_id',currentUser.id);else result=await client.from('expenses').insert(payload);if(result.error)throw result.error;
+ $('expenseForm').reset();$('expenseDate').value=today.toISOString().slice(0,10);editingId=null;$('expenseFormTitle').textContent='Add an expense';$('saveExpenseBtn').textContent='Save expense';$('cancelEditBtn').classList.add('hidden');msg('expenseMessage','Expense saved securely.');await loadExpenses();
+ }catch(err){msg('expenseMessage',friendlyError(err),true);}finally{$('saveExpenseBtn').disabled=false;}
+});
+$('expenseRows').addEventListener('click',async e=>{
+ const edit=e.target.dataset.edit,del=e.target.dataset.del;
+ if(edit){const x=expenses.find(v=>v.id===edit);if(!x)return;editingId=x.id;$('expenseDate').value=x.expense_date;$('category').value=x.category;$('mode').value=x.travel_mode||'';$('from').value=x.from_location||'';$('to').value=x.to_location||'';$('amount').value=x.amount;$('receipt').value=x.receipt_number||'';$('remarks').value=x.description||'';$('expenseFormTitle').textContent='Edit expense';$('saveExpenseBtn').textContent='Update expense';$('cancelEditBtn').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});}
+ if(del){const x=expenses.find(v=>v.id===del);if(!x||!confirm('Delete this expense entry?'))return;const {error}=await client.from('expenses').delete().eq('id',del).eq('user_id',currentUser.id);if(error)msg('expenseMessage',friendlyError(error),true);else{msg('expenseMessage','Expense deleted.');await loadExpenses();}}
+});
+$('cancelEditBtn').onclick=()=>{$('expenseForm').reset();$('expenseDate').value=today.toISOString().slice(0,10);editingId=null;$('expenseFormTitle').textContent='Add an expense';$('saveExpenseBtn').textContent='Save expense';$('cancelEditBtn').classList.add('hidden');};
+$('monthFilter').onchange=renderExpenses;$('printBtn').onclick=()=>window.print();
+$('csvBtn').onclick=()=>{const month=$('monthFilter').value,rows=[['Sr.','Date','Category','Mode','From','To','Receipt','Amount INR','Remarks'],...expenses.filter(x=>!month||x.expense_date.startsWith(month)).map((x,i)=>[i+1,x.expense_date,x.category,x.travel_mode,x.from_location,x.to_location,x.receipt_number,x.amount,x.description])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='daily-kharcha-'+(month||'all')+'.csv';a.click();URL.revokeObjectURL(a.href);};
+async function loadAttendance(){if(!activeCompany){attendance=[];renderAttendance();return;}const {data,error}=await client.from('attendance_records').select('*').eq('company_id',activeCompany.id).eq('user_id',currentUser.id).order('punch_in_at',{ascending:false});if(error)throw error;attendance=data||[];renderAttendance();}
+function canManageAttendanceSettings(){return !!activeCompany&&membership?.status==='active'&&['company_owner','company_admin','hr_admin'].includes(membership.role);}
+async function loadCompanyAttendanceSettings(){
+ const panel=$('companyAttendanceSettingsPanel');if(!panel)return;
+ panel.classList.toggle('hidden',!canManageAttendanceSettings());
+ if(!canManageAttendanceSettings())return;
+ const [settings,holidays]=await Promise.all([client.from('company_attendance_settings').select('weekly_off_days,saturday_off_weeks,leave_allowance_period,casual_leave_allowance,sick_leave_allowance,earned_leave_allowance,deduct_weekly_off_from_leave,deduct_company_holiday_from_leave').eq('company_id',activeCompany.id).maybeSingle(),client.from('company_holidays').select('id,holiday_date,holiday_name').eq('company_id',activeCompany.id).order('holiday_date',{ascending:false}).limit(150)]);
+ if(settings.error||holidays.error){msg('attendanceSettingsMessage','Unable to load settings: '+friendlyError(settings.error||holidays.error),true);return;}
+ const days=settings.data?.weekly_off_days||[0];$('weeklyOffSunday').checked=days.includes(0);$('weeklyOffSaturday').checked=days.includes(6);document.querySelectorAll('.saturdayWeek').forEach(el=>{el.checked=days.includes(6)||(settings.data?.saturday_off_weeks||[]).includes(Number(el.value));el.disabled=days.includes(6);});
+ $('deductWeeklyOffLeave').checked=settings.data?.deduct_weekly_off_from_leave??true;$('deductHolidayLeave').checked=settings.data?.deduct_company_holiday_from_leave??true;
+ $('leaveAllowancePeriod').value=settings.data?.leave_allowance_period||'yearly';$('casualLeaveAllowance').value=settings.data?.casual_leave_allowance??0;$('sickLeaveAllowance').value=settings.data?.sick_leave_allowance??0;$('earnedLeaveAllowance').value=settings.data?.earned_leave_allowance??0;
+ const target=$('companyHolidayList');target.replaceChildren();
+ if(!holidays.data?.length){target.textContent='No company holidays added.';return;}
+ const table=document.createElement('table'),head=document.createElement('thead'),body=document.createElement('tbody');head.innerHTML='<tr><th>Date</th><th>Holiday</th><th>Action</th></tr>';
+ for(const h of holidays.data){const tr=document.createElement('tr');for(const v of [h.holiday_date,h.holiday_name]){const td=document.createElement('td');td.textContent=v;tr.appendChild(td);}const td=document.createElement('td'),btn=document.createElement('button');btn.type='button';btn.className='btn light';btn.textContent='Remove';btn.onclick=async()=>{if(!confirm('Remove this company holiday?'))return;btn.disabled=true;const {error}=await client.from('company_holidays').delete().eq('id',h.id).eq('company_id',activeCompany.id);if(error){msg('attendanceSettingsMessage',friendlyError(error),true);btn.disabled=false;}else await loadCompanyAttendanceSettings();};td.appendChild(btn);tr.appendChild(td);body.appendChild(tr);}
+ table.append(head,body);target.appendChild(table);
+}
+$('weeklyOffSaturday').onchange=()=>document.querySelectorAll('.saturdayWeek').forEach(el=>{el.disabled=$('weeklyOffSaturday').checked;if(el.disabled)el.checked=true;});
+$('saveWeeklyOff').onclick=async()=>{if(!canManageAttendanceSettings())return;const days=[];if($('weeklyOffSunday').checked)days.push(0);if($('weeklyOffSaturday').checked)days.push(6);const saturdayWeeks=days.includes(6)?[]:[...document.querySelectorAll('.saturdayWeek:checked')].map(el=>Number(el.value));const btn=$('saveWeeklyOff');btn.disabled=true;const {error}=await client.from('company_attendance_settings').upsert({company_id:activeCompany.id,weekly_off_days:days,saturday_off_weeks:saturdayWeeks,updated_at:new Date().toISOString()},{onConflict:'company_id'});msg('attendanceSettingsMessage',error?'Unable to save: '+friendlyError(error):'Weekly off saved.',!!error);btn.disabled=false;};
+$('saveLeaveDeductionPolicy').onclick=async()=>{
+ if(!canManageAttendanceSettings()||!activeCompany)return;
+ const btn=$('saveLeaveDeductionPolicy');btn.disabled=true;
+ const {error}=await client.from('company_attendance_settings').upsert({company_id:activeCompany.id,deduct_weekly_off_from_leave:$('deductWeeklyOffLeave').checked,deduct_company_holiday_from_leave:$('deductHolidayLeave').checked,updated_at:new Date().toISOString()},{onConflict:'company_id'});
+ msg('leaveDeductionMessage',error?'Unable to save deduction policy: '+friendlyError(error):'Leave deduction policy saved.',!!error);btn.disabled=false;
+};
+$('saveLeaveAllowance').onclick=async()=>{
+ if(!canManageAttendanceSettings()||!activeCompany)return;
+ const fields=['casualLeaveAllowance','sickLeaveAllowance','earnedLeaveAllowance'],values=fields.map(id=>Number($(id).value));
+ if(fields.some((id,i)=>$(id).value.trim()===''||!Number.isInteger(values[i])||values[i]<0||values[i]>366)){msg('leaveAllowanceMessage','Enter whole numbers between 0 and 366 for all leave types.',true);return;}
+ const period=$('leaveAllowancePeriod').value;
+ if(!['monthly','yearly'].includes(period)){msg('leaveAllowanceMessage','Select Monthly or Yearly.',true);return;}
+ const btn=$('saveLeaveAllowance');btn.disabled=true;
+ const {error}=await client.from('company_attendance_settings').upsert({company_id:activeCompany.id,leave_allowance_period:period,casual_leave_allowance:values[0],sick_leave_allowance:values[1],earned_leave_allowance:values[2],updated_at:new Date().toISOString()},{onConflict:'company_id'});
+ msg('leaveAllowanceMessage',error?'Unable to save leave allowance: '+friendlyError(error):'Leave allowance saved.',!!error);btn.disabled=false;
+};
+$('addCompanyHoliday').onclick=async()=>{if(!canManageAttendanceSettings())return;const date=$('companyHolidayDate').value,name=$('companyHolidayName').value.trim();if(!date||!name){msg('attendanceSettingsMessage','Enter holiday date and name.',true);return;}const btn=$('addCompanyHoliday');btn.disabled=true;const {error}=await client.from('company_holidays').insert({company_id:activeCompany.id,holiday_date:date,holiday_name:name});msg('attendanceSettingsMessage',error?'Unable to add holiday: '+friendlyError(error):'Holiday added.',!!error);if(!error){$('companyHolidayName').value='';await loadCompanyAttendanceSettings();}btn.disabled=false;};
+async function loadAttendanceMonthlySummary(){
+ const target=$('attendanceMonthlySummary'),month=$('attendanceSummaryMonth')?.value;
+ if(!target||!month)return;
+ if(!activeCompany||!currentUser){target.textContent='Select an approved company first.';return;}
+ const [year,mon]=month.split('-').map(Number),last=new Date(Date.UTC(year,mon,0)).getUTCDate(),start=month+'-01',end=month+'-'+String(last).padStart(2,'0');
+ target.textContent='Loading monthly summary...';
+ const [punch,leaves,settings,holidays]=await Promise.all([
+  client.from('attendance_records').select('work_date,punch_in_at').eq('company_id',activeCompany.id).eq('user_id',currentUser.id).gte('work_date',start).lte('work_date',end),
+  client.from('employee_leave_requests').select('start_date,end_date').eq('company_id',activeCompany.id).eq('employee_id',currentUser.id).eq('status','approved').lte('start_date',end).gte('end_date',start),
+  client.from('company_attendance_settings').select('weekly_off_days,saturday_off_weeks').eq('company_id',activeCompany.id).maybeSingle(),
+  client.from('company_holidays').select('holiday_date').eq('company_id',activeCompany.id).gte('holiday_date',start).lte('holiday_date',end)
+ ]);
+ const error=punch.error||leaves.error||settings.error||holidays.error;
+ if(error){target.textContent='Unable to load monthly summary: '+friendlyError(error);return;}
+ const present=new Set((punch.data||[]).filter(x=>x.punch_in_at).map(x=>x.work_date));
+ const leaveDays=new Set();
+ for(const l of leaves.data||[]){let day=l.start_date>start?l.start_date:start;const stop=l.end_date<end?l.end_date:end;while(day<=stop){leaveDays.add(day);const dt=new Date(day+'T00:00:00Z');dt.setUTCDate(dt.getUTCDate()+1);day=dt.toISOString().slice(0,10);}}
+ const offDays=new Set(),weekly=settings.data?.weekly_off_days||[0],satWeeks=settings.data?.saturday_off_weeks||[];
+ for(let d=1;d<=last;d++){const date=new Date(Date.UTC(year,mon-1,d)),weekday=date.getUTCDay();if(weekly.includes(weekday)||(weekday===6&&satWeeks.includes(Math.ceil(d/7))))offDays.add(month+'-'+String(d).padStart(2,'0'));}
+ const holidayDays=new Set((holidays.data||[]).map(h=>h.holiday_date));
+ const covered=new Set([...present,...leaveDays,...offDays,...holidayDays]);
+ const overlapping=[...leaveDays].filter(d=>present.has(d)).length;
+ target.replaceChildren();
+ const table=document.createElement('table'),body=document.createElement('tbody');
+ for(const [label,value] of [['Calendar days',last],['Days with punch-in',present.size],['Approved leave days',leaveDays.size],['Weekly off days',offDays.size],['Company holiday days',holidayDays.size],['Leave days also punched in',overlapping],['Other calendar days (not classified)',last-covered.size]]){const tr=document.createElement('tr');for(const cell of [label,value]){const td=document.createElement('td');td.textContent=String(cell);tr.appendChild(td);}body.appendChild(tr);}
+ table.appendChild(body);target.appendChild(table);
+ const note=document.createElement('p');note.className='muted';note.textContent='Calendar-day overview. Weekly off and holiday dates may overlap with leave or punch-in, so rows should not be added together. Other days exclude all recorded categories. Salary, paid/unpaid leave and absence deductions are not calculated.';target.appendChild(note);
+}
+$('attendanceSummaryMonth').value=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'}).slice(0,7);
+$('attendanceSummaryRefresh').onclick=loadAttendanceMonthlySummary;
+
+$('attendancePrintReport').onclick=async()=>{
+ const month=$('attendanceSummaryMonth').value;
+ if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)){alert('Please select a valid attendance month.');return;}
+ if(!activeCompany||!currentUser){alert('Please select an approved company first.');return;}
+ const btn=$('attendancePrintReport'),original=btn.textContent;
+ btn.disabled=true;btn.textContent='Preparing PDF...';
+ try{
+  const [year,mon]=month.split('-').map(Number);
+  const last=new Date(Date.UTC(year,mon,0)).getUTCDate();
+  const start=month+'-01',end=month+'-'+String(last).padStart(2,'0');
+  const {data,error}=await client.from('attendance_records')
+   .select('work_date,punch_in_at,punch_out_at')
+   .eq('company_id',activeCompany.id).eq('user_id',currentUser.id)
+   .gte('work_date',start).lte('work_date',end)
+   .order('work_date',{ascending:true}).order('punch_in_at',{ascending:true});
+  if(error)throw error;
+  // Self-contained PDF generator: no CDN, external libraries or popup windows.
+  const records=data||[],presentDays=new Set(records.filter(x=>x.punch_in_at).map(x=>x.work_date)).size;
+  const completed=records.filter(x=>x.punch_out_at).length;
+  const clean=v=>String(v??'-').normalize('NFKD').replace(/[^\x20-\x7e]/g,' ').trim()||'-';
+  const pdfEscape=v=>clean(v).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+  const pages=[],maxRows=38;
+  for(let i=0;i<Math.max(records.length,1);i+=maxRows){
+   const group=records.slice(i,i+maxRows),lines=[];
+   const draw=(x,y,value,size=10,bold=false)=>{
+    lines.push('BT /'+(bold?'F2':'F1')+' '+size+' Tf 1 0 0 1 '+x+' '+y+' Tm ('+pdfEscape(value)+') Tj ET');
+   };
+   draw(40,798,clean(activeCompany.company_name||activeCompany.name||'Company').slice(0,52),18,true);
+   draw(40,776,'DAILY KHARCHA - MONTHLY ATTENDANCE REPORT',13,true);
+   draw(40,755,'Employee: '+clean(profile?.full_name||currentUser.email).slice(0,78));
+   draw(40,739,'Month: '+month+'     Generated: '+new Date().toLocaleDateString('en-IN'));
+   draw(40,723,'Records: '+records.length+'     Present days: '+presentDays+'     Completed punches: '+completed);
+   lines.push('0.75 0.83 0.78 RG 40 705 m 555 705 l S');
+   draw(44,688,'Date',10,true);draw(146,688,'Punch In',10,true);draw(280,688,'Punch Out',10,true);draw(426,688,'Status',10,true);
+   if(!group.length)draw(44,666,'No attendance punches for this month.');
+   group.forEach((x,j)=>{
+    const y=666-j*15;
+    draw(44,y,fmtDate(x.work_date),9);
+    draw(146,y,fmtTime(x.punch_in_at),9);
+    draw(280,y,fmtTime(x.punch_out_at),9);
+    draw(426,y,x.punch_out_at?'Completed':'In progress',9);
+   });
+   draw(40,38,'Saved attendance punches only; leave and holidays are excluded.',8);
+   draw(506,38,'Page '+(pages.length+1),8);
+   pages.push(lines.join('\n')+'\n');
+  }
+  const objects=[null],add=x=>{objects.push(x);return objects.length-1;};
+  const catalog=add(''),rootPages=add('');
+  const fontRegular=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
+  const fontBold=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>');
+  const pageRefs=[];
+  for(const content of pages){
+   const streamRef=add('<< /Length '+new TextEncoder().encode(content).length+' >>\nstream\n'+content+'endstream');
+   pageRefs.push(add('<< /Type /Page /Parent '+rootPages+' 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 '+fontRegular+' 0 R /F2 '+fontBold+' 0 R >> >> /Contents '+streamRef+' 0 R >>'));
+  }
+  objects[rootPages]='<< /Type /Pages /Kids ['+pageRefs.map(x=>x+' 0 R').join(' ')+'] /Count '+pageRefs.length+' >>';
+  objects[catalog]='<< /Type /Catalog /Pages '+rootPages+' 0 R >>';
+  let pdf='%PDF-1.4\n',offsets=[0];
+  for(let i=1;i<objects.length;i++){offsets[i]=pdf.length;pdf+=i+' 0 obj\n'+objects[i]+'\nendobj\n';}
+  const xref=pdf.length;
+  pdf+='xref\n0 '+objects.length+'\n0000000000 65535 f \n';
+  for(let i=1;i<objects.length;i++)pdf+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';
+  pdf+='trailer\n<< /Size '+objects.length+' /Root '+catalog+' 0 R >>\nstartxref\n'+xref+'\n%%EOF';
+  const url=URL.createObjectURL(new Blob([pdf],{type:'application/pdf'}));
+  const link=document.createElement('a');link.href=url;link.download='Daily-Kharcha-Attendance-'+month+'.pdf';
+  document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+ }catch(err){alert('Unable to download attendance PDF: '+friendlyError(err));}
+ finally{btn.disabled=false;btn.textContent=original;}
+};
+
+async function loadMyLeaveBalance(){
+ const target=$('leaveBalanceTable'),year=Number($('leaveBalanceYear')?.value);
+ if(!target||!activeCompany||!currentUser)return;
+ if(!Number.isInteger(year)||year<2020||year>2100){target.textContent='Select a valid year.';return;}
+ const start=year+'-01-01',end=year+'-12-31';
+ target.textContent='Loading leave balance...';
+ const [policy,leaves,holidays]=await Promise.all([
+  client.from('company_attendance_settings').select('leave_allowance_period,casual_leave_allowance,sick_leave_allowance,earned_leave_allowance,weekly_off_days,saturday_off_weeks,deduct_weekly_off_from_leave,deduct_company_holiday_from_leave').eq('company_id',activeCompany.id).maybeSingle(),
+  client.from('employee_leave_requests').select('leave_type,start_date,end_date').eq('company_id',activeCompany.id).eq('employee_id',currentUser.id).eq('status','approved').lte('start_date',end).gte('end_date',start),
+  client.from('company_holidays').select('holiday_date').eq('company_id',activeCompany.id).gte('holiday_date',start).lte('holiday_date',end)
+ ]);
+ const error=policy.error||leaves.error||holidays.error;
+ if(error){target.textContent='Unable to load leave balance: '+friendlyError(error);return;}
+ const period=policy.data?.leave_allowance_period||'yearly',monthly=period==='monthly';
+ const types=[['Casual','casual_leave_allowance'],['Sick','sick_leave_allowance'],['Earned','earned_leave_allowance']];
+ const used={Casual:new Set(),Sick:new Set(),Earned:new Set()},excluded=new Set();
+ const weekly=policy.data?.weekly_off_days||[0],satWeeks=policy.data?.saturday_off_weeks||[],holidayDates=new Set((holidays.data||[]).map(h=>h.holiday_date));
+ const countWeekly=policy.data?.deduct_weekly_off_from_leave??true,countHoliday=policy.data?.deduct_company_holiday_from_leave??true;
+ for(const leave of leaves.data||[]){
+  const key=types.find(t=>t[0].toLowerCase()===String(leave.leave_type||'').trim().toLowerCase())?.[0];
+  if(!key)continue;
+  let day=leave.start_date>start?leave.start_date:start,stop=leave.end_date<end?leave.end_date:end;
+  while(day<=stop){
+   const dt=new Date(day+'T00:00:00Z'),weekday=dt.getUTCDay(),nth=Math.ceil(dt.getUTCDate()/7);
+   const isWeekly=weekly.includes(weekday)||(weekday===6&&satWeeks.includes(nth));
+   const exclude=(!countWeekly&&isWeekly)||(!countHoliday&&holidayDates.has(day));
+   if(exclude)excluded.add(day);else used[key].add(day);
+   dt.setUTCDate(dt.getUTCDate()+1);day=dt.toISOString().slice(0,10);
+  }
+ }
+ const table=document.createElement('table'),head=document.createElement('thead'),body=document.createElement('tbody');
+ head.innerHTML='<tr><th>Leave Type</th><th>Allowed / Year</th><th>Used</th><th>Remaining</th></tr>';
+ for(const [name,field] of types){const allowed=(Number(policy.data?.[field])||0)*(monthly?12:1),count=used[name].size,tr=document.createElement('tr');for(const value of [name,allowed,count,allowed-count]){const td=document.createElement('td');td.textContent=String(value);tr.appendChild(td);}body.appendChild(tr);}
+ table.append(head,body);target.replaceChildren(table);
+ const note=document.createElement('p');note.className='muted';note.textContent=(monthly?'Monthly allowance × 12 shown as annual entitlement. ':'Yearly allowance shown. ')+(countWeekly?'Weekly offs included. ':'Weekly offs excluded. ')+(countHoliday?'Company holidays included. ':'Company holidays excluded. ')+'Read-only approved leave date estimate; no carry-forward, pro-rating, paid/unpaid classification or salary deduction. Negative remaining indicates overuse; existing approvals are unchanged.';target.appendChild(note);
+}
+$('leaveBalanceYear').value=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'}).slice(0,4);
+$('leaveBalanceRefresh').onclick=loadMyLeaveBalance;
+async function loadAttendanceApprovedLeave(){
+ const target=$('attendanceApprovedLeave');
+ if(!target)return;
+ if(!activeCompany||!currentUser){target.textContent='Select an approved company first.';return;}
+ target.textContent='Loading approved leave...';
+ const {data,error}=await client.from('employee_leave_requests').select('leave_type,start_date,end_date,status').eq('company_id',activeCompany.id).eq('employee_id',currentUser.id).eq('status','approved').order('start_date',{ascending:false}).limit(100);
+ if(error){target.textContent='Unable to load approved leave: '+friendlyError(error);return;}
+ if(!data?.length){target.textContent='No approved leave records.';return;}
+ const table=document.createElement('table'),head=document.createElement('thead'),body=document.createElement('tbody');
+ head.innerHTML='<tr><th>Leave Type</th><th>From</th><th>To</th><th>Status</th></tr>';
+ for(const leave of data){const tr=document.createElement('tr');for(const v of [leave.leave_type,leave.start_date,leave.end_date,'Approved']){const td=document.createElement('td');td.textContent=v||'—';tr.appendChild(td);}body.appendChild(tr);}
+ table.append(head,body);target.replaceChildren(table);
+}
+function fmtTime(v){return v?new Date(v).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'}):'—';}
+function fmtDate(v){if(!v)return '—';if(/^\d{4}-\d{2}-\d{2}$/.test(v)){const [y,m,d]=v.split('-');return Number(d)+'/'+Number(m)+'/'+y;}return new Date(v).toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata'});}
+function indiaWorkDate(){const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const get=t=>parts.find(p=>p.type===t).value;return get('year')+'-'+get('month')+'-'+get('day');}
+function renderAttendance(){const active=attendance.find(x=>!x.punch_out_at);$('punchInBtn').disabled=!!active||!activeCompany;$('punchOutBtn').disabled=!active;$('attendanceStatus').textContent=active?'Punched in since '+fmtTime(active.punch_in_at):'Not punched in';$('attendanceRows').innerHTML=attendance.map(x=>'<tr><td>'+fmtDate(x.work_date)+'</td><td>'+fmtTime(x.punch_in_at)+'</td><td>'+fmtTime(x.punch_out_at)+'</td><td>'+(x.location_consent?'Yes':'No')+'</td><td>'+(x.punch_out_at?'Completed':'In progress')+'</td></tr>').join('');$('attendanceEmpty').classList.toggle('hidden',attendance.length>0);}
+function getLocation(){return new Promise((resolve,reject)=>{if(!navigator.geolocation){reject(new Error('Location is not supported by this browser.'));return;}navigator.geolocation.getCurrentPosition(p=>resolve({lat:p.coords.latitude,lng:p.coords.longitude}),e=>reject(new Error(e.message||'Location permission was not granted.')),{enableHighAccuracy:true,timeout:12000,maximumAge:0});});}
+$('punchInBtn').onclick=async()=>{if(!activeCompany)return;let loc=null,consent=$('locationConsent').checked;if(consent){try{loc=await getLocation();}catch(e){msg('locationMessage','Location unavailable: '+e.message+' You can untick consent and punch in without location.');return;}}$('punchInBtn').disabled=true;const payload={company_id:activeCompany.id,user_id:currentUser.id,work_date:indiaWorkDate(),location_consent:consent,punch_in_latitude:loc?.lat??null,punch_in_longitude:loc?.lng??null};const {error}=await client.from('attendance_records').insert(payload);if(error){msg('locationMessage',friendlyError(error),true);}else{msg('locationMessage','Punch In saved.');await loadAttendance();}};
+$('punchOutBtn').onclick=async()=>{const active=attendance.find(x=>!x.punch_out_at);if(!active)return;let loc=null,consent=$('locationConsent').checked;if(consent){try{loc=await getLocation();}catch(e){msg('locationMessage','Location unavailable: '+e.message+' You can untick consent and punch out without location.');return;}}const {error}=await client.from('attendance_records').update({punch_out_at:new Date().toISOString(),location_consent:consent||active.location_consent,punch_out_latitude:loc?.lat??null,punch_out_longitude:loc?.lng??null}).eq('id',active.id).eq('user_id',currentUser.id);if(error)msg('locationMessage',friendlyError(error),true);else{msg('locationMessage','Punch Out saved.');await loadAttendance();}};
+$('profileForm').onsubmit=async e=>{e.preventDefault();const values={full_name:$('profileName').value.trim(),mobile:$('profileMobile').value.trim()||null,...(isAdmin||['company_owner','owner','hr_admin'].includes(membership?.role)?{designation:$('profileDesignation').value.trim()||null}:{}),preferred_language:$('profileLanguage').value,updated_at:new Date().toISOString()};const {error}=await client.from('profiles').update(values).eq('id',currentUser.id);if(error)msg('profileMessage',friendlyError(error),true);else{profile={...profile,...values};$('language').value=values.preferred_language;$('welcomeTitle').textContent='Hello, '+(profile.full_name||currentUser.email);msg('profileMessage','Profile updated.');}};
+async function loadApplications(){
+ const [p,co,ex,mem]=await Promise.all([
+  client.from('profiles').select('id,full_name,mobile,designation,account_status,is_platform_admin,created_at').order('created_at',{ascending:false}),
+  client.from('companies').select('*').order('created_at',{ascending:false}),
+  client.from('expenses').select('id',{count:'exact',head:true}),
+  client.from('company_memberships').select('user_id,company_id,role,status')
+ ]);
+ if(p.error||co.error){msg('adminMessage',friendlyError(p.error||co.error),true);return;}
+ const users=p.data||[],rows=co.data||[],members=mem.error?[]:(mem.data||[]);
+ $('adminUserCount').textContent=users.length;
+ $('adminCompanyCount').textContent=rows.length;
+ $('adminExpenseCount').textContent=ex.error?'—':(ex.count??0);
+ const companyById=new Map(rows.map(c=>[c.id,c]));
+ const membershipByUser=new Map(members.filter(m=>m.status==='active').map(m=>[m.user_id,m]));
+ const renderAdminUsers=()=>{
+  const q=($('adminUserSearch')?.value||'').trim().toLowerCase();
+  const filtered=users.filter(u=>[u.full_name,u.mobile,u.designation,u.id].some(v=>String(v||'').toLowerCase().includes(q)));
+  $('adminUsersRows').innerHTML=filtered.map(u=>{
+   const m=membershipByUser.get(u.id), company=m?companyById.get(m.company_id):null;
+   const pending=rows.find(c=>c.owner_user_id===u.id&&c.status==='pending');
+   const companyName=company?.company_name||pending?.company_name||'—';
+   const access=m?'Active – '+(m.role||'member'):(pending?'Pending approval':'No active company');
+   const status=u.account_status||'active';
+   const action=u.is_platform_admin?'Protected admin':(status==='suspended'?'<button class="btn" data-reactivate="'+u.id+'" type="button">Reactivate</button>':'<button class="btn danger" data-suspend="'+u.id+'" type="button">Suspend</button>');
+   return '<tr><td>'+esc(u.full_name||'—')+'</td><td>'+esc(u.mobile||'—')+'</td><td>'+esc(u.designation||'—')+'</td><td>'+esc(companyName)+'</td><td>'+esc(status==='suspended'?'Suspended':'Active')+'</td><td>'+esc(access)+'</td><td title="'+esc(u.id)+'">'+esc(u.id.slice(0,8))+'…</td><td>'+esc(u.created_at?new Date(u.created_at).toLocaleDateString('en-IN'):'—')+'</td><td>'+action+'</td></tr>';
+  }).join('');
+  $('adminUsersEmpty').classList.toggle('hidden',filtered.length>0);
+ };
+ renderAdminUsers();
+ $('adminUsersRows').onclick=async e=>{const id=e.target.dataset.suspend||e.target.dataset.reactivate;if(!id)return;const target=users.find(u=>u.id===id);if(!target||target.is_platform_admin)return;const next=e.target.dataset.suspend?'suspended':'active';if(!confirm('Confirm '+(next==='suspended'?'suspension':'reactivation')+' for '+(target.full_name||'this account')+'? Existing records will be kept.'))return;e.target.disabled=true;const {error}=await client.from('profiles').update({account_status:next,updated_at:new Date().toISOString()}).eq('id',id);if(error){msg('adminMessage',friendlyError(error),true);e.target.disabled=false;return;}msg('adminMessage','Account '+next+'. Existing records are retained.');await loadApplications();};
+ $('adminUserSearch').oninput=renderAdminUsers;
+ if(mem.error)msg('adminMessage','Company access details could not be loaded with current database permissions. User directory is still available.');
+ else if(ex.error)msg('adminMessage','Expense count is not available with current database permissions. Other admin details loaded.');
+ $('applicationsRows').innerHTML=rows.map(c=>'<tr><td>'+esc(c.company_name)+'</td><td>'+esc(c.contact_name)+'</td><td>'+esc(c.contact_email)+'</td><td>'+esc(c.contact_mobile||'—')+'</td><td>'+esc(c.status)+'</td><td>'+(c.status==='pending'?'<div class="actions"><button class="btn" data-approve="'+c.id+'" data-owner="'+c.owner_user_id+'" type="button">Approve</button><button class="btn danger" data-reject="'+c.id+'" type="button">Reject</button></div>':'—')+'</td></tr>').join('');
+ $('applicationsEmpty').classList.toggle('hidden',rows.length>0);
+}
+$('applicationsRows').onclick=async e=>{const approve=e.target.dataset.approve,reject=e.target.dataset.reject;if(!approve&&!reject)return;const id=approve||reject;const actionButton=e.target;actionButton.disabled=true;if(approve){const result=await client.rpc('approve_company_application',{p_company_id:id});if(result.error){msg('adminMessage',friendlyError(result.error),true);await loadApplications();return;}msg('adminMessage','Company approved and owner membership activated.');}else{const upd=await client.from('companies').update({status:'rejected'}).eq('id',id);if(upd.error){msg('adminMessage',friendlyError(upd.error),true);return;}msg('adminMessage','Company application rejected.');}await loadApplications();};
+$('refreshCompanyMembers').onclick=()=>loadCompanyMembers();
+
+const accessoryManagers=['company_owner','company_admin','hr_admin','manager'];
+let accessoryRecords=[],accessoryNames=new Map();
+function accessoryCanManage(){return !!activeCompany&&!!membership&&membership.status==='active'&&accessoryManagers.includes(membership.role);}
+let accessoryHasMore=false;
+let accessoryLoading=false;
+async function loadAccessories(append=false){
+ if(accessoryLoading)return;
+ const rows=$('accessoryRows'),more=$('accessoryLoadMore');
+ const canManage=accessoryCanManage();$('accessoryEditor').classList.toggle('hidden',!canManage);
+ if(!activeCompany||!membership){msg('accessoryMessage','Select an approved company to view records.');return;}
+ accessoryLoading=true;more.disabled=true;
+ const previousRecords=accessoryRecords,previousNames=accessoryNames;
+ if(!append){rows.innerHTML='';accessoryRecords=[];accessoryNames=new Map();}
+ msg('accessoryMessage',append?'Loading next 50 accessories...':'Loading accessories...');
+ try{
+  const offset=append?accessoryRecords.length:0;
+  const [q,m]=await Promise.all([
+   client.from('employee_accessory_issues').select('id,employee_id,accessory_name,item_code,quantity,issue_date,expected_return_date,returned_at,return_condition').eq('company_id',activeCompany.id).order('issue_date',{ascending:false}).order('id',{ascending:false}).range(offset,offset+49),
+   append?Promise.resolve(null):client.from('company_memberships').select('user_id,role,status').eq('company_id',activeCompany.id)
+  ]);
+  if(q.error||m?.error)throw(q.error||m.error);
+  const next=q.data||[];
+  const active=append?[]:(m.data||[]).filter(x=>x.status==='active');
+  const ids=[...new Set([...active.map(x=>x.user_id),...next.map(x=>x.employee_id)])].filter(id=>!accessoryNames.has(id));
+  if(ids.length){const p=await client.from('profiles').select('id,full_name').in('id',ids);if(p.error)throw p.error;accessoryNames=new Map([...accessoryNames,...(p.data||[]).map(x=>[x.id,x.full_name||'Employee'])]);}
+  accessoryRecords=append?[...accessoryRecords,...next]:next;
+  accessoryHasMore=next.length===50;
+  if(!append){
+   const select=$('accessoryEmployee'),selected=select.value;
+   select.innerHTML='<option value="">Select employee</option>';
+   if(canManage)active.forEach(x=>{const o=document.createElement('option');o.value=x.user_id;o.textContent=accessoryNames.get(x.user_id)||'Employee';select.appendChild(o);});
+   if([...select.options].some(x=>x.value===selected))select.value=selected;
+  }
+  renderAccessories();updateAccessoryCounts();
+ }catch(e){if(!append){accessoryRecords=previousRecords;accessoryNames=previousNames;renderAccessories();}msg('accessoryMessage','Unable to load accessories: '+friendlyError(e),true);}
+ finally{accessoryLoading=false;more.disabled=false;more.classList.toggle('hidden',!accessoryHasMore);updateAccessoryCounts();}
+}
+function updateAccessoryCounts(){
+ const filter=$('accessoryFilter').value;
+ const count=accessoryRecords.filter(x=>filter==='all'||(filter==='returned'?!!x.returned_at:!x.returned_at)).length;
+ const message=$('accessoryMessage');
+ if(!message.textContent.startsWith('Unable to load accessories:'))msg('accessoryMessage',count+' record(s) shown.');
+ $('accessoryPageStatus').textContent=count+' shown / '+accessoryRecords.length+' loaded';
+}
+function renderAccessories(){
+ const filter=$('accessoryFilter').value;
+ const items=accessoryRecords.filter(x=>filter==='all'||(filter==='returned'?!!x.returned_at:!x.returned_at));
+ $('accessoryRows').innerHTML=items.map(x=>'<tr><td>'+esc(accessoryNames.get(x.employee_id)||'Employee')+'</td><td>'+esc(x.accessory_name)+'</td><td>'+esc(x.item_code||'—')+'</td><td>'+esc(x.quantity)+'</td><td>'+esc(x.issue_date)+'</td><td>'+esc(x.expected_return_date||'—')+'</td><td>'+esc(x.returned_at?'Returned '+x.returned_at:'Issued')+'</td><td>'+(accessoryCanManage()&&!x.returned_at?'<span style="display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap"><span style="padding:5px 9px;border:1px solid #aab8af;border-radius:7px;background:#edf2ee;font-weight:600">Issued</span><button type="button" data-return-accessory="'+esc(x.id)+'" style="background:#245747;color:white;border:0;border-radius:7px;padding:7px 11px">Returned ✓</button></span>':(x.returned_at?'<span style="font-weight:600;color:#245747">✓ Returned</span>':'<span class="muted">Not Returned</span>'))+'</td></tr>').join('')||'<tr><td colspan="8">No records found.</td></tr>';
+}
+$('accessoryIssueDate').value=new Date().toLocaleDateString('en-CA');
+$('accessoryFilter').onchange=()=>{renderAccessories();updateAccessoryCounts();};
+$('accessoryRefresh').onclick=()=>loadAccessories();
+$('accessoryLoadMore').onclick=()=>loadAccessories(true);
+$('openCompanyFromAccessories').onclick=()=>{showTab('company');Promise.allSettled([loadCompanyMembers(),loadInvitationRequests()]).then(results=>{if(results.some(x=>x.status==='rejected'))showRuntimeNotice('Company data could not load. Please retry.');});};
+$('accessoryIssueForm').onsubmit=async e=>{
+ e.preventDefault();if(!accessoryCanManage()){msg('accessoryMessage','Only company managers can issue accessories.',true);return;}
+ const btn=$('accessoryIssueButton');btn.disabled=true;
+ try{
+  const payload={company_id:activeCompany.id,employee_id:$('accessoryEmployee').value,accessory_name:$('accessoryName').value.trim(),item_code:$('accessoryCode').value.trim()||null,quantity:Number($('accessoryQty').value),issue_date:$('accessoryIssueDate').value,expected_return_date:$('accessoryDueDate').value||null,notes:$('accessoryNotes').value.trim()||null,issued_by:currentUser.id};
+  if(!payload.employee_id||!payload.accessory_name||!payload.issue_date)throw Error('Please complete required fields.');
+  if(payload.expected_return_date&&payload.expected_return_date<payload.issue_date)throw Error('Return due date cannot be before issue date.');
+  const r=await client.from('employee_accessory_issues').insert(payload);if(r.error)throw r.error;
+  $('accessoryIssueForm').reset();$('accessoryQty').value=1;$('accessoryIssueDate').value=new Date().toLocaleDateString('en-CA');await loadAccessories();msg('accessoryMessage','Accessory issued successfully.');
+ }catch(err){msg('accessoryMessage','Issue failed: '+friendlyError(err),true);}finally{btn.disabled=false;}
+};
+$('accessoryRows').onclick=async e=>{
+ const btn=e.target.closest('button[data-return-accessory]');if(!btn||!accessoryCanManage())return;
+ const id=btn.dataset.returnAccessory,record=accessoryRecords.find(x=>x.id===id);if(!record||record.returned_at)return;
+ if(!confirm('Mark '+record.accessory_name+' ('+(record.item_code||'No code')+') as RETURNED?\n\nClick OK only if the item was received in good condition.'))return;
+ const clean='Good',notes='';
+ btn.disabled=true;
+ try{const date=new Date().toLocaleDateString('en-CA');const r=await client.from('employee_accessory_issues').update({returned_at:date,return_condition:clean,return_notes:notes.trim()||null}).eq('id',id).eq('company_id',activeCompany.id).is('returned_at',null).select('id');if(r.error)throw r.error;if(!r.data?.length)throw Error('This record was already returned or access is restricted.');await loadAccessories();msg('accessoryMessage','Return recorded successfully.');}
+ catch(err){msg('accessoryMessage','Return failed: '+friendlyError(err),true);btn.disabled=false;}
+};
+
+
+
+function calculateOrderTotals(){
+ const qty=Number($('orderQty').value)||0,unit=Number($('orderUnitPrice').value)||0,rate=Number($('orderGstRate').value)||0;
+ const base=qty*unit, inclusive=$('orderGstMode').value==='inclusive';
+ const taxable=inclusive?base/(1+rate/100):base, gst=inclusive?base-taxable:taxable*rate/100;
+ const total=Math.round((taxable+gst+Number.EPSILON)*100)/100;
+ const fmt=n=>'₹'+n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+ $('orderTaxable').textContent=fmt(taxable);$('orderGstAmount').textContent=fmt(gst);$('orderValue').textContent=fmt(total);
+ return {total,taxable,gst};
+}
+['orderQty','orderUnitPrice','orderGstRate','orderGstMode'].forEach(id=>$(id).addEventListener('input',calculateOrderTotals));
+calculateOrderTotals();
+let orderRecords=[],orderNames=new Map();
+const ordersCanManage=()=>!!activeCompany&&membership?.status==='active';
+const ordersCanReview=()=>!!activeCompany&&membership?.status==='active'&&['company_owner','owner','company_admin'].includes(membership.role);
+const ordersCanEdit=()=>!!activeCompany&&membership?.status==='active'&&['company_owner','owner','company_admin','hr_admin'].includes(membership.role);
+const ordersCanProgress=()=>!!activeCompany&&membership?.status==='active'&&['company_owner','owner','company_admin','hr_admin','manager'].includes(membership.role);
+$('orderDate').value=new Date().toISOString().slice(0,10);
+async function loadOrders(){
+ $('ordersEditor').classList.toggle('hidden',!ordersCanManage());
+ if(!activeCompany||!membership){msg('ordersMessage','Approved company required.',true);return;}
+ msg('ordersMessage','Loading orders...');
+ try{
+  // Orders and employee-name lookup are independent; fetch in parallel to reduce tab wait.
+  const [q,p]=await Promise.all([
+   client.from('company_orders_received').select('id,employee_id,client_name,product_name,product_code,quantity,order_value,po_number,order_date,expected_delivery,order_status,po_file_path,approval_status,rejection_reason,unit_price,gst_mode,gst_rate,notes,delivery_status,delivery_remarks,delivery_updated_at').eq('company_id',activeCompany.id).order('created_at',{ascending:false}).limit(250),
+   client.rpc('sample_company_employee_names',{p_company_id:activeCompany.id})
+  ]);
+  if(q.error)throw q.error;if(p.error)throw p.error;orderRecords=q.data||[];
+  orderNames=new Map((p.data||[]).map(x=>[x.id,x.full_name]));
+  const sel=$('orderEmployee');sel.innerHTML='<option value="">Select Employee</option>';
+  {const o=document.createElement('option');o.value=currentUser.id;o.textContent=orderNames.get(currentUser.id)||'My Order';sel.appendChild(o);sel.value=currentUser.id;}
+  renderOrders();populateOrderReportEmployees();await refreshIncentiveRates();refreshEmployeeCumulativeSales();msg('ordersMessage',orderRecords.length+' order record(s) loaded.');
+ }catch(e){msg('ordersMessage','Unable to load orders: '+friendlyError(e),true);}
+}
+function populateOrderReportEmployees(){
+ const panel=$('ordersReports');panel.classList.toggle('hidden',!ordersCanManage());if(!ordersCanManage())return; $('orderReportCsv').hidden=!ordersCanReview(); $('orderReportHtml').hidden=!ordersCanReview(); $('orderCumulativeSales').hidden=!ordersCanReview(); if(!ordersCanReview()){ const sel=$('orderReportEmployee'); sel.innerHTML=''; const option=document.createElement('option'); option.value=currentUser.id; option.textContent=orderNames.get(currentUser.id)||'My Orders'; sel.appendChild(option); sel.value=currentUser.id; sel.disabled=true; return; } $('orderReportEmployee').disabled=false;
+ const sel=$('orderReportEmployee'),previous=sel.value;
+ sel.innerHTML='<option value="all">All Employees</option>';
+ for(const id of [...new Set(orderRecords.map(x=>x.employee_id))]){
+ const option=document.createElement('option');option.value=id;option.textContent=orderNames.get(id)||'Employee';sel.appendChild(option);
+ }
+ if([...sel.options].some(x=>x.value===previous))sel.value=previous;
+ refreshOrderCumulativeSales();
+}
+const orderBasicAmount=x=>{
+ const qty=Number(x.quantity)||0,unit=Number(x.unit_price)||0,rate=Number(x.gst_rate)||0;
+ const gross=qty*unit;
+ return Math.round(((x.gst_mode==='inclusive'?gross/(1+rate/100):gross)+Number.EPSILON)*100)/100;
+};
+const orderReportColumns=[
+ ['Employee',x=>orderNames.get(x.employee_id)||'Employee'],
+ ['Client',x=>x.client_name],['Product',x=>x.product_name],['Code',x=>x.product_code],
+ ['Qty',x=>x.quantity],['Per Piece (₹)',x=>x.unit_price],['GST Rate',x=>x.gst_rate==null?'—':x.gst_rate+'%'],['GST Type',x=>x.gst_mode],
+ ['Basic Amount (Excl. GST ₹)',x=>orderBasicAmount(x)],['Total (Incl. GST ₹)',x=>x.order_value],['PO Number',x=>x.po_number],['Order Date',x=>x.order_date?x.order_date.split('-').reverse().join('-'):'-'],
+ ['Expected Delivery',x=>x.expected_delivery?x.expected_delivery.split('-').reverse().join('-'):'-'],['Approval',x=>({accepted:'Accepted',pending:'Pending',rejected:'Rejected'}[x.approval_status]||x.approval_status||'—')],
+ ['Delivery Status',x=>x.approval_status==='rejected'?'Rejected':({order_received:'Order Received',approval_pending:'Approval Pending',order_accepted:'Order Accepted',under_production:'Under Production / Processing',ready_for_dispatch:'Ready for Dispatch',dispatched:'Dispatched',in_transit:'In Transit',delivered:'Delivered',on_hold_delayed:'On Hold / Delayed',rejected:'Rejected'}[x.delivery_status]||x.delivery_status||'—')],['Delivery Updated',x=>x.delivery_updated_at?new Date(x.delivery_updated_at).toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric'}).replace(/\//g,'-')+' '+new Date(x.delivery_updated_at).toLocaleTimeString('en-IN'):'—'],
+ ['Delivery Remarks',x=>x.delivery_remarks],['Rejection Reason',x=>x.rejection_reason]
+];
+async function getOrderReportRecords(){
+ if(!ordersCanManage()||!currentUser?.id)throw Error('Active company access required.');
+ const employee=ordersCanReview()?$('orderReportEmployee').value:currentUser.id,records=[];
+ for(let offset=0;offset<50000;offset+=500){
+ let q=client.from('company_orders_received').select('employee_id,client_name,product_name,product_code,quantity,unit_price,gst_rate,gst_mode,order_value,po_number,order_date,expected_delivery,approval_status,delivery_status,delivery_updated_at,delivery_remarks,rejection_reason').eq('company_id',activeCompany.id).order('created_at',{ascending:false}).range(offset,offset+499);
+ if(employee!=='all')q=q.eq('employee_id',employee);
+ const {data,error}=await q;if(error)throw error;records.push(...(data||[]));if(!data||data.length<500)break;
+ }return records;
+}
+const salesToday=new Date();
+for(const prefix of ['employeeSales','orderSales']){
+ $(prefix+'Month').value=salesToday.getFullYear()+'-'+String(salesToday.getMonth()+1).padStart(2,'0');
+ $(prefix+'Year').value=String(salesToday.getFullYear());
+}
+const formatSales=records=>{
+ const sum=records.reduce((n,x)=>n+orderBasicAmount(x),0);
+ return '₹'+sum.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})+' ('+records.length+' orders)';
+};
+function salesPeriodSummary(records,prefix){
+ const month=$(prefix+'Month').value,year=$(prefix+'Year').value;
+ const accepted=records.filter(x=>x.approval_status==='accepted');
+ const monthly=accepted.filter(x=>(x.order_date||'').slice(0,7)===month);
+ const yearly=accepted.filter(x=>(x.order_date||'').slice(0,4)===year);
+ return 'Monthly Sales ('+month+'): '+formatSales(monthly)+' | Yearly Sales ('+year+'): '+formatSales(yearly)+' | All-time Sales: '+formatSales(accepted);
+}
+$('employeeSalesMonth').addEventListener('change',()=>{   if($('employeeSalesMonth').value){     $('employeeSalesYear').value=$('employeeSalesMonth').value.split('-')[0];   }   refreshEmployeeCumulativeSales(); }); $('employeeSalesYear').addEventListener('change',refreshEmployeeCumulativeSales);
+$('orderSalesMonth').addEventListener('change',()=>{   if($('orderSalesMonth').value){     $('orderSalesYear').value=$('orderSalesMonth').value.split('-')[0];   }   refreshOrderCumulativeSales(); }); $('orderSalesYear').addEventListener('change',refreshOrderCumulativeSales);
+let incentiveRates=new Map();
+let incentiveFixedAmounts=new Map();
+let incentiveVisible=new Map();
+const incentiveCanToggle=()=>!!activeCompany&&membership?.status==='active'&&['company_owner','owner','company_admin','hr_admin'].includes(membership.role);
+async function refreshIncentiveRates(){
+ const isAdmin=ordersCanReview();
+ $('ordersIncentiveAdmin').classList.toggle('hidden',!isAdmin);
+ $('ordersIncentiveVisibility').classList.toggle('hidden',!incentiveCanToggle());
+ $('employeeIncentive').classList.toggle('hidden',true);
+ if(!ordersCanManage())return;
+ const {data,error}=await client.from('employee_incentive_rates').select('employee_id,incentive_percent,fixed_monthly_amount,employee_visible').eq('company_id',activeCompany.id);
+ if(error){if(!isAdmin){$('employeeIncentive').classList.remove('hidden');$('employeeIncentiveValue').textContent='Unable to load incentive: '+friendlyError(error);}else msg('incentiveMessage','Unable to load rates: '+friendlyError(error),true);return;}
+ incentiveRates=new Map((data||[]).map(x=>[x.employee_id,Number(x.incentive_percent)]));
+ incentiveFixedAmounts=new Map((data||[]).map(x=>[x.employee_id,x.fixed_monthly_amount]));
+ incentiveVisible=new Map((data||[]).map(x=>[x.employee_id,!!x.employee_visible]));
+ if(incentiveCanToggle()){
+ const sel=$('incentiveVisibilityEmployee'),old=sel.value;sel.innerHTML='';
+ for(const [id,name] of orderNames){const o=document.createElement('option');o.value=id;o.textContent=name;sel.appendChild(o);}
+ if([...sel.options].some(x=>x.value===old))sel.value=old;
+ $('incentiveVisibilityAllowed').checked=incentiveVisible.get(sel.value)===true;
+ }
+ if(isAdmin){
+ const sel=$('incentiveEmployee'),old=sel.value;sel.innerHTML='';
+ for(const [id,name] of orderNames){const option=document.createElement('option');option.value=id;option.textContent=name;sel.appendChild(option);}
+ if([...sel.options].some(x=>x.value===old))sel.value=old;
+ $('incentiveRate').value=String(incentiveRates.get(sel.value)??0);
+ $('incentiveFixedAmount').value=incentiveFixedAmounts.get(sel.value)??'';
+ }else{
+ const myRate=(data||[]).find(x=>x.employee_id===currentUser.id);
+ if(myRate?.employee_visible===true){
+ $('employeeIncentive').classList.remove('hidden');
+ refreshEmployeeCumulativeSales();
+ const rate=incentiveRates.get(currentUser.id)??0;
+ const fixed=incentiveFixedAmounts.get(currentUser.id);
+ $('employeeIncentiveValue').textContent=fixed!=null?'Configured manual monthly incentive: ₹'+Number(fixed).toLocaleString('en-IN',{minimumFractionDigits:2})+' (subject to approval)':'Your configured incentive rate: '+rate+'% (subject to approval)';
+ }else{
+ console.info('Incentive hidden: no visible incentive setting for signed-in employee');
+ }
+}
+}
+// Keep employee incentive visibility in sync with admin changes across sessions.
+let employeeIncentiveVisibilityCheck=0;
+async function syncEmployeeIncentiveVisibility(){
+ if(!activeCompany||!currentUser||!ordersCanManage()||ordersCanReview())return;
+ const companyId=activeCompany.id,userId=currentUser.id,request=++employeeIncentiveVisibilityCheck;
+ try{
+  const {data,error}=await client.from('employee_incentive_rates')
+   .select('employee_visible,incentive_percent,fixed_monthly_amount')
+   .eq('company_id',companyId).eq('employee_id',userId).maybeSingle();
+  if(error)throw error;
+  if(request!==employeeIncentiveVisibilityCheck||activeCompany?.id!==companyId||currentUser?.id!==userId)return;
+  const allowed=data?.employee_visible===true;
+  incentiveVisible.set(userId,allowed);
+  const panel=$('employeeIncentive');
+  panel.classList.toggle('hidden',!allowed);
+  if(!allowed){
+   $('employeeIncentiveValue').textContent='';
+   $('employeeIncentiveHistory').replaceChildren();
+   return;
+  }
+  incentiveRates.set(userId,Number(data.incentive_percent)||0);
+  incentiveFixedAmounts.set(userId,data.fixed_monthly_amount);
+  refreshEmployeeCumulativeSales();
+ }catch(e){
+  // Fail closed if the latest permission cannot be verified.
+  $('employeeIncentive').classList.add('hidden');
+  $('employeeIncentiveValue').textContent='';
+  $('employeeIncentiveHistory').replaceChildren();
+  console.warn('Unable to verify employee incentive visibility',e);
+ }
+}
+setInterval(()=>{if(!document.hidden)syncEmployeeIncentiveVisibility();},10000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncEmployeeIncentiveVisibility();});
+window.addEventListener('focus',syncEmployeeIncentiveVisibility);
+$('incentiveVisibilityEmployee').addEventListener('change',()=>{$('incentiveVisibilityAllowed').checked=incentiveVisible.get($('incentiveVisibilityEmployee').value)===true;});
+$('incentiveVisibilitySave').onclick=async()=>{
+ if(!incentiveCanToggle())return;
+ const employee=$('incentiveVisibilityEmployee').value,visible=$('incentiveVisibilityAllowed').checked;
+ if(!employee)return;
+ const btn=$('incentiveVisibilitySave');btn.disabled=true;
+ try{
+ const {error}=await client.rpc('set_employee_incentive_visibility',{p_company_id:activeCompany.id,p_employee_id:employee,p_visible:visible});
+ if(error)throw error;
+ const verify=await client.from('employee_incentive_rates').select('employee_visible').eq('company_id',activeCompany.id).eq('employee_id',employee).maybeSingle();
+ if(verify.error)throw verify.error;
+ if(verify.data?.employee_visible!==visible)throw new Error('Visibility could not be verified. Please retry.');
+ incentiveVisible.set(employee,visible);if(employee===currentUser?.id&&!visible){$('employeeIncentive').classList.add('hidden');$('employeeIncentiveHistory').replaceChildren();}msg('incentiveVisibilityMessage',(orderNames.get(employee)||'Selected employee')+': '+(visible?'Incentive visibility enabled and verified.':'Incentive visibility disabled and verified.'));
+
+ }catch(e){msg('incentiveVisibilityMessage','Unable to save: '+friendlyError(e),true);}finally{btn.disabled=false;}
+};
+$('incentiveEmployee').addEventListener('change',()=>{$('incentiveRate').value=String(incentiveRates.get($('incentiveEmployee').value)??0);$('incentiveFixedAmount').value=incentiveFixedAmounts.get($('incentiveEmployee').value)??'';});
+$('incentiveSave').onclick=async()=>{
+ if(!ordersCanReview())return;
+ const employee=$('incentiveEmployee').value,rate=Number($('incentiveRate').value),rawAmount=$('incentiveFixedAmount').value.trim(),fixed=rawAmount===''?null:Number(rawAmount);
+ if(!employee||!Number.isFinite(rate)||rate<0||rate>100||(fixed!==null&&(!Number.isFinite(fixed)||fixed<0))){msg('incentiveMessage','Select employee and valid percentage (0-100).',true);return;}
+ const btn=$('incentiveSave');btn.disabled=true;
+ try{const {error}=await client.rpc('set_employee_incentive_rate',{p_company_id:activeCompany.id,p_employee_id:employee,p_percent:rate,p_fixed_amount:fixed});if(error)throw error;
+ incentiveRates.set(employee,rate);incentiveFixedAmounts.set(employee,fixed);msg('incentiveMessage','Incentive rate saved successfully.');
+ }catch(e){msg('incentiveMessage','Unable to save: '+friendlyError(e),true);}finally{btn.disabled=false;}
+};
+let employeeCumulativeRequest=0;
+async function refreshEmployeeCumulativeSales(){
+ const panel=$('employeeCumulativeSales'),show=ordersCanManage()&&!ordersCanReview();
+ panel.classList.toggle('hidden',!show);if(!show)return;
+ const token=++employeeCumulativeRequest,el=$('employeeCumulativeValue');
+ if(!el.querySelector('.sales-summary-grid')) el.textContent='Calculating...';
+ try{
+  let records=[];
+  for(let offset=0;offset<50000;offset+=500){
+   const {data,error}=await client.from('company_orders_received')
+    .select('quantity,unit_price,gst_rate,gst_mode,order_date,approval_status')
+    .eq('company_id',activeCompany.id).eq('employee_id',currentUser.id)
+    .eq('approval_status','accepted').range(offset,offset+499);
+   if(error)throw error;
+   records.push(...(data||[]));
+   if(!data||data.length<500)break;
+  }
+  if(token===employeeCumulativeRequest){
+   const month=$('employeeSalesMonth').value,year=$('employeeSalesYear').value;
+   const monthly=records.filter(x=>(x.order_date||'').slice(0,7)===month);
+   const yearly=records.filter(x=>(x.order_date||'').slice(0,4)===year);
+   const amount=xs=>'₹'+xs.reduce((n,x)=>n+orderBasicAmount(x),0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+   el.innerHTML='<div class="sales-summary-grid">'+[['Monthly Sales',monthly],['Yearly Sales',yearly],['All Cumulative Sales',records]].map(([label,rows])=>'<div class="sales-summary-card"><small>'+label+'</small><strong>'+amount(rows)+'</strong></div>').join('')+'</div>';
+   refreshEmployeeIncentiveDetails(records);
+  }
+ }catch(e){if(token===employeeCumulativeRequest)el.textContent='Unable to load sales: '+friendlyError(e);}
+}
+function refreshEmployeeIncentiveDetails(records){
+ const panel=$('employeeIncentive');
+ if(panel.classList.contains('hidden'))return;
+ const rate=Number(incentiveRates.get(currentUser.id)||0),fixed=incentiveFixedAmounts.get(currentUser.id);
+ const grouped=new Map();
+ for(const record of records){
+  const month=(record.order_date||'').slice(0,7);if(!/^\d{4}-\d{2}$/.test(month))continue;
+  grouped.set(month,(grouped.get(month)||0)+orderBasicAmount(record));
+ }
+ const money=n=>'₹'+n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const months=[...grouped.keys()].sort().reverse();
+ const estimate=sales=>fixed!=null?Number(fixed):sales*rate/100;
+ $('employeeIncentiveValue').textContent='Current incentive setting: '+(fixed!=null?money(Number(fixed))+' fixed monthly':rate+'% of accepted sales (without GST)');
+ $('employeeIncentiveHistory').innerHTML=months.length?'<table><thead><tr><th>Month / Year</th><th>Monthly Sales (Excl. GST)</th><th>Incentive %</th><th>Incentive Amount</th></tr></thead><tbody>'+months.map(month=>'<tr><td>'+month+'</td><td>'+money(grouped.get(month))+'</td><td>'+(fixed!=null?'Fixed':rate+'%')+'</td><td>'+money(estimate(grouped.get(month)))+'</td></tr>').join('')+'</tbody></table>':'No accepted sales available for month-wise incentive details.';
+}
+let orderCumulativeRequest=0;
+async function refreshOrderCumulativeSales(){
+ if(!ordersCanReview())return;
+ const token=++orderCumulativeRequest,el=$('orderCumulativeSales');
+ el.textContent='Cumulative Sales (Without GST): Calculating...';
+ try{
+  const records=await getOrderReportRecords();
+  if(token!==orderCumulativeRequest)return;
+  const s=orderReportSummary(records);const money=n=>'₹'+Number(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});const accepted=records.filter(x=>x.approval_status==='accepted');const month=$('orderSalesMonth').value,year=$('orderSalesYear').value;const card=(label,value,bg,color)=>'<div style="background:'+bg+';color:'+color+';padding:16px;border-radius:12px;text-align:center;border:1px solid '+color+'33"><div style="font-size:13px;font-weight:600">'+esc(label)+'</div><div style="font-size:22px;font-weight:800;margin-top:7px;overflow-wrap:anywhere">'+esc(String(value))+'</div></div>';const grid=cards=>'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:12px 0">'+cards.join('')+'</div>';el.innerHTML='<h3 style="color:#173b32;font-size:17px;margin:16px 0 8px">Orders Overview - All Time</h3>'+grid([card('Total Orders',records.length,'#eaf2ff','#2359b5'),card('Accepted Orders',s.accepted,'#e7f6ec','#16803d'),card('Pending Orders',s.pending,'#fff4db','#a66b00'),card('Rejected Orders',s.rejected,'#fdebec','#c52d39')])+'<h3 style="color:#173b32;font-size:16px;margin:16px 0 8px">Sales Performance (Without GST)</h3>'+grid([card('Monthly Sales',money(accepted.filter(x=>(x.order_date||'').slice(0,7)===month).reduce((a,x)=>a+orderBasicAmount(x),0)),'#e8f4ef','#173b32'),card('Yearly Sales',money(accepted.filter(x=>(x.order_date||'').slice(0,4)===year).reduce((a,x)=>a+orderBasicAmount(x),0)),'#e8f4ef','#173b32'),card('All-time Sales',money(accepted.reduce((a,x)=>a+orderBasicAmount(x),0)),'#e8f4ef','#173b32')])+grid([card('Total Quantity - All Orders',s.qty,'#f2ecfc','#7041a8'),card('Total Order Value (Incl. GST)',money(s.value),'#edf6f7','#176b75')])+'<p style="font-size:12px;color:#6b756e">Employee: '+esc($('orderReportEmployee').selectedOptions[0].textContent)+' | Sales include accepted orders only. Quantity and total order value include all statuses.</p>';
+ }catch(e){if(token===orderCumulativeRequest)el.textContent='Unable to load cumulative sales: '+friendlyError(e);}
+}
+$('orderReportEmployee').addEventListener('change',refreshOrderCumulativeSales);
+function orderReportSummary(records){
+  return {
+    qty:records.reduce((a,x)=>a+(Number(x.quantity)||0),0),
+    basic:records.reduce((a,x)=>a+orderBasicAmount(x),0),
+    value:records.reduce((a,x)=>a+(Number(x.order_value)||0),0),
+    accepted:records.filter(x=>x.approval_status==='accepted').length,
+    pending:records.filter(x=>x.approval_status==='pending').length,
+    rejected:records.filter(x=>x.approval_status==='rejected').length
+  };
+}
+async function exportOrdersReport(format){if(!ordersCanReview())return;
+ const btn=$(format==='csv'?'orderReportCsv':'orderReportHtml');btn.disabled=true;
+ try{
+ const records=await getOrderReportRecords();if(!records.length)throw Error('No orders for selected employee.');
+ const emp=$('orderReportEmployee').value==='all'?'All Employees':orderNames.get($('orderReportEmployee').value)||'Employee';
+ const summary=orderReportSummary(records),company=activeCompany?.company_name||'Company';
+ const date=new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Kolkata',day:'2-digit',month:'2-digit',year:'numeric'}).replace(/\//g,'-');
+ if(format==='csv'){
+ const safe=v=>{let x=String(v??'');if(/^[=+@\-\t\r]/.test(x))x="'"+x;return '"'+x.replace(/"/g,'""')+'"';};
+ const lines=[['Company',company],['Employee',emp],['Report Date',date],['Total Orders',records.length],['Accepted Orders',summary.accepted],['Pending Orders',summary.pending],['Rejected Orders',summary.rejected],['Total Qty',summary.qty],['Total Basic Amount (Excl. GST)',summary.basic.toFixed(2)],['Total Order Value (Incl. GST)',summary.value.toFixed(2)],[],orderReportColumns.map(x=>x[0]),...records.map(x=>orderReportColumns.map(c=>c[1](x)))];
+ downloadSampleFile('\uFEFF'+lines.map(row=>row.map(safe).join(',')).join('\r\n'),'text/csv;charset=utf-8','Daily-Kharcha-Orders-'+date+'.csv');
+ }else{
+ const escCell=sampleReportCell;
+ const money=n=>'₹'+Number(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const accepted=records.filter(x=>x.approval_status==='accepted');
+ const mainCols=[0,1,2,3,4,8,9,10,13,14];
+ const extraCols=[0,1,3,10,5,6,7,11,12,15,16,17];
+ const makeTable=cols=>'<table><thead><tr>'+cols.map(i=>'<th>'+escCell(orderReportColumns[i][0])+'</th>').join('')+'</tr></thead><tbody>'+records.map(x=>'<tr>'+cols.map(i=>'<td>'+escCell([5,8,9].includes(i)?money(orderReportColumns[i][1](x)):orderReportColumns[i][1](x))+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+ const html='<!doctype html><html><head><meta charset="utf-8"><title>Daily Kharcha Orders Report</title><style>body{font:12px Arial,sans-serif;padding:16px;color:#222}header{background:#173b32;color:white;padding:14px;border-radius:6px}h2{margin:0}table{border-collapse:collapse;width:100%;table-layout:fixed}th,td{border:1px solid #cbd5d1;padding:5px;text-align:left;vertical-align:middle;overflow-wrap:anywhere}th{background:#173b32;color:white}tbody tr:nth-child(even){background:#edf4f1}.summary{padding:12px;background:#edf4f1;line-height:1.8}.toolbar{margin:12px 0}button{padding:10px;cursor:pointer}footer{margin-top:16px;color:#52635c}@page{size:A4 landscape;margin:8mm}@media print{.toolbar{display:none}body{margin:0;padding:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}table{font-size:9pt}th,td{padding:3px}thead{display:table-header-group}tr{break-inside:avoid}.details{break-before:page}}</style></head><body><header><h2>DAILY KHARCHA</h2>Employee-wise Orders &amp; Sales Report</header><p>Company: '+escCell(company)+' | Employee: '+escCell(emp)+' | Report Date: '+date+'</p><div class="summary"><strong>Orders:</strong> '+records.length+' | Accepted: '+summary.accepted+' | Pending: '+summary.pending+' | Rejected: '+summary.rejected+' | Total Quantity: '+summary.qty+'<br><strong>Accepted Sales (Excl. GST): '+money(accepted.reduce((a,x)=>a+orderBasicAmount(x),0))+'</strong> | Accepted Sales (Incl. GST): '+money(accepted.reduce((a,x)=>a+(Number(x.order_value)||0),0))+'<br>All Orders (Excl. GST): '+money(summary.basic)+' | All Orders (Incl. GST): '+money(summary.value)+'</div><div class="toolbar"><button onclick="window.print()">Print / Save as PDF (A4 Landscape)</button></div><h3>Order Summary</h3>'+makeTable(mainCols)+'<section class="details"><h3>Order &amp; Delivery Details</h3>'+makeTable(extraCols)+'</section><footer>System generated report | Daily Kharcha</footer></body></html>';
+ downloadSampleFile(html,'text/html;charset=utf-8','Daily-Kharcha-Orders-'+date+'.html');
+ }
+ msg('orderReportMessage','Report downloaded. Open the file to view or print.');
+ }catch(e){msg('orderReportMessage','Report failed: '+friendlyError(e),true);}finally{btn.disabled=false;}
+}
+$('orderReportCsv').onclick=()=>exportOrdersReport('csv');
+$('orderReportHtml').onclick=()=>exportOrdersReport('html'); $('orderReportXlsx').onclick=async()=>{   const btn=$('orderReportXlsx');   btn.disabled=true;   let worker=null;   let timer=null;   try{     msg('orderReportMessage','Preparing Excel report...');     const records=await getOrderReportRecords();     if(!records.length)throw Error('No orders found.');     const emp=$('orderReportEmployee').selectedOptions[0].textContent;     const company=activeCompany?.company_name||'Company';     const summary=orderReportSummary(records);     const date=new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Kolkata',day:'2-digit',month:'2-digit',year:'numeric'}).replace(/\//g,'-');     const rows=[       ['Company',company],       ['Employee',emp],       ['Report Date',date],       ['Total Orders',records.length],       ['Accepted Orders',summary.accepted],       ['Pending Orders',summary.pending],       ['Rejected Orders',summary.rejected],       ['Total Qty',summary.qty],       ['Total Basic Amount (Excl. GST)',Number(summary.basic.toFixed(2))],       ['Total Order Value (Incl. GST)',Number(summary.value.toFixed(2))],       [],       orderReportColumns.map(c=>c[0]),       ...records.map(x=>orderReportColumns.map((c,i)=>{         const v=c[1](x);         return i===10?String(x.po_number??''):v;       }))     ];     worker=new Worker('./orders-excel-worker.js?v=2');     const buffer=await new Promise((resolve,reject)=>{       timer=setTimeout(()=>reject(Error('Excel generation timed out.')),60000);       worker.onmessage=e=>{         if(e.data.success)resolve(e.data.buffer);         else reject(Error(e.data.error||'Excel generation failed.'));       };       worker.onerror=()=>reject(Error('Excel worker failed to load.'));       worker.postMessage({rows:rows,headerRow:12});     });     downloadSampleFile(buffer,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','Daily-Kharcha-Orders-'+date+'.xlsx');     msg('orderReportMessage','Excel download started successfully.');   }catch(e){     msg('orderReportMessage','Excel failed: '+friendlyError(e),true);   }finally{     clearTimeout(timer);     if(worker)worker.terminate();     btn.disabled=false;   } };
+function renderOrders(){
+ const filter=$('ordersFilter').value;
+ const records=orderRecords.filter(x=>filter==='all'||x.order_status===filter);
+ $('ordersRows').innerHTML=records.length?records.map(x=>{
+ const next=x.order_status==='received'?['processing','cancelled']:x.order_status==='processing'?['dispatched','cancelled']:x.order_status==='dispatched'?['delivered']:[];
+ const options='<option value="">Update Status</option>'+next.map(v=>'<option value="'+v+'">'+v[0].toUpperCase()+v.slice(1)+'</option>').join('');
+ const deliveryOptions=['order_accepted','under_production','ready_for_dispatch','dispatched','in_transit','delivered','on_hold_delayed'];
+ const deliveryNames={order_received:'Order Received',approval_pending:'Approval Pending',order_accepted:'Order Accepted',under_production:'Under Production / Processing',ready_for_dispatch:'Ready for Dispatch',dispatched:'Dispatched',in_transit:'In Transit',delivered:'Delivered',on_hold_delayed:'On Hold / Delayed'};
+ const action=x.approval_status==='pending'&&ordersCanReview()?'<button type="button" data-order-review="accepted" data-order-id="'+esc(x.id)+'">Accept</button> <button type="button" data-order-review="rejected" data-order-id="'+esc(x.id)+'">Reject</button>':x.approval_status==='accepted'&&ordersCanProgress()?'<button type="button" data-order-delivery="'+esc(x.id)+'">Update Delivery</button>':'—';
+ return '<tr><td>'+esc(orderNames.get(x.employee_id)||'Employee')+'</td><td>'+esc(x.client_name)+'</td><td>'+esc(x.product_name)+'</td><td>'+esc(x.product_code||'—')+'</td><td>'+esc(x.quantity)+'</td><td>'+esc(x.unit_price??'—')+'</td><td>'+esc(x.gst_rate!=null?(x.gst_rate+'% '+(x.gst_mode==='inclusive'?'Inclusive':'Extra')):'—')+'</td><td>'+esc(x.order_value??'—')+'</td><td>'+esc(x.po_number||'—')+'</td><td>'+esc(x.order_date?x.order_date.split('-').reverse().join('-'):'—')+'</td><td>'+esc(x.expected_delivery?x.expected_delivery.split('-').reverse().join('-'):'—')+'</td><td>'+'<span style="display:inline-block;padding:6px 10px;border:1px solid #000000;border-radius:20px;font-weight:700;background:'+(x.approval_status==='accepted'?'#b9dfc8':x.approval_status==='pending'?'#f2dfa5':x.approval_status==='rejected'?'#efc5c5':'#eeeeee')+';color:'+(x.approval_status==='accepted'?'#166534':x.approval_status==='pending'?'#92400e':x.approval_status==='rejected'?'#b91c1c':'#333333')+'">'+esc(x.approval_status)+'</span>'+(x.rejection_reason?' — '+esc(x.rejection_reason):'')+'</td><td>'+'<span style="display:inline-block;padding:6px 10px;border:1px solid #000000;border-radius:12px;font-weight:700;background:'+(x.approval_status==='pending'?'#f2dfa5':x.approval_status==='rejected'?'#efc5c5':({order_received:'#b9d4f5',approval_pending:'#f2dfa5',order_accepted:'#b9dfc8',under_production:'#f5c99b',ready_for_dispatch:'#dfcbed',dispatched:'#a5dce5',in_transit:'#c5c9f2',delivered:'#86d5a5',on_hold_delayed:'#efc5c5'}[x.delivery_status]||'#b9dfc8'))+';color:'+(x.approval_status==='pending'?'#92400e':x.approval_status==='rejected'?'#b91c1c':({order_received:'#1d4ed8',approval_pending:'#92400e',order_accepted:'#166534',under_production:'#c2410c',ready_for_dispatch:'#7e22ce',dispatched:'#155e75',in_transit:'#4338ca',delivered:'#166534',on_hold_delayed:'#b91c1c'}[x.delivery_status]||'#166534'))+'">'+esc(x.approval_status==='pending'?'Approval Pending':x.approval_status==='rejected'?'Rejected':(deliveryNames[x.delivery_status]||'Order Accepted'))+'</span>'+'</td><td>'+esc(x.delivery_updated_at?new Date(x.delivery_updated_at).toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric'}).replace(/\//g,'-')+' '+new Date(x.delivery_updated_at).toLocaleTimeString('en-IN'):'—')+'</td><td>'+esc(x.delivery_remarks||'—')+'</td><td>'+(x.po_file_path?'<button type="button" class="btn light" data-order-po="'+esc(x.id)+'">View PO</button>':'—')+'</td><td>'+(ordersCanEdit()?'<button type="button" data-order-edit="'+esc(x.id)+'">Edit / Save</button> ':'')+action+'</td></tr>';
+ }).join(''):'<tr><td colspan="17">No order records found.</td></tr>';
+}
+$('ordersRefresh').onclick=loadOrders;$('ordersFilter').onchange=renderOrders;
+$('ordersForm').onsubmit=async e=>{
+ e.preventDefault();if(!ordersCanManage())return;
+ const btn=$('orderSave'),file=$('orderFile').files[0],date=$('orderDate').value,due=$('orderDue').value||null;
+ const totals=calculateOrderTotals();
+ if(due&&due<date){msg('ordersMessage','Expected delivery cannot be before order date.',true);return;}
+ if(file&&(!['application/pdf','image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10485760)){msg('ordersMessage','Choose PDF or image up to 10 MB.',true);return;}
+ btn.disabled=true;
+ try{
+  let po_file_path=null;
+  if(file){const ext=file.type==='application/pdf'?'pdf':file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';po_file_path=activeCompany.id+'/'+crypto.randomUUID()+'.'+ext;const upload=await client.storage.from('order-po-files').upload(po_file_path,file,{contentType:file.type,upsert:false});if(upload.error)throw upload.error;}
+  const payload={company_id:activeCompany.id,employee_id:$('orderEmployee').value,client_name:$('orderClient').value.trim(),product_name:$('orderProduct').value.trim(),product_code:$('orderCode').value.trim()||null,quantity:Number($('orderQty').value),order_value:totals.total,unit_price:Number($('orderUnitPrice').value),gst_mode:$('orderGstMode').value,gst_rate:Number($('orderGstRate').value),po_number:$('orderPoNumber').value.trim()||null,order_date:date,expected_delivery:due,order_status:'received',approval_status:'pending',po_file_path,notes:$('orderNotes').value.trim()||null,created_by:currentUser.id};
+  const {error}=await client.from('company_orders_received').insert(payload);if(error)throw error;
+  $('ordersForm').reset();$('orderDate').value=new Date().toISOString().slice(0,10);calculateOrderTotals();
+  await loadOrders();msg('ordersMessage','Order saved successfully.');
+ }catch(e){msg('ordersMessage','Unable to save order: '+friendlyError(e),true);}finally{btn.disabled=false;}
+};
+let editingOrderId=null;
+const editOrderFields={client_name:'editOrderClient',product_name:'editOrderProduct',product_code:'editOrderCode',quantity:'editOrderQty',unit_price:'editOrderPrice',gst_mode:'editOrderGstMode',gst_rate:'editOrderGstRate',po_number:'editOrderPo',order_date:'editOrderDate',expected_delivery:'editOrderDue',notes:'editOrderNotes'};
+function closeAdminOrderEdit(){editingOrderId=null;$('adminOrderEditPanel').classList.add('hidden');}
+$('adminOrderEditCancel').onclick=closeAdminOrderEdit;
+function showAdminOrderEdit(id){
+ if(!ordersCanEdit())return;
+ const rec=orderRecords.find(x=>x.id===id);if(!rec)return;
+ editingOrderId=id;
+ for(const [key,el] of Object.entries(editOrderFields))$(el).value=rec[key]??'';
+ $('adminOrderEditTitle').textContent='Editing: '+rec.client_name+' — '+rec.product_name;
+ $('adminOrderEditPanel').classList.remove('hidden');
+ $('adminOrderEditMessage').textContent='';
+ updateAdminOrderEditTotal();
+ $('adminOrderEditPanel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function updateAdminOrderEditTotal(){
+ const qty=Number($('editOrderQty').value),price=Number($('editOrderPrice').value),gst=Number($('editOrderGstRate').value),mode=$('editOrderGstMode').value;
+ $('adminOrderEditTotal').textContent='Estimated Total (Incl. GST): ₹'+(qty*price*(mode==='extra'?1+gst/100:1)).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+['editOrderQty','editOrderPrice','editOrderGstRate','editOrderGstMode'].forEach(id=>$(id).addEventListener('input',updateAdminOrderEditTotal));
+$('adminOrderEditSave').onclick=async()=>{
+ if(!ordersCanEdit()||!editingOrderId)return;
+ const changes={};for(const [key,el] of Object.entries(editOrderFields))changes[key]=$(el).value;
+ if(!changes.client_name.trim()||!changes.product_name.trim()||!changes.order_date||Number(changes.quantity)<1||Number(changes.unit_price)<0||!changes.unit_price){msg('adminOrderEditMessage','Please enter valid required fields.',true);return;}
+ if(changes.expected_delivery&&changes.expected_delivery<changes.order_date){msg('adminOrderEditMessage','Expected delivery cannot be before order date.',true);return;}
+ const btn=$('adminOrderEditSave');btn.disabled=true;
+ try{
+  const {error}=await client.rpc('admin_edit_company_order',{p_order_id:editingOrderId,p_changes:changes});
+  if(error)throw error;
+  closeAdminOrderEdit();await loadOrders();msg('ordersMessage','Admin order changes saved successfully.');
+ }catch(err){msg('adminOrderEditMessage','Save failed: '+friendlyError(err),true);}finally{btn.disabled=false;}
+};
+let editingDeliveryOrderId=null;
+$('orderDeliveryCancel').onclick=()=>{editingDeliveryOrderId=null;$('orderDeliveryPanel').classList.add('hidden');};
+$('orderDeliverySave').onclick=async()=>{if(!editingDeliveryOrderId||!ordersCanProgress()){msg('orderDeliveryMessage','Please select an accepted order.',true);return;}const btn=$('orderDeliverySave');btn.disabled=true;try{const {error}=await client.rpc('update_order_delivery_status',{p_order_id:editingDeliveryOrderId,p_delivery_status:$('orderDeliverySelect').value,p_remarks:$('orderDeliveryRemarks').value});if(error)throw error;const savedId=editingDeliveryOrderId;await loadOrders();const saved=orderRecords.find(x=>x.id===savedId);if(!saved||saved.delivery_status!==$('orderDeliverySelect').value)throw Error('Unable to verify saved delivery status. Refresh and check.');editingDeliveryOrderId=null;$('orderDeliveryPanel').classList.add('hidden');msg('ordersMessage','Delivery status and remarks saved successfully.');}catch(err){msg('orderDeliveryMessage','Delivery update failed: '+friendlyError(err),true);}finally{btn.disabled=false;}};
+$('ordersRows').onclick=async e=>{
+ const edit=e.target.closest('button[data-order-edit]');if(edit){showAdminOrderEdit(edit.dataset.orderEdit);return;}
+ const delivery=e.target.closest('button[data-order-delivery]');if(delivery){if(!ordersCanProgress())return;const rec=orderRecords.find(x=>x.id===delivery.dataset.orderDelivery);if(!rec){msg('ordersMessage','Order not found. Refresh and try again.',true);return;}editingDeliveryOrderId=rec.id;$('orderDeliveryTitle').textContent=rec.client_name+' — '+rec.product_name;$('orderDeliverySelect').value=['under_production','ready_for_dispatch','dispatched','in_transit','delivered','on_hold_delayed'].includes(rec.delivery_status)?rec.delivery_status:'under_production';$('orderDeliveryRemarks').value=rec.delivery_remarks||'';msg('orderDeliveryMessage','');$('orderDeliveryPanel').classList.remove('hidden');$('orderDeliveryPanel').scrollIntoView({behavior:'smooth',block:'start'});return;}
+ const review=e.target.closest('button[data-order-review]');if(review){if(!ordersCanReview())return;const decision=review.dataset.orderReview;let reason=null;if(decision==='rejected'){reason=prompt('Please enter rejection reason:');if(reason===null)return;if(!reason.trim()){msg('ordersMessage','Rejection reason is required.',true);return;}}review.disabled=true;try{const {error}=await client.rpc('review_company_order',{p_order_id:review.dataset.orderId,p_decision:decision,p_reason:reason});if(error)throw error;await loadOrders();msg('ordersMessage','Order '+decision+'.');}catch(err){msg('ordersMessage','Review failed: '+friendlyError(err),true);}finally{review.disabled=false;}return;}
+ const b=e.target.closest('button[data-order-po]');if(!b)return;
+ const rec=orderRecords.find(x=>x.id===b.dataset.orderPo);if(!rec?.po_file_path)return;
+ b.disabled=true;try{const {data,error}=await client.storage.from('order-po-files').createSignedUrl(rec.po_file_path,60);if(error)throw error;window.open(data.signedUrl,'_blank','noopener,noreferrer');}catch(err){msg('ordersMessage','Unable to open PO: '+friendlyError(err),true);}finally{b.disabled=false;}
+};
+$('ordersRows').onchange=async e=>{
+ const sel=e.target.closest('select[data-order-status]');if(!sel||!ordersCanProgress()||!sel.value)return;
+ const id=sel.dataset.orderStatus,rec=orderRecords.find(x=>x.id===id);if(!rec)return;
+ const previous=rec.order_status;sel.disabled=true;
+ try{const {error}=await client.rpc('advance_company_order',{p_order_id:id,p_status:sel.value});if(error)throw error;await loadOrders();msg('ordersMessage','Order status updated.');}
+ catch(err){sel.value=previous;msg('ordersMessage','Status update failed: '+friendlyError(err),true);}finally{sel.disabled=false;}
+};
+
+let sampleRecords=[],sampleNames=new Map();
+const sampleCanReport=()=>!!activeCompany&&membership?.status==='active'&&['company_owner','owner','company_admin','hr_admin'].includes(membership.role);
+const sampleCanManage=()=>!!activeCompany&&membership?.status==='active'&&['company_owner','owner','company_admin','hr_admin','manager'].includes(membership.role);
+$('sampleIssueDate').value=new Date().toISOString().slice(0,10);
+async function loadSamples(){
+ const canManage=sampleCanManage();
+ $('sampleEditor').classList.toggle('hidden',!activeCompany||membership?.status!=='active');
+ $('sampleRows').innerHTML='';sampleRecords=[];sampleNames=new Map();
+ if(!activeCompany||!membership){msg('sampleMessage','An approved company is required.');return;}
+ msg('sampleMessage','Loading samples...');
+ try{
+  const [q,m,p]=await Promise.all([
+   client.from('employee_sample_issues').select('id,employee_id,sample_name,item_code,quantity,issue_date,expected_return_date,returned_at,approval_status,notes,submitted_department,submitted_person,submitted_company_name,image_path,return_requested_at').eq('company_id',activeCompany.id).order('created_at',{ascending:false}).limit(250),
+   canManage?client.from('company_memberships').select('user_id,status').eq('company_id',activeCompany.id):Promise.resolve({data:[],error:null}),
+   client.rpc('sample_company_employee_names',{p_company_id:activeCompany.id})
+  ]);
+  if(q.error||m.error||p.error)throw(q.error||m.error||p.error);
+  sampleRecords=q.data||[];
+  const select=$('sampleEmployee');select.innerHTML='<option value="">Select employee</option>';
+  const activeSampleMemberIds=(m.data||[]).filter(x=>x.status==='active').map(x=>x.user_id);
+  sampleNames=new Map((p.data||[]).map(x=>[x.id,x.full_name||'Employee']));
+  if(canManage){
+   activeSampleMemberIds.forEach(id=>{const o=document.createElement('option');o.value=id;o.textContent=sampleNames.get(id)||'Employee';select.appendChild(o);});
+  }else{const o=document.createElement('option');o.value=currentUser.id;o.textContent=sampleNames.get(currentUser.id)||'Myself';select.appendChild(o);select.value=currentUser.id;select.disabled=true;}
+  $('sampleReportPanel').classList.toggle('hidden',!sampleCanReport());const reportSelect=$('sampleReportEmployee');const previous=reportSelect.value;reportSelect.innerHTML='<option value="all">All Employees</option>';if(sampleCanReport())for(const [id,name] of [...sampleNames.entries()].sort((a,b)=>a[1].localeCompare(b[1]))){const option=document.createElement('option');option.value=id;option.textContent=name;reportSelect.appendChild(option);}if([...reportSelect.options].some(o=>o.value===previous)&&previous!=='all')reportSelect.value=previous;else{const firstRecord=sampleRecords.find(x=>[...reportSelect.options].some(o=>o.value===x.employee_id));if(firstRecord)reportSelect.value=firstRecord.employee_id;}
+  renderSamples();msg('sampleMessage',sampleRecords.length+' sample record(s) loaded.');
+ }catch(e){msg('sampleMessage','Unable to load samples: '+friendlyError(e),true);}
+}
+function renderSamples(){
+ const filter=$('sampleFilter').value,canManage=sampleCanManage();
+ const items=sampleRecords.filter(x=>filter==='all'||filter===x.approval_status||(filter==='returned'&&x.returned_at)||(filter==='not_returned'&&!x.returned_at));
+ $('sampleRows').innerHTML=items.length?items.map(x=>{
+  let actions='';
+  if(canManage&&x.approval_status==='pending')actions+='<button type="button" class="btn light" data-sample-action="approved" data-id="'+esc(x.id)+'">Approve</button> <button type="button" class="btn danger" data-sample-action="rejected" data-id="'+esc(x.id)+'">Reject</button> ';
+  if(!canManage&&!x.returned_at&&x.approval_status==='approved'&&!x.return_requested_at)actions+='<button type="button" class="btn light" data-sample-action="request-return" data-id="'+esc(x.id)+'">Request Return</button>';
+  if(canManage&&!x.returned_at&&x.approval_status==='approved'&&x.return_requested_at)actions+='<button type="button" class="btn light" data-sample-action="confirm-return" data-id="'+esc(x.id)+'">Confirm Return</button>';
+  return '<tr><td>'+esc(sampleNames.get(x.employee_id)||'Employee')+'</td><td>'+esc(x.sample_name)+'</td><td>'+(x.image_path?'<button type="button" class="btn light" data-sample-image="'+esc(x.id)+'">View Photo</button>':'—')+'</td><td>'+esc(x.submitted_company_name||'—')+'</td><td>'+esc(x.submitted_department||'—')+'</td><td>'+esc(x.submitted_person||'—')+'</td><td>'+esc(x.item_code||'—')+'</td><td>'+esc(x.quantity)+'</td><td>'+esc(x.issue_date)+'</td><td>'+esc(x.expected_return_date||'—')+'</td><td>'+esc(x.approval_status)+'</td><td>'+esc(x.returned_at?'Returned ✓ ('+x.returned_at+')':x.return_requested_at?'Return Pending Confirmation':'Not Returned')+'</td><td class="actions">'+actions+'</td></tr>';
+ }).join(''):'<tr><td colspan="13" class="empty">No sample records found.</td></tr>';
+}
+const sampleReportColumns=[['Employee',x=>sampleNames.get(x.employee_id)||'Employee'],['Product Name',x=>x.sample_name],['Client Name',x=>x.submitted_company_name],['Department',x=>x.submitted_department],['Person Name',x=>x.submitted_person],['Serial Code',x=>x.item_code],['Quantity',x=>x.quantity],['Issue Date',x=>x.issue_date],['Expected Return',x=>x.expected_return_date],['Approval',x=>x.approval_status],['Return Status',x=>x.returned_at?'Returned':'Not Returned'],['Return Date',x=>x.returned_at]];
+async function getSampleReportRecords(){
+ if(!sampleCanReport())throw Error('Admin access required.');
+ const employee=$('sampleReportEmployee').value,records=[];
+ for(let offset=0;offset<50000;offset+=500){
+  let q=client.from('employee_sample_issues').select('employee_id,sample_name,submitted_company_name,submitted_department,submitted_person,item_code,quantity,issue_date,expected_return_date,approval_status,returned_at').eq('company_id',activeCompany.id).order('created_at',{ascending:false}).range(offset,offset+499);
+  if(employee!=='all')q=q.eq('employee_id',employee);
+  const {data,error}=await q;if(error)throw error;records.push(...(data||[]));if(!data||data.length<500)break;
+ }
+ return records;
+}
+function downloadSampleFile(content,mime,filename){
+ const blob=new Blob([content],{type:mime});const url=URL.createObjectURL(blob);
+ const link=document.createElement('a');link.href=url;link.download=filename;link.style.display='none';document.body.appendChild(link);link.click();
+ setTimeout(()=>{link.remove();URL.revokeObjectURL(url);},10000);
+}
+const sampleReportCell=v=>{const value=String(v??'—');return value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');};
+$('sampleReportDownload').onclick=async()=>{
+ const btn=$('sampleReportDownload');btn.disabled=true;
+ try{
+  const records=await getSampleReportRecords();if(!records.length){msg('sampleMessage','No records for selected employee.',true);return;}
+  const name=$('sampleReportEmployee').value==='all'?'All Employees':sampleNames.get($('sampleReportEmployee').value)||'Employee';
+const reportEmployeeNames=[...new Set(records.map(x=>sampleNames.get(x.employee_id)||'Employee'))].sort();const reportCompany=activeCompany?.company_name||'Company';
+  const headings=sampleReportColumns.map(c=>'<th>'+sampleReportCell(c[0])+'</th>').join('');
+  const rows=records.map(x=>'<tr>'+sampleReportColumns.map(c=>'<td>'+sampleReportCell(c[1](x))+'</td>').join('')+'</tr>').join('');
+  const html='<!doctype html><html><head><meta charset="utf-8"><title>Daily Kharcha Samples Report</title><style>body{font:12px Arial,sans-serif;padding:16px;color:#222}table{border-collapse:collapse;width:100%}th,td{border:1px solid #aaa;padding:5px;text-align:left;overflow-wrap:anywhere}th{background:#eee}h2{margin-bottom:4px}.toolbar{margin:12px 0}.toolbar button{padding:9px 16px;cursor:pointer}@page{size:297mm 210mm;margin:8mm}@media print{.toolbar{display:none}html,body{width:auto;margin:0;padding:0}table{width:100%;table-layout:fixed;font-size:9px}th,td{padding:3px;overflow-wrap:anywhere;word-break:break-word}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}}</style></head><body><h2>Daily Kharcha - Employee-wise Samples Report</h2><p><strong>Company:</strong> '+sampleReportCell(reportCompany)+' | <strong>Employee:</strong> '+sampleReportCell(name)+' | <strong>Report Date:</strong> '+new Date().toLocaleDateString('en-IN')+' | <strong>Total Records:</strong> '+records.length+'</p><p><strong>Employee Details:</strong> '+sampleReportCell(reportEmployeeNames.join(', '))+'</p><div class="toolbar"><button onclick="window.print()">Print / Save as PDF</button> <span>Open this downloaded file first, then print.</span></div><table><thead><tr>'+headings+'</tr></thead><tbody>'+rows+'</tbody></table></body></html>';
+  downloadSampleFile(html,'text/html;charset=utf-8','Daily-Kharcha-Samples-Report-'+new Date().toISOString().slice(0,10)+'.html');
+  msg('sampleMessage','Report download started. Open the downloaded HTML file, then click Print / Save as PDF. The Daily Kharcha website stays open.');
+ }catch(e){msg('sampleMessage','Report download failed: '+friendlyError(e),true);}finally{btn.disabled=false;}
+};
+$('sampleReportPrint').onclick=async()=>{
+ const btn=$('sampleReportPrint');btn.disabled=true;
+ try{
+  const records=await getSampleReportRecords();if(!records.length){msg('sampleMessage','No records for selected employee.',true);return;}
+  const csvCell=v=>{const value=String(v??'');const safe=/^[=+@\-\t\r]/.test(value)?"'"+value:value;return '"'+safe.replace(/"/g,'""')+'"';};
+const csv='\uFEFF'+[['Company',activeCompany?.company_name||'Company'],['Employee',$('sampleReportEmployee').value==='all'?'All Employees':sampleNames.get($('sampleReportEmployee').value)||'Employee'],['Report Date',new Date().toLocaleDateString('en-IN')],['Total Records',records.length]].map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n\r\n'+[sampleReportColumns.map(c=>csvCell(c[0])).join(','),...records.map(x=>sampleReportColumns.map(c=>csvCell(c[1](x))).join(','))].join('\r\n');
+  downloadSampleFile(csv,'text/csv;charset=utf-8','Daily-Kharcha-Samples-'+new Date().toISOString().slice(0,10)+'.csv');
+  msg('sampleMessage','Excel CSV download started.');
+ }catch(e){msg('sampleMessage','CSV download failed: '+friendlyError(e),true);}finally{btn.disabled=false;}
+};
+$('sampleFilter').onchange=renderSamples;
+$('sampleRefresh').onclick=()=>loadSamples();
+$('sampleForm').onsubmit=async e=>{
+ e.preventDefault();if(!activeCompany||membership?.status!=='active'){msg('sampleMessage','Active company membership required.',true);return;}
+ const employee_id=sampleCanManage()?$('sampleEmployee').value:currentUser.id,issue_date=$('sampleIssueDate').value,expected_return_date=$('sampleDueDate').value||null;
+ if(expected_return_date&&expected_return_date<issue_date){msg('sampleMessage','Return due date cannot precede issue date.',true);return;}
+ const file=$('sampleImage').files[0];if(file&&(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5242880)){msg('sampleMessage','Please choose a JPG, PNG or WEBP photo up to 5 MB.',true);return;}const btn=$('sampleSave');btn.disabled=true;
+ try{
+  let image_path=null;if(file){const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';image_path=activeCompany.id+'/'+crypto.randomUUID()+'.'+ext;const upload=await client.storage.from('sample-images').upload(image_path,file,{contentType:file.type,upsert:false});if(upload.error)throw upload.error;}const payload={company_id:activeCompany.id,employee_id,submitted_company_name:$('sampleCompanyName').value.trim(),submitted_department:$('sampleDepartment').value,submitted_person:$('samplePerson').value.trim()||null,image_path,sample_name:$('sampleName').value.trim(),item_code:$('sampleCode').value.trim()||null,quantity:Number($('sampleQty').value),issue_date,expected_return_date,notes:$('sampleNotes').value.trim()||null,issued_by:currentUser.id};
+  const {error}=await client.from('employee_sample_issues').insert(payload);
+  if(error)throw error;
+  $('sampleForm').reset();$('sampleIssueDate').value=new Date().toISOString().slice(0,10);if(!sampleCanManage())$('sampleEmployee').value=currentUser.id;
+  await loadSamples();msg('sampleMessage','Sample issued successfully. Approval pending.');
+ }catch(err){msg('sampleMessage','Unable to issue sample: '+friendlyError(err),true);}finally{btn.disabled=false;}
+};
+$('sampleRows').onclick=async e=>{
+ const imageButton=e.target.closest('button[data-sample-image]');if(imageButton){const rec=sampleRecords.find(x=>x.id===imageButton.dataset.sampleImage);if(!rec?.image_path)return;imageButton.disabled=true;try{const {data,error}=await client.storage.from('sample-images').createSignedUrl(rec.image_path,60);if(error)throw error;window.open(data.signedUrl,'_blank','noopener,noreferrer');}catch(err){msg('sampleMessage','Unable to open photo: '+friendlyError(err),true);}finally{imageButton.disabled=false;}return;}const b=e.target.closest('button[data-sample-action]');if(!b)return;
+ const rec=sampleRecords.find(x=>x.id===b.dataset.id);if(!rec)return;
+ const action=b.dataset.sampleAction,canManage=sampleCanManage();
+ if(action==='request-return'&&(canManage||rec.employee_id!==currentUser.id||rec.approval_status!=='approved'||rec.returned_at||rec.return_requested_at))return;
+ if(action==='confirm-return'&&(!canManage||rec.approval_status!=='approved'||rec.returned_at||!rec.return_requested_at))return;
+ if(['approved','rejected'].includes(action)&&(!canManage||rec.approval_status!=='pending'))return;
+ if(!confirm(action==='request-return'?'Request return confirmation from your company owner?':action==='confirm-return'?'Confirm this sample has physically been received?':'Confirm sample '+action+'?'))return;
+ b.disabled=true;
+ try{
+  if(action==='request-return'||action==='confirm-return'){
+   const {error}=await client.rpc(action==='request-return'?'request_sample_return':'confirm_sample_return',{p_sample_id:rec.id});if(error)throw error;
+  }else{
+   const {data,error}=await client.from('employee_sample_issues').update({approval_status:action,approved_by:currentUser.id,approved_at:new Date().toISOString()}).eq('id',rec.id).eq('company_id',activeCompany.id).eq('approval_status','pending').select('id');
+   if(error)throw error;if(!data?.length)throw Error('Record already changed. Refresh and retry.');
+  }
+  await loadSamples();msg('sampleMessage',action==='request-return'?'Return request sent to Owner / Manager.':action==='confirm-return'?'Sample return confirmed.':'Sample '+action+' successfully.');
+ }catch(err){msg('sampleMessage','Unable to update sample: '+friendlyError(err),true);}finally{b.disabled=false;}
+
+};
+const leaveReviewRoles=['company_owner','owner','company_admin','hr_admin','manager'];
+function canReviewLeave(){return !!membership&&membership.status==='active'&&leaveReviewRoles.includes(membership.role);}
+async function loadLeaveRequests(){
+ const target=$('leaveList');
+ if(!activeCompany||!currentUser||!membership){target.textContent='Select an approved company first.';return;}
+ target.textContent='Loading leave requests...';
+ const {data,error}=await client.from('employee_leave_requests').select('id,employee_id,leave_type,start_date,end_date,reason,status,created_at').eq('company_id',activeCompany.id).order('created_at',{ascending:false}).limit(200);
+ if(error){target.textContent='Unable to load leave requests: '+friendlyError(error);return;}
+ const reviewer=canReviewLeave(),records=data||[];
+ if(!records.length){target.textContent='No leave requests yet.';return;}
+ const names=new Map();
+ if(reviewer){const q=await client.rpc('sample_company_employee_names',{p_company_id:activeCompany.id});if(!q.error)(q.data||[]).forEach(x=>names.set(x.id,x.full_name));}
+ const table=document.createElement('table');
+ const head=document.createElement('thead');head.innerHTML='<tr><th>Employee</th><th>Type</th><th>Dates</th><th>Reason</th><th>Status</th><th>Action</th></tr>';table.appendChild(head);
+ const body=document.createElement('tbody');
+ for(const x of records){
+  const tr=document.createElement('tr');
+  for(const value of [names.get(x.employee_id)||(x.employee_id===currentUser.id?'My Leave':'Employee'),x.leave_type,x.start_date+' to '+x.end_date,x.reason,x.status]){
+   const td=document.createElement('td');td.textContent=value||'';tr.appendChild(td);
+  }
+  const action=document.createElement('td');
+  if(reviewer&&x.status==='pending'&&x.employee_id!==currentUser.id){
+   for(const status of ['approved','rejected']){
+    const btn=document.createElement('button');btn.type='button';btn.className='btn light';btn.textContent=status==='approved'?'Approve':'Reject';
+    btn.onclick=async()=>{btn.disabled=true;const {error}=await client.rpc('review_employee_leave',{p_leave_id:x.id,p_status:status});if(error){msg('leaveMessage','Unable to review leave: '+friendlyError(error),true);btn.disabled=false;}else{msg('leaveMessage','Leave '+status+'.');await loadLeaveRequests();}};
+    action.appendChild(btn);
+   }
+  }else action.textContent='—';
+  tr.appendChild(action);body.appendChild(tr);
+ }
+ table.appendChild(body);target.replaceChildren(table);
+}
+$('leaveRefresh').onclick=loadLeaveRequests;
+$('leaveForm').onsubmit=async e=>{
+ e.preventDefault();if(!activeCompany||!currentUser||!membership){msg('leaveMessage','Approved company required.',true);return;}
+ const start=$('leaveStart').value,end=$('leaveEnd').value,reason=$('leaveReason').value.trim();
+ if(!start||!end||end<start||!reason){msg('leaveMessage','Enter valid dates and reason.',true);return;}
+ const btn=$('leaveApplyBtn');btn.disabled=true;
+ try{const {error}=await client.from('employee_leave_requests').insert({company_id:activeCompany.id,employee_id:currentUser.id,leave_type:$('leaveType').value,start_date:start,end_date:end,reason});
+ if(error)throw error;msg('leaveMessage','Leave request submitted for approval.');$('leaveForm').reset();await loadLeaveRequests();
+ }catch(error){msg('leaveMessage','Unable to apply leave: '+friendlyError(error),true);}finally{btn.disabled=false;}
+};
+function showTab(tab){activeTab=tab;if(tab==='leave')loadLeaveRequests();if(tab==='attendance'){loadAttendanceApprovedLeave();loadAttendanceMonthlySummary();loadMyLeaveBalance();}['company','expenses','attendance','salary','leave','accessories','samples','orders','about','profile','admin'].forEach(t=>{const section=t==='admin'?'adminTabPanel':t+'Tab';const el=$(section);if(el)el.classList.toggle('hidden',t!==tab);});document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{const tab=b.dataset.tab;showTab(tab);if(tab==='accessories'){Promise.resolve().then(()=>loadAccessories()).catch(()=>showRuntimeNotice('Accessories could not load.'));}if(tab==='samples'){Promise.resolve().then(()=>loadSamples()).catch(()=>showRuntimeNotice('Samples could not load.'));}if(tab==='orders'){Promise.resolve().then(()=>loadOrders()).catch(()=>showRuntimeNotice('Orders could not load.'));}if(tab==='company'){loadCompanyAttendanceSettings();Promise.allSettled([loadCompanyMembers(),loadInvitationRequests()]).then(results=>{if(results.some(r=>r.status==='rejected'))showRuntimeNotice('Company data could not load. Try opening this tab again.');});}if(tab==='admin'&&isAdmin){Promise.resolve().then(()=>loadApplications()).catch(()=>showRuntimeNotice('Admin data could not load. Try opening this tab again.'));}});
+// Default the draft to the selected month and its calendar-day count.
+function syncSalaryMonthDays(){
+ const month=$('salaryMonth').value;
+ if(!/^\d{4}-\d{2}$/.test(month))return;
+ const [year,monthNumber]=month.split('-').map(Number);
+ $('salaryDays').value=new Date(year,monthNumber,0).getDate();
+}
+$('salaryMonth').value=$('monthFilter').value;
+syncSalaryMonthDays();
+$('salaryMonth').addEventListener('change',syncSalaryMonthDays);
+const salaryFields=['salaryEmpId','salaryEmployee','salaryDepartment','salaryDoj','salaryMonth','salaryDays','salaryUan','salaryEsi','salaryBasic','salaryHra','salaryConveyance','salaryTa','salarySpecial','salaryLeave','salaryTds','salaryEsic','salaryPf','salaryAdvance','salaryOthers','salaryWelfare'];
+let salaryLoadedStatus='draft';
+let salaryLoadedMonth=null;
+const canApproveSalary=()=>!!activeCompany&&['company_owner','company_admin','hr_admin'].includes(membership?.role);
+function salarySetStatus(s){salaryLoadedStatus=s;const payrollEditor=canApproveSalary();$('salaryStatusLabel').textContent=s==='approved'?'APPROVED — FINAL':payrollEditor?'DRAFT — NOT APPROVED':'No approved salary slip loaded';$('salaryFinalPrint').classList.toggle('hidden',s!=='approved');$('salarySave').disabled=s==='approved';}
+$('salaryMonth').addEventListener('change',()=>{salaryLoadedMonth=null;salarySetStatus('draft');$('salarySaveStatus').textContent=canApproveSalary()?'Month changed. Load the saved draft before printing.':'Month changed. Click View Approved Salary Slip.';});
+function salaryDraftData(){return Object.fromEntries(salaryFields.map(id=>[id,$(id).value]));}
+
+$('salaryNextMonth').onclick=async()=>{if(!canApproveSalary())return;
+ if(!currentUser||!activeCompany?.id){alert('Please sign in first.');return;}
+ const sourceMonth=$('salaryMonth').value;
+ if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(sourceMonth)){alert('Select the source salary month first.');return;}
+ const [y,m]=sourceMonth.split('-').map(Number);
+ const next=new Date(Date.UTC(y,m,1));
+ const nextMonth=next.toISOString().slice(0,7);
+ const {data:existing,error:checkError}=await client.from('salary_slips').select('id,status').eq('company_id',activeCompany.id).eq('user_id',currentUser.id).eq('salary_month',nextMonth).maybeSingle();
+ if(checkError){alert('Could not check next month: '+checkError.message);return;}
+ if(existing){alert('A '+existing.status+' salary slip already exists for '+nextMonth+'. Load that month instead.');return;}
+ const {data:source,error}=await client.from('salary_slips').select('details').eq('company_id',activeCompany.id).eq('user_id',currentUser.id).eq('salary_month',sourceMonth).maybeSingle();
+ if(error||!source){alert('Save the source month salary first. '+(error?.message||''));return;}
+ if(!confirm('Prepare '+nextMonth+' as a NEW DRAFT using '+sourceMonth+' salary details? HR/Admin approval will still be required.'))return;
+ const details={...source.details,salaryMonth:nextMonth};
+ details.salaryDays=String(new Date(Date.UTC(next.getUTCFullYear(),next.getUTCMonth()+1,0)).getUTCDate());
+ const {error:saveError}=await client.from('salary_slips').insert({company_id:activeCompany.id,user_id:currentUser.id,salary_month:nextMonth,details,status:'draft'});
+ if(saveError){alert('Could not prepare draft: '+saveError.message);return;}
+ salaryFields.forEach(id=>{if(Object.prototype.hasOwnProperty.call(details,id))$(id).value=String(details[id]??'');});
+ salaryLoadedMonth=nextMonth;salarySetStatus('draft');updateSalaryPreview();
+ $('salarySaveStatus').textContent='Prepared '+nextMonth+' draft. Review amounts, deductions and payable days before HR approval.';
+ if(canApproveSalary())refreshSalaryApprovals();
+};
+
+$('salarySave').onclick=async()=>{if(!canApproveSalary())return;
+ if(!currentUser||!activeCompany?.id){alert('Please sign in and select an approved company first.');return;}
+ const month=$('salaryMonth').value;if(!/^\d{4}-\d{2}$/.test(month)){alert('Select salary month first.');return;}
+ const amounts=[...salaryEarningIds,...salaryDeductionIds].map(id=>Number($(id).value||0));if(amounts.some(n=>!Number.isFinite(n)||n<0)){alert('Salary amounts must be valid non-negative numbers.');return;} 
+ if(salaryLoadedStatus==='approved'){alert('Approved salary cannot be edited.');return;}
+ const payload={company_id:activeCompany.id,user_id:currentUser.id,salary_month:month,details:salaryDraftData(),status:'draft'};
+ const {error}=await client.from('salary_slips').upsert(payload,{onConflict:'company_id,user_id,salary_month'});
+ if(!error)salaryLoadedMonth=month;
+ $('salarySaveStatus').textContent=error?'Save failed: '+error.message:'Saved successfully for '+month; if(error)alert('Unable to save salary draft: '+error.message);
+};
+$('salaryLoad').onclick=async()=>{
+ if(!currentUser||!activeCompany?.id){alert('Please sign in and select an approved company first.');return;}
+ const month=$('salaryMonth').value;if(!/^\d{4}-\d{2}$/.test(month)){alert('Select salary month first.');return;}
+ const {data,error}=await client.from('salary_slips').select('details,status').eq('company_id',activeCompany.id).eq('user_id',currentUser.id).eq('salary_month',month).maybeSingle();
+ if(error){alert('Unable to load salary slip: '+error.message);return;}
+ if(!data||(!canApproveSalary()&&data.status!=='approved')){salaryLoadedMonth=null;salarySetStatus('draft');salaryFields.filter(id=>id!=='salaryMonth').forEach(id=>$(id).value='');updateSalaryPreview();$('salarySaveStatus').textContent='No approved salary slip available for '+month;return;}
+ salaryLoadedMonth=month;salarySetStatus(data.status);
+ salaryFields.filter(id=>id!=='salaryMonth').forEach(id=>{if(data.details&&Object.prototype.hasOwnProperty.call(data.details,id))$(id).value=String(data.details[id]??'');});
+ updateSalaryPreview();$('salarySaveStatus').textContent='Loaded '+data.status+' salary slip for '+month;
+};
+const salaryEarningIds=['salaryBasic','salaryHra','salaryConveyance','salaryTa','salarySpecial','salaryLeave'];
+const salaryDeductionIds=['salaryTds','salaryEsic','salaryPf','salaryAdvance','salaryOthers','salaryWelfare'];
+function updateSalaryPreview(){const sum=ids=>ids.reduce((total,id)=>total+(Number($(id).value)||0),0);const earnings=sum(salaryEarningIds),deductions=sum(salaryDeductionIds),net=earnings-deductions;const fmt=n=>n.toLocaleString('en-IN',{style:'currency',currency:'INR'});$('salaryEarningsPreview').textContent=fmt(earnings);$('salaryDeductionsPreview').textContent=fmt(deductions);$('salaryNetPreview').textContent=fmt(net);$('salaryNetPreview').style.color=net<0?'#a53b32':'';}
+[...salaryEarningIds,...salaryDeductionIds].forEach(id=>$(id).addEventListener('input',updateSalaryPreview));
+function printSalarySlip(finalApproved=false,printWindow=null,returnHtml=false){if(salaryLoadedMonth!==$('salaryMonth').value){alert('Please load the selected salary month before printing.');return;}const val=id=>$(id).value.trim(),moneyValue=id=>(Number($(id).value)||0).toLocaleString('en-IN',{style:'currency',currency:'INR'}),safe=x=>esc(String(x||'—'));const rows=(ids,labels)=>ids.map((id,i)=>'<tr><td>'+safe(labels[i])+'</td><td style="text-align:right">'+moneyValue(id)+'</td></tr>').join('');const earned=salaryEarningIds.reduce((n,id)=>n+(Number($(id).value)||0),0),deducted=salaryDeductionIds.reduce((n,id)=>n+(Number($(id).value)||0),0);const fmt=n=>n.toLocaleString('en-IN',{style:'currency',currency:'INR'});const doc='<!doctype html><html><head><meta charset="utf-8"><title>'+ (finalApproved?'Final':'Draft') +' Salary Slip</title><style>@page{size:A4 portrait;margin:12mm}*{box-sizing:border-box}body{font:12px Arial;margin:0;color:#222}h2{text-align:center}table{width:100%;border-collapse:collapse;margin:10px 0;table-layout:fixed}td,th{border:1px solid #aaa;padding:6px;text-align:left;overflow-wrap:anywhere}tr{break-inside:avoid}.watermark{color:#a33;text-align:center;font-weight:bold;letter-spacing:2px}h3{margin-bottom:4px}@media print{body{margin:0}}</style></head><body><div class="watermark">'+(finalApproved?'APPROVED — FINAL':'DRAFT — NOT APPROVED')+'</div><h2>'+safe(activeCompany?.company_name||'Daily Kharcha')+'</h2><h3>Salary Slip — '+safe(val('salaryMonth'))+'</h3><table><tr><td>Employee ID</td><td>'+safe(val('salaryEmpId'))+'</td><td>Employee Name</td><td>'+safe(val('salaryEmployee'))+'</td></tr><tr><td>Department</td><td>'+safe(val('salaryDepartment'))+'</td><td>Date of Joining</td><td>'+safe(val('salaryDoj'))+'</td></tr><tr><td>UAN</td><td>'+safe(val('salaryUan'))+'</td><td>ESI</td><td>'+safe(val('salaryEsi'))+'</td></tr><tr><td>Payable Days</td><td>'+safe(val('salaryDays'))+'</td><td>Status</td><td>'+(finalApproved?'APPROVED':'DRAFT')+'</td></tr></table><h3>Earnings</h3><table>'+rows(salaryEarningIds,['Basic Pay','HRA','Conveyance','T.A.','Special Allowance','Leave Encashment'])+'<tr><th>Total Earnings</th><th>'+fmt(earned)+'</th></tr></table><h3>Deductions</h3><table>'+rows(salaryDeductionIds,['T.D.S.','E.S.I.C.','P.F.','Advances','Others','Welfare Fund'])+'<tr><th>Total Deductions</th><th>'+fmt(deducted)+'</th></tr></table><h2>Net Salary: '+fmt(earned-deducted)+'</h2>'+(finalApproved?'':'<p class="watermark">NOT VALID WITHOUT ADMIN/HR APPROVAL</p>')+'</body></html>';const filename='Salary-Slip-'+val('salaryMonth')+'-'+(finalApproved?'Approved':'Draft')+'.html';
+if(returnHtml)return doc;
+const offlineDoc=doc.replace('</body>','<p style="text-align:center;font-size:10px">To print or save as A4 PDF, open this file in your browser and press Ctrl+P. Choose A4 paper and Save as PDF.</p></body>');
+const url=URL.createObjectURL(new Blob([offlineDoc],{type:'text/html;charset=utf-8'}));
+const link=document.createElement('a');link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+$('salarySaveStatus').textContent='Salary slip downloaded. Open the HTML file and press Ctrl+P to save as A4 PDF.';}
+
+$('salaryDraftPrint').onclick=()=>printSalarySlip(false);
+
+function downloadSalaryPdf(finalApproved=false){
+ const doc=printSalarySlip(finalApproved,null,true);
+ if(!doc)return;
+ const month=$('salaryMonth').value;
+ const url=URL.createObjectURL(new Blob([doc],{type:'text/html;charset=utf-8'}));
+ const link=document.createElement('a');
+ link.href=url;
+ link.download='Daily-Kharcha-Salary-'+month+'-'+(finalApproved?'Approved':'Draft')+'.html';
+ document.body.appendChild(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+ $('salarySaveStatus').textContent='Original salary slip downloaded without opening a print window. Open the HTML file when needed and use Ctrl+P > Save as PDF (A4).';
+}
+$('salaryDraftPdf').onclick=()=>downloadSalaryPdf(false);
+
+$('salaryFinalPrint').onclick=async()=>{
+ const requestedMonth=$('salaryMonth').value;
+ if(!activeCompany?.id||!currentUser?.id){alert('Please sign in and select your company first.');return;}
+ const btn=$('salaryFinalPrint');btn.disabled=true;
+ try{
+  const {data,error}=await Promise.race([client.from('salary_slips').select('details,status').eq('company_id',activeCompany.id).eq('user_id',currentUser.id).eq('salary_month',requestedMonth).maybeSingle(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Salary verification timed out. Please try again.')),12000))]);
+  if(error||data?.status!=='approved'){alert('Final print requires an approved salary slip for '+requestedMonth+'.');return;}
+  if($('salaryMonth').value!==requestedMonth){alert('Salary month changed during verification. Please try again.');return;}
+  salaryLoadedMonth=requestedMonth;
+  salaryFields.filter(id=>id!=='salaryMonth').forEach(id=>{if(Object.prototype.hasOwnProperty.call(data.details||{},id))$(id).value=String(data.details[id]??'');});
+  salarySetStatus('approved');updateSalaryPreview();printSalarySlip(true);
+ }catch(e){alert('Unable to prepare salary slip: '+friendlyError(e));}
+ finally{btn.disabled=false;}
+};
+
+$('bulkSalaryGenerate').onclick=async()=>{
+ if(!canApproveSalary()){alert('Only HR/Admin can generate bulk payroll.');return;}
+ const source=$('bulkSalarySource').value;
+ if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(source)){alert('Select a valid source month.');return;}
+ const {data:sourceSlips,error:sourceError}=await client.from('salary_slips').select('details').eq('company_id',activeCompany.id).eq('salary_month',source).eq('status','approved');
+ if(sourceError){alert('Unable to verify source salaries: '+sourceError.message);return;}
+ const earningsKeys=['salaryBasic','salaryHra','salaryConveyance','salaryTa','salarySpecial','salaryLeave'];
+ if((sourceSlips||[]).some(x=>earningsKeys.reduce((n,k)=>n+(Number(x.details?.[k])||0),0)<=0)){alert('Generation blocked: at least one approved source salary has zero gross pay. Correct the source payroll before generating the next month.');return;}
+ const [y,m]=source.split('-').map(Number),target=new Date(Date.UTC(y,m,1)).toISOString().slice(0,7);
+ if(!confirm('Generate new DRAFT salary slips for '+target+' from approved '+source+' slips? Existing slips will remain unchanged. Review all amounts and attendance before approving.'))return;
+ const btn=$('bulkSalaryGenerate');btn.disabled=true;
+ const {data,error}=await client.rpc('prepare_bulk_salary_drafts',{p_company_id:activeCompany.id,p_source_month:source});
+ btn.disabled=false;
+ if(error){$('bulkSalaryMessage').textContent='Generation failed: '+error.message;return;}
+ $('bulkSalaryMessage').textContent=(Number(data)||0)+' new draft(s) created for '+target+'. Existing slips unchanged. Review and approve individually.';
+ await $('bulkSalaryPreview').onclick();
+ await refreshSalaryApprovals();
+};
+$('bulkSalaryPreview').onclick=async()=>{
+ if(!canApproveSalary()){alert('Only active Company Owner, Company Admin or HR Admin can preview bulk payroll.');return;}
+ const source=$('bulkSalarySource').value;
+ if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(source)){alert('Choose a valid source month.');return;}
+ const [year,month]=source.split('-').map(Number),target=new Date(Date.UTC(year,month,1)).toISOString().slice(0,7);
+ const output=$('bulkSalaryList');output.textContent='';
+ $('bulkSalaryMessage').textContent='Loading company salary records...';
+ const [prior,current,members]=await Promise.all([
+ client.from('salary_slips').select('user_id,details').eq('company_id',activeCompany.id).eq('salary_month',source).eq('status','approved'),
+ client.from('salary_slips').select('user_id,status').eq('company_id',activeCompany.id).eq('salary_month',target),
+ client.from('company_memberships').select('user_id,status').eq('company_id',activeCompany.id).eq('status','active')
+ ]);
+ if(prior.error||current.error||members.error){$('bulkSalaryMessage').textContent='Preview failed: '+(prior.error||current.error||members.error).message;return;}
+ const activeIds=new Set((members.data||[]).map(x=>x.user_id)), existing=new Map((current.data||[]).map(x=>[x.user_id,x.status]));
+ const salaryPayKeys=['salaryBasic','salaryHra','salaryConveyance','salaryTa','salarySpecial','salaryLeave'];const eligible=(prior.data||[]).filter(x=>activeIds.has(x.user_id));const grossFor=x=>salaryPayKeys.reduce((n,k)=>n+(Number(x.details?.[k])||0),0);const invalid=eligible.filter(x=>grossFor(x)<=0);
+ $('bulkSalaryMessage').textContent=eligible.length+' active employee(s) with approved '+source+' slips. Target: '+target+'. Preview only — no salary records changed.';
+ if(!eligible.length){output.textContent='No eligible approved salary records for this month.';return;}
+ $('bulkSalaryGenerate').disabled=invalid.length>0;
+ if(invalid.length)$('bulkSalaryMessage').textContent+=' Generation blocked: '+invalid.length+' source salary slip(s) have zero gross salary.';
+ for(const item of eligible){
+ const line=document.createElement('div');line.style.cssText='padding:10px;border-bottom:1px solid #ddd';
+ const name=document.createElement('strong');name.textContent=item.details?.salaryEmployee||'Employee';
+ const state=document.createElement('span');state.textContent=' — '+(existing.has(item.user_id)?'Already exists ('+existing.get(item.user_id)+')':grossFor(item)<=0?'Blocked — source salary is ₹0':'Ready for new draft');
+ line.append(name,state);output.appendChild(line);
+ }
+};
+
+async function refreshSalaryCorrections(){
+ if(!canApproveSalary()||!activeCompany?.id)return;
+ const list=$('salaryCorrectionList');list.textContent='Loading...';
+ const {data,error}=await client.from('salary_slips').select('id,user_id,salary_month,details,status').eq('company_id',activeCompany.id).eq('status','approved').order('salary_month',{ascending:false}).limit(100);
+ list.textContent='';
+ if(error){$('salaryCorrectionMessage').textContent='Unable to load: '+error.message;return;}
+ const keys=['salaryBasic','salaryHra','salaryConveyance','salaryTa','salarySpecial','salaryLeave'];
+ const zero=(data||[]).filter(x=>keys.reduce((n,k)=>n+(Number(x.details?.[k])||0),0)===0);
+ $('salaryCorrectionMessage').textContent=zero.length+' approved zero-gross slip(s) found (latest 100 approved records checked).';
+ for(const slip of zero){
+  const row=document.createElement('div');row.style.cssText='padding:12px;border:1px solid #ddd;margin:8px 0;border-radius:8px';
+  const name=document.createElement('strong');name.textContent=(slip.details?.salaryEmployee||'Employee')+' — '+slip.salary_month+' — ₹0';
+  const btn=document.createElement('button');btn.type='button';btn.className='btn light';btn.style.marginLeft='12px';btn.textContent='Prepare ₹30,000 Correction Draft';
+  btn.onclick=async()=>{
+   const employee=String(slip.details?.salaryEmployee||'').trim();
+   if(employee!=='JOHN POUL'||slip.salary_month!=='2026-12'){alert('This sample correction is only configured for JOHN POUL, December 2026.');return;}
+   if(!confirm('Reopen JOHN POUL December 2026 approved ₹0 slip as a ₹30,000 TEST DRAFT? Original approved details will be retained in correction history. HR/Admin must approve again.'))return;
+   btn.disabled=true;
+   const original=structuredClone(slip.details||{});
+   const history=Array.isArray(original.salaryCorrectionHistory)?original.salaryCorrectionHistory.slice():[];
+   history.push({previousStatus:'approved',previousDetails:Object.fromEntries(Object.entries(original).filter(([k])=>k!=='salaryCorrectionHistory')),reason:'Zero gross salary corrected for testing',changedAt:new Date().toISOString(),changedBy:currentUser.id});
+   const details={...original,salaryBasic:'15000',salaryHra:'7500',salaryConveyance:'2500',salaryTa:'0',salarySpecial:'5000',salaryLeave:'0',salaryTds:'0',salaryEsic:'0',salaryPf:'0',salaryAdvance:'0',salaryOthers:'0',salaryWelfare:'0',salaryCorrectionHistory:history};
+   const {data:updated,error:e}=await client.from('salary_slips').update({details,status:'draft'}).eq('id',slip.id).eq('company_id',activeCompany.id).eq('status','approved').select('id');
+   if(e||!updated?.length){alert('Correction not saved: '+(e?.message||'Permission denied or record changed'));btn.disabled=false;return;}
+   $('salaryCorrectionMessage').textContent='Correction draft saved for JOHN POUL (2026-12). Please review and approve under HR / Admin Salary Approvals.';
+   await refreshSalaryCorrections();await refreshSalaryApprovals();
+  };
+  row.append(name,btn);list.append(row);
+ }
+}
+$('salaryRefreshCorrections').onclick=refreshSalaryCorrections;
+$('salaryRefreshApprovals').onclick=refreshSalaryApprovals;
+async function refreshSalaryApprovals(){if(!canApproveSalary())return;const list=$('salaryApprovalList');list.textContent='Loading...';const {data,error}=await client.from('salary_slips').select('id,salary_month,details').eq('company_id',activeCompany.id).eq('status','draft').order('salary_month',{ascending:false});list.textContent='';if(error){$('salaryApprovalMessage').textContent=error.message;return;}$('salaryApprovalMessage').textContent=(data||[]).length+' pending salary draft(s)';for(const slip of data||[]){const row=document.createElement('div');row.style.cssText='padding:12px;border:1px solid #ddd;margin:8px 0;border-radius:8px';const label=document.createElement('span');label.textContent=(slip.details?.salaryEmployee||'Employee')+' — '+slip.salary_month;const payFields=['salaryBasic','salaryHra','salaryConveyance','salaryTa','salarySpecial','salaryLeave'];const deductionFields=['salaryTds','salaryEsic','salaryPf','salaryAdvance','salaryOthers','salaryWelfare'];const amount=id=>Number(slip.details?.[id]||0);const gross=payFields.reduce((n,id)=>n+amount(id),0);const deductions=deductionFields.reduce((n,id)=>n+amount(id),0);const validAmounts=[...payFields,...deductionFields].every(id=>Number.isFinite(amount(id))&&amount(id)>=0);const validPayroll=!!String(slip.details?.salaryEmployee||'').trim()&&validAmounts&&gross>0&&deductions<=gross;const btn=document.createElement('button');btn.className='btn';btn.type='button';btn.style.marginLeft='12px';btn.textContent=validPayroll?'Approve':'Salary Details Required';btn.disabled=!validPayroll;btn.title=validPayroll?'Review salary before approving':'Employee name and positive gross salary are required; deductions cannot exceed earnings.';btn.onclick=async()=>{if(!validPayroll){alert('Enter valid salary details before approval.');return;}if(!confirm('Approve '+(slip.details?.salaryEmployee||'employee')+' for '+slip.salary_month+'? Gross ₹'+gross.toLocaleString('en-IN')+', deductions ₹'+deductions.toLocaleString('en-IN')+', net ₹'+(gross-deductions).toLocaleString('en-IN')+'. Confirm attendance and statutory deductions before approval.'))return;btn.disabled=true;const {data:updated,error:e}=await client.from('salary_slips').update({status:'approved'}).eq('id',slip.id).eq('company_id',activeCompany.id).eq('status','draft').select('id');if(e||!updated?.length){alert('Approval failed: '+(e?.message||'Permission denied'));btn.disabled=false;return;}await refreshSalaryApprovals();};row.append(label,btn);list.append(row);}}
+$('language').onchange=async e=>{if(currentUser){const {error}=await client.from('profiles').update({preferred_language:e.target.value}).eq('id',currentUser.id);if(!error){profile.preferred_language=e.target.value;$('profileLanguage').value=e.target.value;}}};
+$('logoutBtn').onclick=async()=>{await client.auth.signOut();currentUser=null;profile=null;activeCompany=null;membership=null;isAdmin=false;expenses=[];attendance=[];editingId=null;$('appView').classList.add('hidden');$('authView').classList.remove('hidden');$('logoutBtn').classList.add('hidden');$('password').value='';setMode('login');};
+let recoveryMode=false;
+function showRecoveryForm(){
+ recoveryMode=true;
+ $('authView').classList.remove('hidden');$('appView').classList.add('hidden');
+ $('authForm').classList.add('hidden');$('authView').querySelector('.tabs').classList.add('hidden');
+ $('resetForm').classList.remove('hidden');$('logoutBtn').classList.add('hidden');
+ msg('resetMessage','Choose a new password with at least 8 characters.');
+}
+$('resetForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const password=$('newPassword').value;
+ if(password.length<8){msg('resetMessage','Use at least 8 characters.',true);return;}
+ if(password!==$('confirmNewPassword').value){msg('resetMessage','Passwords do not match.',true);return;}
+ $('resetSubmit').disabled=true;
+ try{
+  const {error}=await client.auth.updateUser({password});
+  if(error)throw error;
+  $('newPassword').value='';$('confirmNewPassword').value='';
+  msg('resetMessage','Password updated successfully. You can now log in.');
+  await client.auth.signOut();
+  recoveryMode=false;
+  $('resetForm').classList.add('hidden');$('authForm').classList.remove('hidden');
+  $('authView').querySelector('.tabs').classList.remove('hidden');setMode('login');
+  msg('authMessage','Password updated successfully. Please log in with your new password.');
+ }catch(err){msg('resetMessage',friendlyError(err),true);}
+ finally{$('resetSubmit').disabled=false;}
+});
+async function init(){
+ if(!client){msg('authError','Could not load secure login. Please refresh.',true);return;}
+ const recoveryLink=/[?#&]type=recovery(?:&|$)/.test(location.hash)||new URLSearchParams(location.search).get('type')==='recovery';
+ // Register before reading the session: Supabase may emit PASSWORD_RECOVERY during initialization.
+ client.auth.onAuthStateChange((event,session)=>{
+  if(event==='PASSWORD_RECOVERY'){showRecoveryForm();}
+  if(event==='INITIAL_SESSION' && recoveryLink && session?.user){showRecoveryForm();}
+  if(!session&&currentUser){currentUser=null;$('appView').classList.add('hidden');$('authView').classList.remove('hidden');$('logoutBtn').classList.add('hidden');}
+ });
+ let sessionResult;
+ try{sessionResult=await Promise.race([client.auth.getSession(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Login session is taking too long. Check your connection and refresh.')),12000))]);}
+ catch(e){msg('authError',friendlyError(e),true);showRuntimeNotice('Login session timed out. Please refresh to retry.');return;}
+ const {data:{session},error}=sessionResult;
+ if(error){msg('authError',friendlyError(error),true);return;}
+ if(recoveryLink && session?.user){showRecoveryForm();return;}
+ if(session?.user && !recoveryMode){try{await loadApp(session.user);}catch(e){msg('authError',friendlyError(e),true);}}
+}
+init();
+})();
+</script>
+
+</body></html>
+<!-- Deployment sync: standalone salary PDF fix; no functional changes. -->
