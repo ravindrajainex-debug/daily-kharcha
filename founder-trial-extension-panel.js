@@ -8,7 +8,7 @@ export async function renderFounderTrialExtensions(client, root) {
  const field=(label,tag)=>{const wrap=el('label','',fields);wrap.style.cssText='display:grid;gap:6px;font-weight:600';el('span',label,wrap);const input=el(tag,'',wrap);input.style.cssText='width:100%;box-sizing:border-box;padding:12px;border:1px solid #cbd8d1;border-radius:8px;font:inherit;color:inherit;background:transparent';return input;};
  const list=field('Company','select');list.setAttribute('aria-label','Company');
  const reason=field('Extension reason','input');reason.placeholder='Extension reason (5–500 characters)';reason.maxLength=500;reason.setAttribute('aria-label','Extension reason');
- const date=field('New expiry date (DD-MM-YYYY)','input');date.type='date';date.setAttribute('aria-label','New expiry date');
+ const date=field('New expiry date (DD-MM-YYYY)','input');date.type='text';date.placeholder='DD-MM-YYYY';date.inputMode='numeric';date.maxLength=10;date.setAttribute('aria-label','New expiry date');
  const submit=el('button','Extend Trial',fields);submit.style.cssText='background:#215547;color:white;border:0;border-radius:8px;padding:13px 18px;font:inherit;font-weight:600;cursor:pointer';submit.type='button';submit.disabled=true;
  const status=el('p','');status.setAttribute('role','status');
  const {data,error}=await client.from('companies').select('id,company_name,status,approved_at').eq('status','active').order('company_name');
@@ -35,7 +35,9 @@ export async function renderFounderTrialExtensions(client, root) {
  list.addEventListener('change',refresh);await refresh();
  submit.disabled=false;
  submit.onclick=async()=>{
-  const why=reason.value.trim(),until=new Date(date.value+'T23:59:59.999+05:30');
+  const why=reason.value.trim(),parts=/^(\d{2})-(\d{2})-(\d{4})$/.exec(date.value.trim());
+  const until=new Date(parts?parts[3]+'-'+parts[2]+'-'+parts[1]+'T23:59:59.999+05:30':'invalid');
+  if(!parts||!Number.isFinite(until.getTime())||fmt.format(until).replaceAll('/','-')!==date.value.trim()){status.textContent='Enter a valid date in DD-MM-YYYY format.';return;}
   if(!list.value||!Number.isFinite(until.getTime())||until.getTime()<=Date.now()||why.length<5||why.length>500){status.textContent='Choose a future expiry date and enter a valid reason.';return;}
   if(!confirm('Extend trial for '+list.selectedOptions[0].textContent+' through '+date.value+' (IST)?'))return;
   submit.disabled=true;status.textContent='Saving…';
