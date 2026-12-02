@@ -15,6 +15,24 @@ export async function renderFounderTrialExtensions(client, root) {
  if(error){status.textContent='Unable to load approved companies.';return;}
  for(const company of (data||[]).filter(c=>c.approved_at)){const option=document.createElement('option');option.value=company.id;option.textContent=company.company_name;list.append(option);}
  if(!list.options.length){status.textContent='No approved companies found.';return;}
+ const current=el('p','Loading current access…');current.setAttribute('role','status');
+ const fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',day:'2-digit',month:'2-digit',year:'numeric'});
+ let request=0;
+ const refresh=async()=>{
+  const token=++request,id=list.value;
+  current.textContent='Loading current access…';
+  const {data:sub,error:err}=await client.from('company_subscriptions').select('paid_until,extension_until,lifetime_free').eq('company_id',id).maybeSingle();
+  if(token!==request)return;
+  if(err){current.textContent='Current access could not be loaded.';return;}
+  if(sub?.lifetime_free){current.textContent='Current access: Lifetime free';return;}
+  const company=data.find(c=>c.id===id);
+  const base=new Date(company.approved_at);
+  const day=base.getUTCDate();base.setUTCDate(1);base.setUTCMonth(base.getUTCMonth()+3);
+  const last=new Date(base);last.setUTCMonth(last.getUTCMonth()+1,0);base.setUTCDate(Math.min(day,last.getUTCDate()));
+  const end=new Date(Math.max(base.getTime(),Date.parse(sub?.paid_until)||0,Date.parse(sub?.extension_until)||0));
+  current.textContent='Access valid until '+fmt.format(end).replaceAll('/','-')+' • '+Math.max(0,Math.ceil((end.getTime()-Date.now())/86400000))+' days remaining';
+ };
+ list.addEventListener('change',refresh);await refresh();
  submit.disabled=false;
  submit.onclick=async()=>{
   const why=reason.value.trim(),until=new Date(date.value+'T23:59:59.999+05:30');
@@ -25,7 +43,7 @@ export async function renderFounderTrialExtensions(client, root) {
    const {data:expiry,error:err}=await client.rpc('founder_extend_company_trial',{p_company:list.value,p_until:until.toISOString(),p_reason:why});
    if(err)throw err;
    status.textContent='Trial extension saved through '+new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date(expiry)).replaceAll('/','-');
-   reason.value='';
+   reason.value='';await refresh();
   }catch(err){status.textContent='Extension could not be saved. Verify backend availability and founder permissions.';}
   finally{submit.disabled=false;}
  };
