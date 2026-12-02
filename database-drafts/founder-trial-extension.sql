@@ -40,12 +40,12 @@ begin
  select c.approved_at into approved from public.companies c
   where c.id=p_company and c.status='active' and c.approved_at is not null for update;
  if not found then raise exception 'Active approved company required'; end if;
+ select s.extension_until into old_until from public.company_subscriptions s where s.company_id=p_company for update;
  insert into public.company_subscriptions(company_id,extension_until)
   values (p_company,greatest(approved+interval '3 months',p_until))
   on conflict(company_id) do update set extension_until=
    greatest(coalesce(public.company_subscriptions.extension_until, '-infinity'::timestamptz),excluded.extension_until)
   returning extension_until into next_until;
- -- old_until is captured separately below by an audit-safe query before a future version is deployed.
  insert into public.company_trial_extension_audit
   (company_id,previous_until,requested_until,effective_until,changed_by,reason)
  values(p_company,old_until,p_until,next_until,(select auth.uid()),btrim(p_reason));
@@ -54,4 +54,4 @@ end $$;
 revoke all on function public.founder_extend_company_trial(uuid,timestamptz,text) from public,anon,authenticated;
 grant execute on function public.founder_extend_company_trial(uuid,timestamptz,text) to authenticated;
 commit;
--- Blockers: audited old value, exact schema check, verified role function, runtime tests.
+-- Blockers: exact schema check, verified role function, runtime tests, existing-company entitlement reconciliation.
