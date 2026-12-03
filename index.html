@@ -183,7 +183,7 @@ main{max-width:1120px;margin:26px auto;padding:0 18px}.panel,.stat{background:wh
    <form id="expenseForm" class="grid">
     <div class="field"><label>Date *</label><input id="expenseDate" type="date" required></div>
     <div class="field"><label>Expense category *</label><input id="category" list="categoryOptions" required placeholder="Travel, Food, Hotel..."><datalist id="categoryOptions"><option>Travel</option><option>Food</option><option>Hotel</option><option>Office</option><option>Fuel</option><option>Other</option></datalist></div>
-    <div class="field"><label>Travel mode</label><select id="mode"><option value="">Not applicable</option><option>Train</option><option>Bus</option><option>Car</option><option>Taxi / Cab</option><option>Air</option><option>Other</option></select></div>
+    <div class="field"><label>Travel mode</label><select id="mode"><option value="">Not applicable</option><option>Train</option><option>Bus</option><option>Car</option><option>Taxi / Cab</option><option value="OLA">OLA</option><option value="UBER">UBER</option><option value="RAPIDO">RAPIDO</option><option>Air</option><option>Other</option></select></div>
     <div class="field"><label>Start location</label><input id="from" placeholder="e.g. Mumbai"></div>
     <div class="field"><label>End location</label><input id="to" placeholder="e.g. Pune"></div>
     <div class="field"><label>Amount (₹) *</label><input id="amount" type="number" min="0.01" step="0.01" required placeholder="0.00"></div>
