@@ -1159,7 +1159,7 @@ function showAdminOrderEdit(id){
  for(const [key,el] of Object.entries(editOrderFields))$(el).value=rec[key]??'';
  $('adminOrderEditTitle').textContent='Editing: '+rec.client_name+' — '+rec.product_name;
  $('adminOrderEditPanel').classList.remove('hidden');
- $('adminOrderEditMessage').textContent='';
+ msg('adminOrderEditMessage','');
  updateAdminOrderEditTotal();
  $('adminOrderEditPanel').scrollIntoView({behavior:'smooth',block:'start'});
 }
