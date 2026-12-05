@@ -363,7 +363,7 @@ try{
  if(mode==='signup'){
   const email=$('email').value.trim().toLowerCase(), full=$('person').value.trim(), company=$('company').value.trim(), password=$('password').value;
   if((!company&&!validInvitationId)||!full||!email||password.length<12)throw new Error('Please complete required fields. Password must be at least 12 characters.');
-  const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:location.origin+'/?registration=verified'+(validInvitationId?'&invitation='+encodeURIComponent(validInvitationId):''), data:{full_name:full,mobile:$('mobile').value.trim(),designation:$('designation').value.trim(),preferred_language:$('language').value,company_name:company}}});
+  const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:location.origin+'/?registration=verified', data:{full_name:full,mobile:$('mobile').value.trim(),designation:$('designation').value.trim(),preferred_language:$('language').value,company_name:company,invitation_id:validInvitationId||null}}});
   if(error)throw error;
   if(data.session){try{await loadApp(data.user,true);}finally{await client.auth.signOut();}}
   $('password').value='';setMode('login');$('loginEmail').value=email;msg('authMessage',data.session?'Registration received. Please wait for administrator approval before logging in.':'Account created. Please verify your email, then wait for administrator approval before logging in.');
@@ -374,9 +374,10 @@ try{
 });
 $('forgotBtn').onclick=async()=>{const email=(mode==='signup'?$('email').value:$('loginEmail').value).trim();if(!email){msg('authError','Enter your email address first.',true);return;}const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/'});if(error)msg('authError',friendlyError(error),true);else msg('authMessage','Password reset link sent. Please check your email.');};
 const invitationId=new URLSearchParams(location.search).get('invitation');
-const validInvitationId=invitationId&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(invitationId)?invitationId:null;
+let validInvitationId=invitationId&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(invitationId)?invitationId:null;
 async function loadApp(user,registrationOnly=false){
  currentUser=user;
+ if(registrationOnly&&!validInvitationId){const candidate=user.user_metadata?.invitation_id;if(typeof candidate==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(candidate))validInvitationId=candidate;}
  // Fetch identity and active membership concurrently. Authorization is still checked before showing the app.
  const [p,m]=await Promise.all([
   client.from('profiles').select('*').eq('id',user.id).single(),
@@ -392,10 +393,10 @@ async function loadApp(user,registrationOnly=false){
  const accepted=await client.rpc('accept_employee_invitation',{p_invitation_id:validInvitationId});
  if(accepted.error){await client.auth.signOut({scope:'local'});throw accepted.error;}
  registrationOnly=true;
- const clean=new URL(location.href);clean.searchParams.delete('invitation');history.replaceState(null,'',clean.pathname+clean.search);
+ const clean=new URL(location.href);clean.searchParams.delete('invitation');history.replaceState(null,'',clean.pathname+clean.search);validInvitationId=null;
  }
  // Existing active members do not need the company-application signup check on each login.
- if(!validInvitationId&&!membership&&!profile.is_platform_admin){
+ if(!registrationOnly&&!validInvitationId&&!membership&&!profile.is_platform_admin || registrationOnly&&!validInvitationId&&!membership&&!profile.is_platform_admin){
  const pending=await client.from('company_memberships').select('id,status').eq('user_id',user.id);
  if(pending.error)throw pending.error;
  if(!pending.data?.length){
