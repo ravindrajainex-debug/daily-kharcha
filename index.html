@@ -363,17 +363,17 @@ try{
  if(mode==='signup'){
   const email=$('email').value.trim().toLowerCase(), full=$('person').value.trim(), company=$('company').value.trim(), password=$('password').value;
   if(!company||!full||!email||password.length<12)throw new Error('Please complete required fields. Password must be at least 12 characters.');
-  const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:location.origin, data:{full_name:full,mobile:$('mobile').value.trim(),designation:$('designation').value.trim(),preferred_language:$('language').value,company_name:company}}});
+  const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:location.origin+'/?registration=verified', data:{full_name:full,mobile:$('mobile').value.trim(),designation:$('designation').value.trim(),preferred_language:$('language').value,company_name:company}}});
   if(error)throw error;
-  if(!data.session){msg('authMessage','Account created. Please open the verification email, confirm your address, then return here and Login.');}
-  else {msg('authMessage','Account created. Preparing your company application...');await loadApp(data.user);}
+  if(data.session){try{await loadApp(data.user,true);}finally{await client.auth.signOut();}}
+  $('password').value='';setMode('login');$('loginEmail').value=email;msg('authMessage',data.session?'Registration received. Please wait for administrator approval before logging in.':'Account created. Please verify your email, then wait for administrator approval before logging in.');
  } else {
   const loginRequest=client.auth.signInWithPassword({email:$('loginEmail').value.trim().toLowerCase(),password:$('password').value});const {data,error}=await Promise.race([loginRequest,new Promise((_,reject)=>setTimeout(()=>reject(new Error('Login authentication timed out after 15 seconds. Please check your connection and try again.')),15000))]);if(error)throw error;if(!data?.user)throw new Error('Login did not return a user. Please retry.');msg('authMessage','Login verified. Opening dashboard...');await Promise.race([loadApp(data.user),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Dashboard loading timed out after 15 seconds. Please refresh and retry.')),15000))]);
  }
 }catch(err){msg('authError',friendlyError(err),true);msg('authMessage','');}finally{$('authSubmit').disabled=false;}
 });
 $('forgotBtn').onclick=async()=>{const email=(mode==='signup'?$('email').value:$('loginEmail').value).trim();if(!email){msg('authError','Enter your email address first.',true);return;}const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/'});if(error)msg('authError',friendlyError(error),true);else msg('authMessage','Password reset link sent. Please check your email.');};
-async function loadApp(user){
+async function loadApp(user,registrationOnly=false){
  currentUser=user;
  // Fetch identity and active membership concurrently. Authorization is still checked before showing the app.
  const [p,m]=await Promise.all([
@@ -388,6 +388,10 @@ async function loadApp(user){
  if(!membership)await ensureCompanyApplication();
  if(membership){const c=await client.from('companies').select('*').eq('id',membership.company_id).single();if(!c.error)activeCompany=c.data;}
  isAdmin=!!profile.is_platform_admin;
+ if(registrationOnly||(!isAdmin&&(!membership||activeCompany?.status!=='active'))){
+  await client.auth.signOut();currentUser=null;profile=null;membership=null;activeCompany=null;isAdmin=false;expenses=[];attendance=[];
+  $('appView').classList.add('hidden');$('authView').classList.remove('hidden');$('logoutBtn').classList.add('hidden');$('password').value='';setMode('login');$('loginEmail').value=user.email||'';msg('authMessage','Your registration is pending administrator approval. Please log in after approval.');return;
+ }
  const payrollEditor=canApproveSalary();
  ['salarySave','salaryNextMonth','salaryDraftPrint','salaryDraftPdf'].forEach(id=>$(id).classList.toggle('hidden',!payrollEditor));
  $('salaryLoad').textContent=payrollEditor?'Load Saved Draft':'View Approved Salary Slip';
@@ -1584,7 +1588,7 @@ async function init(){
  const {data:{session},error}=sessionResult;
  if(error){msg('authError',friendlyError(error),true);return;}
  if(recoveryLink && session?.user){showRecoveryForm();return;}
- if(session?.user && !recoveryMode){try{await loadApp(session.user);}catch(e){msg('authError',friendlyError(e),true);}}
+ if(session?.user && !recoveryMode){try{const registrationReturn=new URLSearchParams(location.search).get('registration')==='verified';await loadApp(session.user,registrationReturn);if(registrationReturn){const url=new URL(location.href);url.searchParams.delete('registration');history.replaceState(null,'',url.pathname+url.search);}}catch(e){msg('authError',friendlyError(e),true);}}
 }
 init();
 })();
