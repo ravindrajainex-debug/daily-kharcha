@@ -355,7 +355,9 @@ const client=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
 let currentUser=null, profile=null, activeCompany=null, membership=null, isAdmin=false, mode='login', activeTab='expenses', expenses=[], attendance=[], editingId=null;
 const today=new Date(); $('expenseDate').value=today.toISOString().slice(0,10); $('monthFilter').value=today.toISOString().slice(0,7);
 function msg(id,text,isError=false){const el=$(id);el.dataset.uiMessage=text||'';el.textContent=translateUiMessage(text||'');el.style.color=isError?'#a53b32':'';}
-function setMode(next){mode=next;const signup=next==='signup';$('loginTab').classList.toggle('active',!signup);$('signupTab').classList.toggle('active',signup);$('signupFields').classList.toggle('hidden',!signup);$('loginEmailField').classList.toggle('hidden',signup);$('forgotBtn').classList.toggle('hidden',signup);$('authSubmit').textContent=signup?'Create account':'Login';$('loginEmail').required=!signup;$('company').required=signup;$('person').required=signup;$('email').required=signup;$('password').autocomplete=signup?'new-password':'current-password';if(signup){$('password').minLength=12;}else{$('password').removeAttribute('minlength');}$('password').placeholder=signup?'At least 12 characters':'Password';$('password').dataset.uiPlaceholder=$('password').placeholder;msg('authError','');msg('authMessage','');}
+const invitationId=new URLSearchParams(location.search).get('invitation');
+let validInvitationId=invitationId&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(invitationId)?invitationId:null;
+function setMode(next){mode=next;const signup=next==='signup';$('loginTab').classList.toggle('active',!signup);$('signupTab').classList.toggle('active',signup);$('signupFields').classList.toggle('hidden',!signup);$('loginEmailField').classList.toggle('hidden',signup);$('forgotBtn').classList.toggle('hidden',signup);$('authSubmit').textContent=signup?'Create account':'Login';$('loginEmail').required=!signup;$('company').required=signup&&!validInvitationId;$('company').closest('.field').classList.toggle('hidden',!!validInvitationId);$('person').required=signup;$('email').required=signup;$('password').autocomplete=signup?'new-password':'current-password';if(signup){$('password').minLength=12;}else{$('password').removeAttribute('minlength');}$('password').placeholder=signup?'At least 12 characters':'Password';$('password').dataset.uiPlaceholder=$('password').placeholder;msg('authError','');msg('authMessage','');}
 $('loginTab').onclick=()=>setMode('login');$('signupTab').onclick=()=>setMode('signup');
 function friendlyError(e){const s=e?.message||'Something went wrong. Please try again.';if(/Invalid login credentials/i.test(s))return 'Email or password is incorrect.';if(/Email not confirmed/i.test(s))return 'Please verify your email using the link sent to your inbox.';if(/already registered/i.test(s))return 'This email is already registered. Please Login.';return s;}
 $('authForm').addEventListener('submit',async e=>{e.preventDefault();if(!client){msg('authError','Secure login could not load. Please refresh the page.',true);return;}$('authSubmit').disabled=true;msg('authError','');msg('authMessage','Please wait...');
@@ -373,8 +375,6 @@ try{
 }catch(err){msg('authError',friendlyError(err),true);msg('authMessage','');}finally{$('authSubmit').disabled=false;}
 });
 $('forgotBtn').onclick=async()=>{const email=(mode==='signup'?$('email').value:$('loginEmail').value).trim();if(!email){msg('authError','Enter your email address first.',true);return;}const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/'});if(error)msg('authError',friendlyError(error),true);else msg('authMessage','Password reset link sent. Please check your email.');};
-const invitationId=new URLSearchParams(location.search).get('invitation');
-let validInvitationId=invitationId&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(invitationId)?invitationId:null;
 async function loadApp(user,registrationOnly=false){
  currentUser=user;
  if(registrationOnly&&!validInvitationId){const candidate=user.user_metadata?.invitation_id;if(typeof candidate==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(candidate))validInvitationId=candidate;}
@@ -387,7 +387,7 @@ async function loadApp(user,registrationOnly=false){
  profile=p.data;
  if(profile.account_status==='suspended'){await client.auth.signOut();currentUser=null;profile=null;throw new Error('This account is suspended. Please contact Daily Kharcha support.');}
  membership=m.data?.[0]||null;activeCompany=null;
- if(validInvitationId&&!profile.is_platform_admin){
+ if(validInvitationId){
  const invite=await client.from('employee_invitations').select('id').eq('id',validInvitationId).eq('status','pending').eq('email',(user.email||'').trim().toLowerCase()).maybeSingle();
  if(invite.error||!invite.data){await client.auth.signOut({scope:'local'});throw new Error('Invitation unavailable or email does not match. Open the correct invitation link.');}
  const accepted=await client.rpc('accept_employee_invitation',{p_invitation_id:validInvitationId});
@@ -396,7 +396,7 @@ async function loadApp(user,registrationOnly=false){
  const clean=new URL(location.href);clean.searchParams.delete('invitation');history.replaceState(null,'',clean.pathname+clean.search);validInvitationId=null;
  }
  // Existing active members do not need the company-application signup check on each login.
- if(!registrationOnly&&!validInvitationId&&!membership&&!profile.is_platform_admin || registrationOnly&&!validInvitationId&&!membership&&!profile.is_platform_admin){
+ if(!validInvitationId&&!membership&&!profile.is_platform_admin){
  const pending=await client.from('company_memberships').select('id,status').eq('user_id',user.id);
  if(pending.error)throw pending.error;
  if(!pending.data?.length){
