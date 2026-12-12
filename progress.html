@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Kharcha — Build Progress</title>
+<style>
+:root{--green:#173b32;--green2:#245747;--gold:#d7a94b;--bg:#f4f6f3;--ink:#202923;--muted:#6b756e;--line:#e3e8e3;--red:#a53b32}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(115deg,#082a4f,#0b4a7a 58%,#0f8a4d 135%);color:#fff;padding:26px max(18px,calc((100% - 1080px)/2))}
+header h1{margin:0;font-size:24px}header p{margin:6px 0 0;color:#d3e2ef;font-size:14px}
+main{max-width:1080px;margin:22px auto;padding:0 18px}
+.bar{height:12px;background:#e3e8e3;border-radius:999px;overflow:hidden;margin:14px 0 6px}
+.bar>span{display:block;height:100%;background:linear-gradient(90deg,var(--green2),#0f8a4d);width:0;transition:width .6s}
+.meta{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:13px;flex-wrap:wrap}
+.current{margin:18px 0;padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;background:#fff}
+.current strong{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:4px}
+ol.phases{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+ol.phases li{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 14px}
+.dot{width:10px;height:10px;border-radius:50%;flex:0 0 auto;background:#c9d2cb}
+li.done .dot{background:#0f8a4d}li.active .dot{background:var(--gold);box-shadow:0 0 0 4px #d7a94b33}li.blocked .dot{background:var(--red)}
+li .title{flex:1}li .status{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+li.active .status{color:#8a5a00}li.done .status{color:#17613c}li.blocked .status{color:var(--red)}
+.notes{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+.notes ul{margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:14px}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:8px 18px 28px}
+</style>
+</head>
+<body>
+<header><h1>Daily Kharcha — build progress</h1><p>Live view, refreshed every 60 seconds. Supabase-dependent steps stay blocked until database access is provided.</p></header>
+<main>
+<div class="bar"><span id="bar"></span></div>
+<div class="meta"><span id="pct">0%</span><span id="updated">loading…</span></div>
+<div class="current"><strong>Current activity</strong><span id="current">Loading…</span></div>
+<ol class="phases" id="phases"></ol>
+<div class="notes"><strong>Notes</strong><ul id="notes"></ul></div>
+</main>
+<footer>Local build dashboard · nothing is applied to Supabase from this page.</footer>
+<script>
+const STATUS = {done:'Done', active:'In progress', pending:'Queued', blocked:'Blocked'};
+async function load(){
+  try{
+    const res = await fetch('progress.json?ts=' + Date.now(), {cache:'no-store'});
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    document.getElementById('bar').style.width = (data.progress||0) + '%';
+    document.getElementById('pct').textContent = (data.progress||0) + '% complete';
+    document.getElementById('updated').textContent = 'Updated ' + new Date(data.updated).toLocaleTimeString();
+    document.getElementById('current').textContent = data.current || '—';
+    document.getElementById('phases').innerHTML = (data.phases||[]).map(p =>
+      '<li class="'+(p.status||'pending')+'"><span class="dot"></span><span class="title">'+p.n+'. '+escapeHtml(p.title)+'</span><span class="status">'+ (STATUS[p.status]||p.status) +'</span></li>'
+    ).join('');
+    document.getElementById('notes').innerHTML = (data.notes||[]).map(n => '<li>'+escapeHtml(n)+'</li>').join('');
+  }catch(e){
+    document.getElementById('current').textContent = 'Progress file unavailable: ' + e.message;
+  }
+}
+function escapeHtml(v){return String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+load();
+setInterval(load, 60000);
+</script>
+</body>
+</html>
