@@ -1,0 +1,184 @@
+CURRENT USER { current_user: 'postgres', session_user: 'postgres' }
+
+== TABLES ==
+approval_history [RLS]
+approval_levels [RLS]
+approval_requests [RLS]
+approval_workflows [RLS]
+companies [NO RLS]
+company_audit_logs [RLS]
+company_departments [RLS]
+company_designations [RLS]
+company_employees [RLS]
+company_memberships [NO RLS]
+company_module_settings [RLS]
+company_onboarding_steps [RLS]
+company_role_permissions [RLS]
+company_roles [RLS]
+company_subscriptions [NO RLS]
+company_teams [RLS]
+employee_leave_requests [NO RLS]
+expense_payments [RLS]
+expenses [NO RLS]
+permissions [RLS]
+platform_audit_logs [RLS]
+platform_company_invitations [RLS]
+platform_role_permissions [RLS]
+profiles [NO RLS]
+
+== POLICIES ==
+approval_history | approval_history_select | SELECT | (EXISTS ( SELECT 1
+   FROM approval_requests r
+  WHERE ((r.id = approval_history.request_id) AND private.is_co
+approval_levels | approval_levels_select | SELECT | (EXISTS ( SELECT 1
+   FROM approval_workflows w
+  WHERE ((w.id = approval_levels.workflow_id) AND private.is_c
+approval_requests | approval_requests_select | SELECT | (private.is_company_member(company_id) AND ((employee_id = auth.uid()) OR private.has_permission(company_id,
+C
+approval_workflows | approval_workflows_select | SELECT | private.is_company_member(company_id)
+company_audit_logs | company_audit_logs_select | SELECT | (private.is_company_member(company_id) AND private.has_permission(company_id, 'configure'::text))
+company_departments | company_departments_select | SELECT | private.is_company_member(company_id)
+company_designations | company_designations_select | SELECT | private.is_company_member(company_id)
+company_employees | company_employees_select | SELECT | (private.is_company_member(company_id) AND ((user_id = auth.uid()) OR private.has_permission(company_id, 'empl
+company_module_settings | company_module_settings_select | SELECT | private.is_company_member(company_id)
+company_onboarding_steps | company_onboarding_steps_select | SELECT | private.is_company_member(company_id)
+company_role_permissions | company_role_permissions_select | SELECT | (EXISTS ( SELECT 1
+   FROM company_roles r
+  WHERE ((r.id = company_role_permissions.role_id) AND private.is_c
+company_roles | company_roles_select | SELECT | private.is_company_member(company_id)
+company_teams | company_teams_select | SELECT | private.is_company_member(company_id)
+expense_payments | expense_payments_select | SELECT | (private.is_company_member(company_id) AND (private.has_permission(company_id, 'finance'::text) OR (EXISTS ( S
+permissions | permissions_select | SELECT | true
+platform_audit_logs | platform_audit_logs_select | SELECT | private.has_platform_permission('platform.audit.view'::text)
+platform_role_permissions | platform_role_permissions_select | SELECT | true
+
+== PUBLIC FUNCTIONS (security definer / search_path) ==
+private.can_access_employee(p_company uuid, p_target_user uuid, p_scope text, p_user uuid) definer=true cfg=["search_path=\"\""]
+private.has_permission(p_company uuid, p_key text, p_user uuid) definer=true cfg=["search_path=\"\""]
+private.has_permission_scope(p_company uuid, p_key text, p_min_scope text, p_user uuid) definer=true cfg=["search_path=\"\""]
+private.has_platform_permission(p_key text, p_user uuid) definer=true cfg=["search_path=\"\""]
+private.is_company_member(p_company uuid, p_user uuid) definer=true cfg=["search_path=\"\""]
+private.is_company_owner(p_company uuid, p_user uuid) definer=true cfg=["search_path=\"\""]
+private.log_company_action(p_company uuid, p_action text, p_table text, p_entity uuid, p_detail jsonb) definer=true cfg=["search_path=\"\""]
+private.log_platform_action(p_action text, p_company uuid, p_user uuid, p_detail jsonb) definer=true cfg=["search_path=\"\""]
+private.mirror_role_permissions() definer=true cfg=["search_path=\"\""]
+private.permission_scope_rank(p_scope text) definer=false cfg=null
+private.protect_system_roles() definer=false cfg=["search_path=\"\""]
+private.role_label(p_company uuid, p_role_id uuid) definer=true cfg=["search_path=\"\""]
+private.seed_company_roles(p_company uuid) definer=true cfg=["search_path=\"\""]
+private.seed_company_roles_trigger() definer=true cfg=["search_path=\"\""]
+private.sync_company_employee() definer=true cfg=["search_path=\"\""]
+private.sync_membership_role_id() definer=true cfg=["search_path=\"\""]
+public.accept_platform_company_invitation(p_invitation_id uuid, p_token text) definer=true cfg=["search_path=\"\""]
+public.company_assign_member_role(p_company uuid, p_user uuid, p_role_id uuid) definer=true cfg=["search_path=\"\""]
+public.company_delete_role(p_company uuid, p_role_id uuid) definer=true cfg=["search_path=\"\""]
+public.company_employee_import(p_company uuid, p_rows jsonb) definer=true cfg=["search_path=\"\""]
+public.company_org_directory(p_company uuid) definer=true cfg=["search_path=\"\""]
+public.company_save_department(p_company uuid, p_id uuid, p_name text, p_code text, p_parent uuid, p_manager uuid, p_active boolean) definer=true cfg=["search_path=\"\""]
+public.company_save_designation(p_company uuid, p_id uuid, p_name text, p_level_rank integer, p_active boolean) definer=true cfg=["search_path=\"\""]
+public.company_save_employee(p_company uuid, p_id uuid, p_email text, p_full_name text, p_employee_code text, p_department uuid, p_designation uuid, p_team uuid, p_reporting_to uuid, p_team_lead uuid, p_joining_date date, p_status text) definer=true cfg=["search_path=\"\""]
+public.company_save_role(p_company uuid, p_role_id uuid, p_role_key text, p_label text, p_rank integer, p_permissions jsonb) definer=true cfg=["search_path=\"\""]
+public.company_save_team(p_company uuid, p_id uuid, p_name text, p_department uuid, p_team_lead uuid, p_active boolean) definer=true cfg=["search_path=\"\""]
+public.complete_onboarding_step(p_company uuid, p_step text) definer=true cfg=["search_path=\"\""]
+public.configure_approval_workflow(p_company uuid, p_module text, p_levels jsonb, p_name text, p_require_accounts boolean, p_min_amount numeric, p_max_amount numeric) definer=true cfg=["search_path=\"\""]
+public.modify_expense_for_approval(p_expense_id uuid, p_patch jsonb) definer=true cfg=["search_path=\"\""]
+public.my_organizations() definer=true cfg=["search_path=\"\""]
+public.my_role_context(p_company uuid) definer=true cfg=["search_path=\"\""]
+public.platform_assign_role(p_user uuid, p_role text) definer=true cfg=["search_path=\"\""]
+public.platform_company_overview() definer=true cfg=["search_path=\"\""]
+public.platform_create_company(p_company_name text, p_org_code text, p_registered_email text, p_contact_number text, p_address text, p_modules jsonb) definer=true cfg=["search_path=\"\""]
+public.platform_invite_company_admin(p_company uuid, p_email text) definer=true cfg=["search_path=\"\""]
+public.platform_set_company_status(p_company uuid, p_status text, p_reason text) definer=true cfg=["search_path=\"\""]
+public.platform_set_module(p_company uuid, p_module text, p_enabled boolean) definer=true cfg=["search_path=\"\""]
+public.platform_user_directory() definer=true cfg=["search_path=\"\""]
+public.record_expense_payment(p_expense_id uuid, p_amount numeric, p_method text, p_reference text, p_idempotency_key text) definer=true cfg=["search_path=\"\""]
+public.review_approval(p_request_id uuid, p_action text, p_remarks text) definer=true cfg=["search_path=\"\""]
+public.submit_expense_for_approval(p_expense_id uuid) definer=true cfg=["search_path=\"\""]
+public.submit_leave_for_approval(p_leave_id uuid) definer=true cfg=["search_path=\"\""]
+public.switch_organization(p_company uuid) definer=true cfg=["search_path=\"\""]
+public.withdraw_approval(p_request_id uuid, p_reason text) definer=true cfg=["search_path=\"\""]
+
+== TRIGGERS ==
+mirror_role_permissions on company_roles
+protect_system_roles on company_roles
+seed_company_roles_after_insert on companies
+sync_company_employee on company_memberships
+sync_membership_role_id on company_memberships
+
+== AUTHENTICATED TABLE PRIVILEGES ==
+approval_history: S=true I=false U=false D=false
+approval_levels: S=true I=false U=false D=false
+approval_requests: S=true I=false U=false D=false
+approval_workflows: S=true I=false U=false D=false
+companies: S=false I=false U=false D=false
+company_audit_logs: S=true I=false U=false D=false
+company_departments: S=true I=false U=false D=false
+company_designations: S=true I=false U=false D=false
+company_employees: S=true I=false U=false D=false
+company_memberships: S=false I=false U=false D=false
+company_module_settings: S=true I=false U=false D=false
+company_onboarding_steps: S=true I=false U=false D=false
+company_role_permissions: S=true I=false U=false D=false
+company_roles: S=true I=false U=false D=false
+company_subscriptions: S=false I=false U=false D=false
+company_teams: S=true I=false U=false D=false
+employee_leave_requests: S=false I=false U=false D=false
+expense_payments: S=true I=false U=false D=false
+expenses: S=false I=false U=false D=false
+permissions: S=false I=false U=false D=false
+platform_audit_logs: S=false I=false U=false D=false
+platform_company_invitations: S=false I=false U=false D=false
+platform_role_permissions: S=false I=false U=false D=false
+profiles: S=false I=false U=false D=false
+
+== PLATFORM CONSTRAINT NAMES ==
+companies_created_by_platform_fkey: FOREIGN KEY (created_by_platform) REFERENCES auth.users(id)
+platform_audit_logs_action_not_null: NOT NULL action
+platform_audit_logs_actor_id_fkey: FOREIGN KEY (actor_id) REFERENCES auth.users(id)
+platform_audit_logs_created_at_not_null: NOT NULL created_at
+platform_audit_logs_detail_not_null: NOT NULL detail
+platform_audit_logs_id_not_null: NOT NULL id
+platform_audit_logs_pkey: PRIMARY KEY (id)
+platform_audit_logs_target_company_id_fkey: FOREIGN KEY (target_company_id) REFERENCES companies(id) ON DELETE SET NULL
+platform_audit_logs_target_user_id_fkey: FOREIGN KEY (target_user_id) REFERENCES auth.users(id) ON DELETE SET NULL
+platform_company_invitations_accepted_by_fkey: FOREIGN KEY (accepted_by) REFERENCES auth.users(id)
+platform_company_invitations_company_id_fkey: FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE
+platform_company_invitations_company_id_not_null: NOT NULL company_id
+platform_company_invitations_created_at_not_null: NOT NULL created_at
+platform_company_invitations_email_not_null: NOT NULL email
+platform_company_invitations_expires_at_not_null: NOT NULL expires_at
+platform_company_invitations_id_not_null: NOT NULL id
+platform_company_invitations_invited_by_fkey: FOREIGN KEY (invited_by) REFERENCES auth.users(id)
+platform_company_invitations_invited_by_not_null: NOT NULL invited_by
+platform_company_invitations_pkey: PRIMARY KEY (id)
+platform_company_invitations_role_key_not_null: NOT NULL role_key
+platform_company_invitations_status_check: CHECK ((status = ANY (ARRAY['pending'::text, 'accepted'::text, 'expired'::text, 'revoked'::text])))
+platform_company_invitations_status_not_null: NOT NULL status
+platform_company_invitations_token_hash_key: UNIQUE (token_hash)
+platform_company_invitations_token_hash_not_null: NOT NULL token_hash
+platform_role_permissions_permission_key_fkey: FOREIGN KEY (permission_key) REFERENCES permissions(permission_key) ON DELETE CASCADE
+platform_role_permissions_permission_key_not_null: NOT NULL permission_key
+platform_role_permissions_pkey: PRIMARY KEY (role_key, permission_key)
+platform_role_permissions_role_key_check: CHECK ((role_key = ANY (ARRAY['owner'::text, 'super_admin'::text, 'platform_admin'::text, 'customer_support'::text, 'security_auditor'::text, 'developer'::text,
+platform_role_permissions_role_key_not_null: NOT NULL role_key
+profiles_platform_role_chk: CHECK (((platform_role IS NULL) OR (platform_role = ANY (ARRAY['owner'::text, 'super_admin'::text, 'platform_admin'::text, 'customer_support'::text, 'security_a
+
+== FUNCTIONS MENTIONING LEGACY ROLE TEXT / LEGACY PERM KEYS ==
+public.accept_platform_company_invitation: 'company_admin'
+public.company_assign_member_role: 'configure', 'company_owner', 'company_admin', 'hr_admin'
+public.company_delete_role: 'configure'
+public.company_employee_import: 'employees', 'configure'
+public.company_save_department: 'employees', 'configure'
+public.company_save_designation: 'employees', 'configure'
+public.company_save_employee: 'employees', 'configure'
+public.company_save_role: 'configure'
+public.company_save_team: 'employees', 'configure'
+public.complete_onboarding_step: 'configure'
+public.configure_approval_workflow: 'configure'
+public.my_organizations: 'company_owner', 'company_admin', 'hr_admin'
+public.record_expense_payment: 'finance'
+public.review_approval: 'expense_approve', 'leave_approve'
+
+== VIEWS ==
+v_pending_approvals ::  SELECT r.id, r.company_id, r.module, r.entity_id, r.employee_id, r.workflow_id, r.current_level, r.status, r.amount, r.
+v_expense_approval ::  SELECT e.id, e.company_id, e.user_id, e.amount, e.status AS legacy_status, e.approval_status, e.payment_status, e.appro

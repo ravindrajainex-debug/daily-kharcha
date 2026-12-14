@@ -4,3 +4,5 @@ _roles*.png
 _inline_*.js
 .env
 .env.*
+test-accounts-*.csv
+test-accounts-*.json

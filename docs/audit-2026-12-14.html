@@ -1,0 +1,416 @@
+<title>Daily Kharcha security audit</title>
+<meta name="claude:search" content="Read-only security and migration audit for the Daily Kharcha multi-tenant role engine. It records the verdict, critical and high findings, migration dependencies, readiness gates and the staging rollout plan before any Supabase migration is applied.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+  :root {
+    --bg: #eef1f2;
+    --surface: #ffffff;
+    --surface-2: #f6f8f8;
+    --ink: #14201f;
+    --muted: #596966;
+    --line: #d7e0de;
+    --line-strong: #bccbc7;
+    --accent: #17614a;
+    --accent-soft: #e2f0e9;
+    --crit: #b42318;
+    --crit-soft: #fdecea;
+    --high: #b54708;
+    --high-soft: #fff2e3;
+    --med: #8a5a00;
+    --med-soft: #fff6dc;
+    --low: #365c7a;
+    --low-soft: #e9f1f8;
+    --shadow: 0 1px 2px rgba(20, 32, 31, .06), 0 8px 24px rgba(20, 32, 31, .05);
+    --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+    --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0d1413;
+      --surface: #141d1b;
+      --surface-2: #182321;
+      --ink: #e8efec;
+      --muted: #9db0aa;
+      --line: #26342f;
+      --line-strong: #35463f;
+      --accent: #5fd3a6;
+      --accent-soft: #16302a;
+      --crit: #ff8f85;
+      --crit-soft: #3a1714;
+      --high: #ffb366;
+      --high-soft: #3a2410;
+      --med: #e9c46a;
+      --med-soft: #33290f;
+      --low: #8ab4d8;
+      --low-soft: #14232f;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 12px 28px rgba(0, 0, 0, .28);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0d1413;
+    --surface: #141d1b;
+    --surface-2: #182321;
+    --ink: #e8efec;
+    --muted: #9db0aa;
+    --line: #26342f;
+    --line-strong: #35463f;
+    --accent: #5fd3a6;
+    --accent-soft: #16302a;
+    --crit: #ff8f85;
+    --crit-soft: #3a1714;
+    --high: #ffb366;
+    --high-soft: #3a2410;
+    --med: #e9c46a;
+    --med-soft: #33290f;
+    --low: #8ab4d8;
+    --low-soft: #14232f;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 12px 28px rgba(0, 0, 0, .28);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.55;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 28px 56px;
+  }
+  .page { max-width: 1140px; margin: 0 auto; display: grid; grid-template-columns: 268px minmax(0, 1fr); gap: 28px; align-items: start; }
+  @media (max-width: 880px) { .page { grid-template-columns: minmax(0, 1fr); } .main { order: -1; } .rail { order: 0; } }
+
+  .eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  h1 { font-size: clamp(30px, 4vw, 46px); line-height: 1.06; letter-spacing: -.025em; margin: .35rem 0 .5rem; text-wrap: balance; font-weight: 600; }
+  h2 { font-size: 15px; letter-spacing: .09em; text-transform: uppercase; font-family: var(--mono); color: var(--muted); margin: 0 0 14px; font-weight: 500; }
+  h3 { font-size: 19px; margin: 0 0 8px; letter-spacing: -.01em; }
+  p { margin: 0 0 12px; max-width: 70ch; }
+  .lede { font-size: 18px; color: var(--muted); max-width: 62ch; }
+  code, .mono { font-family: var(--mono); font-size: .86em; }
+  code { background: var(--surface-2); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+
+  /* verdict rail */
+  .rail { position: sticky; top: 20px; display: grid; gap: 14px; min-width: 0; }
+  @media (max-width: 880px) { .rail { position: static; } }
+  .verdict { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; box-shadow: var(--shadow); }
+  .verdict .state { font-family: var(--mono); font-size: 26px; font-weight: 500; letter-spacing: -.02em; color: var(--crit); margin: 2px 0 6px; }
+  .verdict p { font-size: 13.5px; color: var(--muted); margin: 0; max-width: none; }
+  .verdict .rule { height: 1px; background: var(--line); margin: 14px 0; }
+  .verdict dl { margin: 0; display: grid; gap: 9px; }
+  .verdict dt { font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .verdict dd { margin: 0; font-size: 13.5px; }
+  .counts { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+  .count { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .count b { display: block; font-family: var(--mono); font-size: 22px; line-height: 1.1; }
+  .count span { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .count.crit b { color: var(--crit); } .count.high b { color: var(--high); }
+  .count.med b { color: var(--med); } .count.low b { color: var(--low); }
+
+  /* main */
+  .main { min-width: 0; display: grid; gap: 34px; }
+  .hero { padding-top: 6px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
+  .badge { font-family: var(--mono); font-size: 11px; letter-spacing: .04em; border: 1px solid var(--line-strong); border-radius: 999px; padding: 4px 9px; color: var(--muted); white-space: nowrap; }
+  .badge.ok { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: var(--accent-soft); }
+
+  section { min-width: 0; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+  .pad { padding: 20px; }
+  .blockers { display: grid; gap: 12px; }
+  .blocker { display: grid; grid-template-columns: 54px minmax(0,1fr); gap: 14px; padding: 16px 18px; }
+  .blocker .id { font-family: var(--mono); font-size: 12px; color: var(--crit); font-weight: 500; padding-top: 2px; }
+  .blocker h3 { font-size: 16.5px; }
+  .blocker p { margin: 0; font-size: 14px; color: var(--muted); max-width: none; }
+  .blocker .fix { display: block; margin-top: 7px; font-size: 13.5px; color: var(--ink); }
+  .blocker .fix b { font-weight: 600; }
+
+  .flow { display: flex; align-items: stretch; gap: 8px; flex-wrap: wrap; }
+  .mig { flex: 1 1 120px; min-width: 0; border: 1px solid var(--line); background: var(--surface-2); border-radius: 10px; padding: 11px 12px; }
+  .mig b { display: block; font-family: var(--mono); font-size: 13px; }
+  .mig span { display: block; font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+  .arrow { align-self: center; color: var(--line-strong); font-family: var(--mono); font-size: 18px; }
+  @media (max-width: 560px) { .arrow { display: none; } .mig { flex-basis: 100%; } }
+  .note { font-size: 13px; color: var(--muted); margin: 12px 0 0; max-width: none; }
+
+  .gates { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 0; border-top: 1px solid var(--line); }
+  @media (max-width: 640px) { .gates { grid-template-columns: minmax(0,1fr); } }
+  .gate { display: flex; gap: 10px; padding: 11px 16px; border-bottom: 1px solid var(--line); font-size: 14px; min-width: 0; }
+  .gate:nth-child(odd) { border-right: 1px solid var(--line); }
+  @media (max-width: 640px) { .gate:nth-child(odd) { border-right: 0; } }
+  .gate .mark { font-family: var(--mono); font-size: 12px; font-weight: 500; flex: none; width: 18px; }
+  .gate.pass .mark { color: var(--accent); }
+  .gate.fail .mark { color: var(--crit); }
+  .gate .txt { min-width: 0; }
+  .gate small { display: block; color: var(--muted); font-size: 12px; }
+
+  /* findings */
+  .register { display: grid; gap: 0; border-top: 1px solid var(--line); }
+  .finding { display: grid; grid-template-columns: 74px minmax(0,1.35fr) minmax(0,1fr); gap: 14px; padding: 13px 16px; border-bottom: 1px solid var(--line); align-items: start; }
+  .finding:last-child { border-bottom: 0; }
+  @media (max-width: 760px) { .finding { grid-template-columns: 64px minmax(0,1fr); } .finding .action { grid-column: 2; color: var(--muted); } }
+  .sev { font-family: var(--mono); font-size: 10px; letter-spacing: .08em; padding: 3px 7px; border-radius: 999px; display: inline-block; white-space: nowrap; font-weight: 500; }
+  .sev.crit { color: var(--crit); background: var(--crit-soft); }
+  .sev.high { color: var(--high); background: var(--high-soft); }
+  .sev.med { color: var(--med); background: var(--med-soft); }
+  .sev.low { color: var(--low); background: var(--low-soft); }
+  .finding .name { min-width: 0; }
+  .finding .name b { font-weight: 600; }
+  .finding .name .fid { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-left: 6px; }
+  .finding .name p { margin: 3px 0 0; font-size: 13px; color: var(--muted); max-width: none; }
+  .finding .action { font-size: 13px; color: var(--ink); min-width: 0; }
+  .finding .action span { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+
+  .twocol { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
+  @media (max-width: 720px) { .twocol { grid-template-columns: minmax(0,1fr); } }
+  .twocol .card { min-width: 0; }
+  ul.tight { margin: 0; padding-left: 18px; }
+  ul.tight li { margin: 5px 0; font-size: 14px; }
+  ol.steps { margin: 0; padding-left: 20px; }
+  ol.steps li { margin: 7px 0; font-size: 14.5px; }
+  ol.steps b { font-weight: 600; }
+  .tag { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+
+  .foot { color: var(--muted); font-size: 12.5px; border-top: 1px solid var(--line); padding-top: 14px; }
+  .foot code { font-size: 12px; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+
+<div class="page">
+  <aside class="rail">
+    <div class="verdict">
+      <div class="eyebrow">Verdict</div>
+      <div class="state">NOT READY</div>
+      <p>Migration and security audit of the multi-tenant role engine. Read-only: no migration applied, no production data touched, no credentials requested.</p>
+      <div class="rule"></div>
+      <dl>
+        <div><dt>Date</dt><dd>14 Dec 2026</dd></div>
+        <div><dt>Scope</dt><dd>0001&ndash;0005, three frontend files, tenant isolation, auth</dd></div>
+        <div><dt>Evidence</dt><dd>Source review, PGlite introspection, read-only schema probes</dd></div>
+      </dl>
+    </div>
+    <div class="counts" aria-label="Findings by severity">
+      <div class="count crit"><b>3</b><span>Critical</span></div>
+      <div class="count high"><b>6</b><span>High</span></div>
+      <div class="count med"><b>8</b><span>Medium</span></div>
+      <div class="count low"><b>5</b><span>Low</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="hero">
+      <div class="eyebrow">Read-only audit &middot; Daily Kharcha</div>
+      <h1>Daily Kharcha security audit</h1>
+      <p class="lede">The role engine is structurally sound and its local tests pass, but the live authorization surface cannot yet be certified. Three blockers must clear before a production migration.</p>
+      <div class="badges">
+        <span class="badge ok">Migrations reviewed</span>
+        <span class="badge">No migrations applied</span>
+        <span class="badge">No production writes</span>
+        <span class="badge">No credentials used</span>
+      </div>
+    </header>
+
+    <section aria-labelledby="blockers">
+      <h2 id="blockers">Why it is blocked</h2>
+      <div class="blockers">
+        <article class="card blocker">
+          <div class="id">C1</div>
+          <div>
+            <h3>The live RPCs the app depends on are not in the repository</h3>
+            <p><code>review_company_expense</code>, <code>review_employee_leave</code>, <code>review_employee_membership</code>, <code>prepare_bulk_salary_drafts</code>, <code>review_company_order</code> and the invitation RPC decide the app's real access rules. Their source, grants and <code>search_path</code> are unknown, so tenant isolation and privilege checks for the primary workflows cannot be certified.</p>
+            <span class="fix"><b>Before approval:</b> export every public function definition from a staging clone and review it.</span>
+          </div>
+        </article>
+        <article class="card blocker">
+          <div class="id">C2</div>
+          <div>
+            <h3>RLS has never actually been executed</h3>
+            <p>The PGlite suite runs as <code>postgres</code>, which bypasses row-level security. Passing tests prove function logic, not that one tenant cannot read another. Live policies on companies, profiles, memberships, expenses and leave are not in the repo either.</p>
+            <span class="fix"><b>Before approval:</b> run the cross-tenant test matrix as <code>authenticated</code> with real JWTs on staging.</span>
+          </div>
+        </article>
+        <article class="card blocker">
+          <div class="id">C3</div>
+          <div>
+            <h3>Every platform role gets the founder console</h3>
+            <p><code>platform_assign_role()</code> sets <code>is_platform_admin = true</code> for any platform role. The SPA uses that flag to show the Owner Admin tab, whose <code>loadApplications()</code> reads profiles, companies, expenses and memberships across all tenants with no company filter. A developer, finance or support account would reach it.</p>
+            <span class="fix"><b>Fix:</b> stop setting the legacy boolean; gate the console and its queries on platform permissions.</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="deps">
+      <h2 id="deps">Migration chain</h2>
+      <div class="card pad">
+        <div class="flow" aria-label="Migration dependency order">
+          <div class="mig"><b>0001</b><span>roles, helpers</span></div>
+          <div class="arrow" aria-hidden="true">&rarr;</div>
+          <div class="mig"><b>0002</b><span>approvals</span></div>
+          <div class="arrow" aria-hidden="true">&rarr;</div>
+          <div class="mig"><b>0003</b><span>platform tenancy</span></div>
+          <div class="arrow" aria-hidden="true">&rarr;</div>
+          <div class="mig"><b>0004</b><span>org structure</span></div>
+          <div class="arrow" aria-hidden="true">&rarr;</div>
+          <div class="mig"><b>0005</b><span>role engine v2</span></div>
+        </div>
+        <p class="note">Numeric order is required. 0005 depends on tables and helpers from 0003 and 0004, and on 0001's permission helper. 0002 is logically independent but must not run before 0001. A failing statement rolls back its whole file; there are no down migrations, so rollback is a manual script plus a snapshot restore.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="register">
+      <h2 id="register">Findings register</h2>
+      <div class="card register">
+        <div class="finding">
+          <div><span class="sev crit">CRITICAL</span></div>
+          <div class="name"><b>Legacy RPC authorization unverifiable</b><span class="fid">C1</span><p>Live-only functions carry the real checks for approvals, salary, orders and invitations.</p></div>
+          <div class="action"><span>Required</span>Export and review all public function definitions from staging.</div>
+        </div>
+        <div class="finding">
+          <div><span class="sev crit">CRITICAL</span></div>
+          <div class="name"><b>RLS never executed in tests</b><span class="fid">C2</span><p>PGlite runs as postgres; live tenant policies are outside the repo.</p></div>
+          <div class="action"><span>Required</span>Cross-tenant matrix with real JWTs, direct PostgREST and Storage calls.</div>
+        </div>
+        <div class="finding">
+          <div><span class="sev crit">CRITICAL</span></div>
+          <div class="name"><b>Platform role conflated with founder flag</b><span class="fid">C3</span><p>Any platform role reaches the Owner Admin console and its unfiltered tenant reads.</p></div>
+          <div class="action"><span>Required</span>Derive UI and RPC access from platform permissions; keep the boolean only for the owner.</div>
+        </div>
+        <div class="finding">
+          <div><span class="sev high">HIGH</span></div>
+          <div class="name"><b>Scoped permissions are dead code</b><span class="fid">H1</span><p><code>has_permission_scope()</code> has zero callers. 0002/0004 RPCs and policies still use legacy JSONB keys.</p></div>
+          <div class="action"><span>Required</span>Wire scope checks into approval, employee and RLS paths.</div>
+        </div>
+        <div class="finding">
+          <div><span class="sev high">HIGH</span></div>
+          <div class="name"><b>Department Head manages employees company-wide</b><span class="fid">H2</span><p>The 0004 RPC checks only <code>employees</code>, and the seed gives Department Head that flag.</p></div>
+          <div class="action"><span>Required</span>Check target employee scope, not just the permission.</div>
+        </div>
+        <div class="finding">
+          <div><span class="sev high">HIGH</span></div>
+          <div class="name"><b>Approvers see the whole company</b><span class="fid">H3</span><p>Approval and employee RLS let any approver read every request and employee, not their level or team.</p></div>
+          <div class="action"><span>Required</span>Scope policies by assigned level, team and department.</div>
+        </div>
+        <div class="finding">
+          <div><span class="sev high">HIGH</span></div>
+          <div class="name"><b>Suspended tenants can still write</b><span class="fid">H4</span><p>0002/0004 RPCs never check <code>companies.status</code>; only the org switcher does.</p></div>
+          <div class="action"><span>Required</span>Add an active-company guard to every write RPC.</div>
+        </div>
+        <div class="finding">
+          <div><span class="sev high">HIGH</span></div>
+          <div class="name"><b>Storage isolation unverified</b><span class="fid">H6</span><p>Bucket policies for receipts, purchase orders and samples are live-only.</p></div>
+          <div class="action"><span>Required</span>Export and test signed-URL and object-path access across tenants.</div>
+        </div>
+        <div class="finding">
+          <div><span class="sev high">HIGH</span></div>
+          <div class="name"><b>Hardcoded role checks remain in the SPA</b><span class="fid">H7</span><p>Salary, attendance settings, company dashboard and approval buttons still gate on role strings.</p></div>
+          <div class="action"><span>Required</span>Move to <code>DKRole.can()</code> and prove the server RPC enforces the same rule.</div>
+        </div>
+        <div class="finding">
+          <div><span class="sev med">MEDIUM</span></div>
+          <div class="name"><b>Directory exposed to every member</b><span class="fid">M1</span><p><code>company_org_directory</code> checks membership only; any employee or viewer sees all emails and reporting lines.</p></div>
+          <div class="action"><span>Required</span>Require employee view scope and filter by team or department.</div>
+        </div>
+        <div class="finding">
+          <div><span class="sev med">MEDIUM</span></div>
+          <div class="name"><b>Invitation token in a URL, MD5 hash</b><span class="fid">M2</span><p>Seven-day token is placed in a query string and hashed with unsalted MD5.</p></div>
+          <div class="action"><span>Required</span>POST the token, use SHA-256, shorten expiry, rate limit.</div>
+        </div>
+        <div class="finding">
+          <div><span class="sev med">MEDIUM</span></div>
+          <div class="name"><b>Weak company-status coverage</b><span class="fid">M3&ndash;M4</span><p>Role context, invitation creation and acceptance do not reject suspended companies.</p></div>
+          <div class="action"><span>Required</span>Apply the same status rule as the org switcher.</div>
+        </div>
+        <div class="finding">
+          <div><span class="sev med">MEDIUM</span></div>
+          <div class="name"><b>Role manager can self-expand</b><span class="fid">M5</span><p>A delegated <code>role.manage</code> holder can grant their own role any company permission.</p></div>
+          <div class="action"><span>Required</span>Limit grants to the actor's own permission set, or owner-only.</div>
+        </div>
+        <div class="finding">
+          <div><span class="sev med">MEDIUM</span></div>
+          <div class="name"><b>Employee status can be set without an invite</b><span class="fid">M7</span><p><code>company_save_employee</code> can mark an arbitrary email active without auth binding.</p></div>
+          <div class="action"><span>Required</span>Require invitation or auth user binding for active status.</div>
+        </div>
+        <div class="finding">
+          <div><span class="sev med">MEDIUM</span></div>
+          <div class="name"><b>Authentication hardening absent</b><span class="fid">M8</span><p>No MFA, session expiry/revocation, login history or brute-force protection.</p></div>
+          <div class="action"><span>Required</span>Implement the Task 6 requirements before production.</div>
+        </div>
+        <div class="finding">
+          <div><span class="sev low">LOW</span></div>
+          <div class="name"><b>Consistency and hygiene</b><span class="fid">L1&ndash;L5</span><p>Permission array stored in JSONB, onboarding backfill is not rerunnable, audit readable only with configure, role matrix visible to all users, suspended-org UX message.</p></div>
+          <div class="action"><span>Recommended</span>Bundle these with the fixes above.</div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="sound">
+      <h2 id="sound">What is sound</h2>
+      <div class="twocol">
+        <div class="card pad">
+          <h3>Database</h3>
+          <ul class="tight">
+            <li>Every <code>SECURITY DEFINER</code> function sets <code>search_path = ''</code>.</li>
+            <li>All new RPCs revoke <code>public</code>/<code>anon</code> and grant only <code>authenticated</code>/<code>service_role</code>.</li>
+            <li>Role tables are select-only; writes go through audited RPCs.</li>
+            <li>Rank, last-owner and cross-company guards are present and tested.</li>
+            <li>Approval views are <code>security_invoker</code>, so RLS applies.</li>
+          </ul>
+        </div>
+        <div class="card pad">
+          <h3>Frontend</h3>
+          <ul class="tight">
+            <li>No secrets in the bundle; publishable key only.</li>
+            <li>Organization choice is untrusted; server re-validates membership.</li>
+            <li>All rendered role names pass through the escaping helper.</li>
+            <li>Direct role writes are impossible from the browser.</li>
+            <li>Login rejects suspended profiles and inactive companies.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="gates">
+      <h2 id="gates">Production readiness gates</h2>
+      <div class="card gates">
+        <div class="gate pass"><span class="mark">&#10003;</span><span class="txt">Migration files reviewed line by line</span></div>
+        <div class="gate fail"><span class="mark">&#10007;</span><span class="txt">Migrations applied to a staging clone<small>Not done</small></span></div>
+        <div class="gate fail"><span class="mark">&#10007;</span><span class="txt">Legacy RPC source reviewed<small>Not in repository</small></span></div>
+        <div class="gate fail"><span class="mark">&#10007;</span><span class="txt">Live RLS and JWT tests passed<small>Not run</small></span></div>
+        <div class="gate fail"><span class="mark">&#10007;</span><span class="txt">Storage policies reviewed and tested<small>Not in repository</small></span></div>
+        <div class="gate fail"><span class="mark">&#10007;</span><span class="txt">Scoped permissions wired<small><code>has_permission_scope</code> unused</small></span></div>
+        <div class="gate fail"><span class="mark">&#10007;</span><span class="txt">Suspended-org writes denied<small>Missing in 0002/0004</small></span></div>
+        <div class="gate fail"><span class="mark">&#10007;</span><span class="txt">Backup verified<small>No snapshot taken</small></span></div>
+        <div class="gate fail"><span class="mark">&#10007;</span><span class="txt">Rollback rehearsed<small>Not rehearsed</small></span></div>
+        <div class="gate fail"><span class="mark">&#10007;</span><span class="txt">Full frontend regression<small>Pending after migration</small></span></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="next">
+      <h2 id="next">Path to approval</h2>
+      <div class="card pad">
+        <ol class="steps">
+          <li><b>Stand up staging from a production schema dump.</b> Record baseline policies, function definitions and table counts. Take a verified snapshot.</li>
+          <li><b>Apply 0001&ndash;0005 one file at a time.</b> Stop on the first error and record every verification block.</li>
+          <li><b>Export the legacy function source.</b> Review tenant checks, grants and <code>search_path</code>. This clears C1 or produces the fix list.</li>
+          <li><b>Run the 36-case security matrix.</b> Two organizations, six roles in A, three in B, real JWTs, direct PostgREST and Storage calls. This clears C2.</li>
+          <li><b>Fix the three critical and six high findings.</b> Re-run the matrix after each change.</li>
+          <li><b>Complete the auth hardening.</b> MFA, session expiry and revocation, login history, brute-force protection, safer invitation tokens.</li>
+          <li><b>Rehearse rollback, then request explicit approval.</b> No production migration before that sign-off.</li>
+        </ol>
+      </div>
+    </section>
+
+    <footer class="foot">
+      Full evidence and detail: <code>docs/AUDIT-MIGRATIONS-SECURITY-2026-12-14.md</code> &middot; Tests: <code>tests/sql/phase-mt-0005-pglite.mjs</code> &middot; No migration, deployment, credential request or production write was performed.
+    </footer>
+  </main>
+</div>
