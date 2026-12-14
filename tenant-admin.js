@@ -53,7 +53,8 @@
 
   function canOrg() {
     const s = state();
-    return ['company_owner', 'company_admin', 'hr_admin', 'founder'].includes(s.role);
+    if (['company_owner', 'company_admin', 'hr_admin', 'founder'].includes(s.role)) return true;
+    return !!(window.DKRole && window.DKRole.canManageRoles && window.DKRole.canManageRoles());
   }
 
   /* ------------------------------------------------------------------ */
@@ -151,11 +152,13 @@
       </tr>`).join('') || '<tr><td colspan="7" class="muted">No companies yet.</td></tr>'}
       </tbody></table></div>
       <p class="tenant-note">Invitation tokens are returned once by the backend. Send them through the platform email function — never a shared password.</p>
+      <div id="dkPlatformRoles"></div>
     `;
     $('pcCreate').onclick = createCompany;
     $('platformTab').querySelectorAll('[data-plat-invite]').forEach((b) => (b.onclick = () => inviteAdmin(b.dataset.platInvite)));
     $('platformTab').querySelectorAll('[data-plat-activate]').forEach((b) => (b.onclick = () => setCompanyStatus(b.dataset.platActivate, 'active')));
     $('platformTab').querySelectorAll('[data-plat-suspend]').forEach((b) => (b.onclick = () => setCompanyStatus(b.dataset.platSuspend, 'suspended')));
+    if (window.DKRole) window.DKRole.renderPlatformRoles($('platformTab'));
   }
 
   async function createCompany() {
@@ -226,6 +229,7 @@
     const { c, role, company } = state();
     if (!canOrg()) { renderMessage('organizationTab', 'Organization management requires a company administrator role.'); return; }
     if (!company && !c.demoMode) { renderMessage('organizationTab', 'No active company selected.'); return; }
+    if (orgView === 'roles') { renderOrganization([], [], [], []); return; }
 
     let depts = demo.departments, desigs = demo.designations, emps = demo.employees, approvals = demo.approvals;
     if (!c.demoMode) {
@@ -260,7 +264,7 @@
   }
 
   function renderOrganization(depts, desigs, emps, approvals) {
-    const tabs = [['overview', 'Overview'], ['departments', 'Departments'], ['designations', 'Designations'], ['employees', 'Employees'], ['chart', 'Org chart'], ['approvals', 'Approvals']];
+    const tabs = [['overview', 'Overview'], ['departments', 'Departments'], ['designations', 'Designations'], ['employees', 'Employees'], ['roles', 'Roles & permissions'], ['chart', 'Org chart'], ['approvals', 'Approvals']];
     const head = `<h3>Organization</h3><p class="muted">Company-specific structure, employees and approvals. Other companies are never visible here.</p>
       <div class="tenant-subtabs">${tabs.map(([k, l]) => `<button type="button" class="tenant-subtab${orgView === k ? ' active' : ''}" data-org-view="${k}">${l}</button>`).join('')}</div>`;
     let body = '';
@@ -268,11 +272,13 @@
     else if (orgView === 'departments') body = orgDepartments(depts, emps);
     else if (orgView === 'designations') body = orgDesignations(desigs);
     else if (orgView === 'employees') body = orgEmployees(depts, desigs, emps);
+    else if (orgView === 'roles') body = '<div id="dkRolesPanel">Loading roles…</div>';
     else if (orgView === 'chart') body = orgChart(emps);
     else body = orgApprovals(approvals, desigs);
     $('organizationTab').innerHTML = head + body;
     $('organizationTab').querySelectorAll('[data-org-view]').forEach((b) => (b.onclick = () => loadOrganization(b.dataset.orgView)));
     wireOrganization();
+    if (orgView === 'roles' && window.DKRole) window.DKRole.renderRolesPanel();
   }
 
   function orgOverview(depts, desigs, emps, approvals) {
@@ -530,4 +536,14 @@
       else if (tab === 'organization') loadOrganization();
     }
   };
+
+  // The preview flow may open these tabs before this file loads.
+  try {
+    if (!$('appView').classList.contains('hidden')) {
+      const active = document.querySelector('#appTabs .tab.active');
+      if (active && ['organization', 'platform'].includes(active.dataset.tab)) {
+        window.DKTenant.show(active.dataset.tab);
+      }
+    }
+  } catch (e) { /* first paint only */ }
 })();

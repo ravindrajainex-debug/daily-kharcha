@@ -1,0 +1,6 @@
+node_modules/
+_screenshot.png
+_roles*.png
+_inline_*.js
+.env
+.env.*

@@ -1,0 +1,14 @@
+{
+  "name": "sql",
+  "version": "1.0.0",
+  "description": "Local behavior check for the SQL migrations. Uses PGlite (PostgreSQL compiled to WebAssembly) with stubbed `auth`/`companies`/`expenses`/`leave` tables. It does **not** touch Supabase and does not prove live RLS behavior.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.3"
+  }
+}

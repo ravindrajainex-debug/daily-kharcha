@@ -21,6 +21,10 @@ Other harnesses:
   admin invitation/acceptance, status changes, module toggles, audit.
 - `phase-mt-0004-pglite.mjs` — departments/designations/teams/employees, CSV
   import, reporting hierarchy, cross-company write/read denial.
+- `phase-mt-0005-pglite.mjs` — role engine v2: platform roles, organization
+  role taxonomy, scoped permissions, multi-organization session RPCs, role
+  management/rank guards, platform role assignment, cross-company denial.
+
 
 ## What phase-b-pglite.mjs covers
 

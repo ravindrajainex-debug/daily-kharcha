@@ -381,8 +381,12 @@ input[readonly]{background:#eef3f7!important;color:#526577}
     <option value="company_owner">Company Owner</option>
     <option value="company_admin">Company Admin</option>
     <option value="hr_admin">HR Admin</option>
+    <option value="finance_admin">Finance Admin</option>
+    <option value="department_head">Department Head</option>
     <option value="manager">Manager</option>
+    <option value="team_leader">Team Leader</option>
     <option value="employee">Employee</option>
+    <option value="viewer">Viewer</option>
     <option value="founder">Founder</option>
    </select>
    <button type="button" class="btn light" id="demoStart">Preview dashboard</button>
@@ -442,7 +446,7 @@ input[readonly]{background:#eef3f7!important;color:#526577}
 <div id="companyEmployeesView" class="company-view">
 <div class="company-brand-row"><img id="companyLogoThumb" class="company-logo-thumb" data-company-logo src="/assets/dk-mark-96.png" alt="Company logo"><div><strong id="companyLogoName">Company</strong><p class="muted" style="margin:2px 0 0">Approve new employees, review roles and manage access for this company.</p></div><button type="button" class="btn light company-logo-change" id="changeCompanyLogo">Change company logo</button></div>
 <div class="row between" style="gap:12px"><h3>Employee Management</h3><button class="btn" type="button" id="refreshCompanyMembers">Refresh Employees</button></div><p class="muted" id="companyMembersMessage">Loading company members…</p>
-<div class="row company-member-toolbar"><input id="companyMemberSearch" type="search" placeholder="Search employees by name, email or role…" aria-label="Search employees"><button type="button" class="member-filter active" data-member-filter="all">All</button><button type="button" class="member-filter" data-member-filter="pending">Pending approval</button><button type="button" class="member-filter" data-member-filter="active">Active</button><button type="button" class="member-filter" data-member-filter="inactive">Inactive</button></div><div class="table-wrap"><table><thead><tr><th>Employee</th><th>Email / Designation</th><th>Role</th><th>Access</th><th>Action</th></tr></thead><tbody id="companyMembersRows"></tbody></table></div><p class="note">Only employees belonging to this company are listed.</p><div class="panel"><h3>Company expense receipts &amp; approvals</h3><button id="companyExpenseReceipts" type="button" class="btn light">Load Expense Receipts</button><div id="companyExpenseReceiptRows"></div></div><div id="employeeInvitePanel"><h3>Request Employee Invitation</h3><form id="employeeInviteForm" class="grid"><div class="field"><label>Employee email *</label><input id="inviteEmployeeEmail" type="email" required maxlength="254" placeholder="employee@example.com"></div><div class="field"><label>Role *</label><select id="inviteEmployeeRole"><option value="employee">Employee</option><option value="manager">Manager</option><option value="hr_admin">HR Admin</option><option value="company_admin">Company Admin</option></select></div><div class="field"><button class="btn" type="submit">Save Invitation Request</button></div></form><p class="muted" id="employeeInviteMessage">An invitation email will be requested. Employee access requires separate administrator approval.</p></div><h3>Invitation Requests</h3><p class="muted" id="invitationListMessage"></p><div class="table-wrap"><table><thead><tr><th>Email</th><th>Role</th><th>Status</th></tr></thead><tbody id="invitationRows"></tbody></table></div></div></section>
+<div class="row company-member-toolbar"><input id="companyMemberSearch" type="search" placeholder="Search employees by name, email or role…" aria-label="Search employees"><button type="button" class="member-filter active" data-member-filter="all">All</button><button type="button" class="member-filter" data-member-filter="pending">Pending approval</button><button type="button" class="member-filter" data-member-filter="active">Active</button><button type="button" class="member-filter" data-member-filter="inactive">Inactive</button></div><div class="table-wrap"><table><thead><tr><th>Employee</th><th>Email / Designation</th><th>Role</th><th>Access</th><th>Action</th></tr></thead><tbody id="companyMembersRows"></tbody></table></div><p class="note">Only employees belonging to this company are listed.</p><div class="panel"><h3>Company expense receipts &amp; approvals</h3><button id="companyExpenseReceipts" type="button" class="btn light">Load Expense Receipts</button><div id="companyExpenseReceiptRows"></div></div><div id="employeeInvitePanel"><h3>Request Employee Invitation</h3><form id="employeeInviteForm" class="grid"><div class="field"><label>Employee email *</label><input id="inviteEmployeeEmail" type="email" required maxlength="254" placeholder="employee@example.com"></div><div class="field"><label>Role *</label><select id="inviteEmployeeRole"><option value="employee">Employee</option><option value="viewer">Viewer</option><option value="team_leader">Team Leader</option><option value="manager">Manager</option><option value="department_head">Department Head</option><option value="finance_admin">Finance Admin</option><option value="hr_admin">HR Admin</option><option value="company_admin">Company Admin</option></select></div><div class="field"><button class="btn" type="submit">Save Invitation Request</button></div></form><p class="muted" id="employeeInviteMessage">An invitation email will be requested. Employee access requires separate administrator approval.</p></div><h3>Invitation Requests</h3><p class="muted" id="invitationListMessage"></p><div class="table-wrap"><table><thead><tr><th>Email</th><th>Role</th><th>Status</th></tr></thead><tbody id="invitationRows"></tbody></table></div></div></section>
  <div id="receiptPanel" class="panel no-print" hidden><div class="row between"><h3>Expense receipts</h3><button id="receiptClose" class="btn light" type="button">Close</button></div><p id="receiptStatus" role="status"></p><div id="receiptList"></div></div>
  <section id="expensesTab"><div class="stats" id="expenseStats"><div class="stat"><small>Total expenses</small><strong id="totalAmount">₹0.00</strong></div><div class="stat"><small>Number of entries</small><strong id="entryCount">0</strong></div><div class="stat"><small>Selected month</small><strong id="monthAmount">₹0.00</strong></div></div>
   <div class="panel form-panel no-print"><h3 class="section-title" id="expenseFormTitle">Add an expense</h3><p class="muted" style="margin-top:0">Enter journey or daily expense details.</p>
@@ -700,7 +704,15 @@ async function loadApp(user,registrationOnly=false){
  if(p.error)throw p.error;if(m.error)throw m.error;
  profile=p.data;
  if(profile.account_status==='suspended'){await client.auth.signOut();currentUser=null;profile=null;throw new Error('This account is suspended. Please contact Daily Kharcha support.');}
- membership=m.data?.[0]||null;activeCompany=null;
+ const activeMemberships=(m.data||[]).filter(x=>x.status==='active');
+ if(activeMemberships.length>1){
+  const stored=sessionStorage.getItem('dk.activeCompany');
+  membership=activeMemberships.find(x=>x.company_id===stored)||null;
+  if(!membership&&window.DKRole&&window.DKRole.chooseOrganization){try{membership=await window.DKRole.chooseOrganization(activeMemberships);}catch(e){membership=null;}}
+  if(!membership)membership=activeMemberships[0];
+ }else{membership=activeMemberships[0]||null;}
+ if(membership)sessionStorage.setItem('dk.activeCompany',membership.company_id);
+ activeCompany=null;
  if(validInvitationId){
  const invite=await client.from('employee_invitations').select('id').eq('id',validInvitationId).eq('status','pending').eq('email',(user.email||'').trim().toLowerCase()).maybeSingle();
  if(invite.error||!invite.data){await client.auth.signOut({scope:'local'});throw new Error('Invitation unavailable or email does not match. Open the correct invitation link.');}
@@ -765,6 +777,7 @@ async function loadApp(user,registrationOnly=false){
  $('orgTabButton').classList.toggle('hidden',!['company_owner','owner','company_admin','hr_admin'].includes(membership?.role));
  $('welcomeTitle').textContent='Hello, '+(profile.full_name||user.email);
  $('profileLine').textContent=[profile.designation,activeCompany?.company_name,user.email].filter(Boolean).join(' • ');applyBrandingImages();updateProfileMenu();
+ if(window.DKRole&&window.DKRole.onSignedIn)window.DKRole.onSignedIn({memberships:m.data||[],membership,profile}).catch(()=>{});
  $('profileName').value=profile.full_name||'';$('profileMobile').value=profile.mobile||'';$('profileDesignation').value=profile.designation||'';$('profileDesignation').readOnly=!(isAdmin||['company_owner','owner','hr_admin'].includes(membership?.role));$('profileDesignation').title=$('profileDesignation').readOnly?'Designation can be changed by Company Owner or HR Admin only.':'';$('profileLanguage').value=profile.preferred_language||'en';$('profileEmail').textContent='Login email: '+user.email;
  $('language').value=profile.preferred_language||'en';applyUiLanguage($('language').value);
  const notice=$('accessNotice');notice.classList.toggle('hidden',!!activeCompany||isAdmin);
@@ -804,7 +817,7 @@ const demoInvitationFixtures=()=>[
  {email:'old.user@demo.local',role:'employee',status:'expired'}
 ];
 function normalizedRole(){return demoMode?demoRole:String(membership?.role||'').toLowerCase().replace(/^owner$/,'company_owner');}
-function memberRoleLabel(role){return ({company_owner:'Company Owner',company_admin:'Company Admin',hr_admin:'HR Admin',manager:'Manager',employee:'Employee',founder:'Founder'})[role]||role||'—';}
+function memberRoleLabel(role){return ({company_owner:'Company Owner',company_admin:'Company Admin',hr_admin:'HR Admin',finance_admin:'Finance Admin',department_head:'Department Head',team_leader:'Team Leader',manager:'Manager',employee:'Employee',viewer:'Viewer',founder:'Founder'})[role]||role||'—';}
 function memberStatusLabel(status){return ({invited:'Pending approval',active:'Active',rejected:'Rejected',disabled:'Disabled',suspended:'Suspended'})[status]||status||'—';}
 function memberStatusClass(status){return status==='invited'?'member-status-pending':status==='active'?'member-status-active':'member-status-inactive';}
 function updateMemberFilterCounts(){
@@ -1819,9 +1832,9 @@ function showTab(tab){activeTab=tab;if(tab==='dashboard'){renderDashboard();load
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{const tab=b.dataset.tab;if(demoMode&&!['dashboard','company','platform','organization'].includes(tab)){showRuntimeNotice('Demo preview — sign in with a real account to open this module.');return;}showTab(tab);if(tab==='accessories'){Promise.resolve().then(()=>loadAccessories()).catch(()=>showRuntimeNotice('Assigned Assets could not load.'));}if(tab==='samples'){Promise.resolve().then(()=>loadSamples()).catch(()=>showRuntimeNotice('Samples could not load.'));}if(tab==='orders'){Promise.resolve().then(()=>loadOrders()).catch(()=>showRuntimeNotice('Orders could not load.'));}if(tab==='company'){loadCompanyAttendanceSettings();Promise.allSettled([loadCompanyMembers(),loadInvitationRequests()]).then(results=>{if(results.some(r=>r.status==='rejected'))showRuntimeNotice('Company data could not load. Try opening this tab again.');});}if(tab==='admin'&&isAdmin){Promise.resolve().then(()=>loadApplications()).catch(()=>showRuntimeNotice('Admin data could not load. Try opening this tab again.'));}if(tab==='platform'||tab==='organization'){window.DKTenant&&window.DKTenant.show(tab);}});
 /* Dashboard module cards */
 let demoMode=false,demoRole='company_owner',dashboardActiveGroup='operational',dashboardCounts={},dashboardCountsKey='';
-const dashboardRoleLabel=role=>({founder:'Founder',company_owner:'Company Owner',company_admin:'Company Admin',hr_admin:'HR Admin',manager:'Manager',employee:'Employee'}[role]||'Employee');
+const dashboardRoleLabel=role=>({founder:'Founder',company_owner:'Company Owner',company_admin:'Company Admin',hr_admin:'HR Admin',finance_admin:'Finance Admin',department_head:'Department Head',team_leader:'Team Leader',manager:'Manager',employee:'Employee',viewer:'Viewer'}[role]||'Employee');
 function dashboardRole(){if(demoMode)return demoRole;if(isAdmin)return 'founder';const r=String(membership?.role||'').toLowerCase();if(r==='owner')return 'company_owner';return ['company_owner','company_admin','hr_admin','manager','employee'].includes(r)?r:'employee';}
-const dashboardAllRoles=['employee','manager','company_owner','company_admin','hr_admin','founder'];
+const dashboardAllRoles=['employee','manager','team_leader','department_head','finance_admin','company_owner','company_admin','hr_admin','viewer','founder'];
 const dashboardModules=[
  {key:'expenses',title:'Expenses',description:'Entry, approval, receipts, CSV/PDF export',tab:'expenses',features:5,badge:'expensesPending',roles:dashboardAllRoles},
  {key:'attendance',title:'Attendance',description:'Punch in/out, location consent, monthly summary',tab:'attendance',features:4,roles:dashboardAllRoles},
@@ -1879,7 +1892,7 @@ function renderDashboard(){
  const tools=document.createElement('div');tools.className='row';
  if(demoMode){
   const select=document.createElement('select');select.setAttribute('aria-label','Preview role');
-  for(const r of ['company_owner','company_admin','hr_admin','manager','employee','founder']){const option=document.createElement('option');option.value=r;option.textContent=dashboardRoleLabel(r);select.appendChild(option);}
+  for(const r of ['company_owner','company_admin','hr_admin','finance_admin','department_head','manager','team_leader','employee','viewer','founder']){const option=document.createElement('option');option.value=r;option.textContent=dashboardRoleLabel(r);select.appendChild(option);}
   select.value=demoRole;select.onchange=()=>startDemo(select.value);tools.appendChild(select);
  }
  const refresh=document.createElement('button');refresh.type='button';refresh.className='btn light';refresh.textContent='Refresh';
@@ -1998,9 +2011,9 @@ function updateProfileMenu(){
  applyCompanyAdminUi();
 }
 function clearLocalAuth(){try{for(const k of Object.keys(localStorage))if((k.startsWith('sb-')&&k.endsWith('-auth-token'))||k==='supabase.auth.token')localStorage.removeItem(k);}catch{}}
-function exitDemo(){demoMode=false;clearLocalAuth();const url=new URL(location.href);url.searchParams.delete('preview');location.replace(url.pathname+url.search);}
+function exitDemo(){demoMode=false;clearLocalAuth();try{sessionStorage.removeItem('dk.activeCompany');}catch{}const url=new URL(location.href);url.searchParams.delete('preview');location.replace(url.pathname+url.search);}
 function startDemo(role){
- if(!['company_owner','company_admin','hr_admin','manager','employee','founder'].includes(role))role='company_owner';
+ if(!['company_owner','company_admin','hr_admin','finance_admin','department_head','manager','team_leader','employee','viewer','founder'].includes(role))role='company_owner';
  demoMode=true;demoRole=role;dashboardActiveGroup='operational';dashboardCounts={};dashboardCountsKey='';
  isAdmin=role==='founder';
  membership=role==='founder'?null:{company_id:'demo-company',role,status:'active'};
@@ -2017,6 +2030,7 @@ function startDemo(role){
  $('adminTab').classList.toggle('hidden',role!=='founder');
  $('platformTabButton').classList.toggle('hidden',role!=='founder');
  $('orgTabButton').classList.toggle('hidden',!['company_owner','company_admin','hr_admin'].includes(role));
+ if(window.DKRole&&window.DKRole.onDemo)window.DKRole.onDemo();
  showTab('dashboard');
 }
 // Default the draft to the selected month and its calendar-day count.
@@ -2204,7 +2218,7 @@ const uiTranslations=[["Login","लॉगिन","लॉगिन","લૉગિ
 $('logoutBtn').onclick=e=>{e.stopPropagation();const open=$('profileDropdown').classList.contains('hidden');$('profileDropdown').classList.toggle('hidden',!open);$('logoutBtn').setAttribute('aria-expanded',String(open));};
 document.addEventListener('click',e=>{if(!$('profileMenu').contains(e.target)){$('profileDropdown').classList.add('hidden');$('logoutBtn').setAttribute('aria-expanded','false');}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('profileDropdown').classList.add('hidden');$('logoutBtn').setAttribute('aria-expanded','false');}});
-$('logoutConfirm').onclick=async()=>{if(demoMode){exitDemo();return;}$('profileDropdown').classList.add('hidden');dashboardCounts={};dashboardCountsKey='';dashboardActiveGroup='operational';msg('expenseMessage','');$('receiptClose').click();$('companyExpenseReceiptRows').replaceChildren();$('expenseFiles').value='';try{await client.auth.signOut();}catch{}clearLocalAuth();currentUser=null;profile=null;activeCompany=null;membership=null;isAdmin=false;expenses=[];attendance=[];editingId=null;$('appView').classList.add('hidden');$('authView').classList.remove('hidden');$('logoutBtn').classList.add('hidden');$('logoutBtn').setAttribute('aria-expanded','false');$('topSearch').classList.add('hidden');if($('moduleSearch'))$('moduleSearch').value='';$('password').value='';setMode('login');};
+$('logoutConfirm').onclick=async()=>{if(demoMode){exitDemo();return;}$('profileDropdown').classList.add('hidden');dashboardCounts={};dashboardCountsKey='';dashboardActiveGroup='operational';msg('expenseMessage','');$('receiptClose').click();$('companyExpenseReceiptRows').replaceChildren();$('expenseFiles').value='';try{await client.auth.signOut();}catch{}clearLocalAuth();try{sessionStorage.removeItem('dk.activeCompany');}catch{}currentUser=null;profile=null;activeCompany=null;membership=null;isAdmin=false;expenses=[];attendance=[];editingId=null;$('appView').classList.add('hidden');$('authView').classList.remove('hidden');$('logoutBtn').classList.add('hidden');$('logoutBtn').setAttribute('aria-expanded','false');$('topSearch').classList.add('hidden');if($('moduleSearch'))$('moduleSearch').value='';$('password').value='';setMode('login');};
 let recoveryMode=false;
 function showRecoveryForm(){
  recoveryMode=true;
@@ -2264,5 +2278,6 @@ window.DK={getContext:()=>({demoMode,demoRole,client,currentUser,profile,members
 })();
 </script>
 <script src="/tenant-admin.js"></script>
+<script src="/role-engine.js"></script>
 </body></html>
 <!-- Deployment sync: standalone salary PDF fix; no functional changes. -->
