@@ -2269,6 +2269,7 @@ if(['localhost','127.0.0.1','::1'].includes(location.hostname)){
  $('demoPanel').classList.remove('hidden');
  $('demoStart').onclick=()=>startDemo($('demoRoleSelect').value);
 }
+(function(){const days=['sun','mon','tue','wed','thu','fri','sat'];const url='/assets/photo-of-the-day-'+days[new Date().getDay()]+'.jpg';const probe=new Image();probe.onload=()=>document.querySelectorAll('.auth-visual').forEach(el=>{el.style.backgroundImage="url('"+url+"')";});probe.src=url;})();
 $('photoOfDayDate').textContent=fmtDate(new Date());
 loadLoginCompanies();
 if(new URLSearchParams(location.search).get('mode')==='signup')setMode('signup');

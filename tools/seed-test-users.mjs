@@ -105,9 +105,20 @@ async function ensureUser(email, password, fullName) {
 }
 
 async function ensureProfile(userId, fullName, designation) {
-  await api('/rest/v1/profiles?on_conflict=id', {
+  // Null auth is null for service-role REST calls, so never send account_status
+  // on update: the live log_user_access_change trigger rejects it. Auth signup
+  // already creates an active profile row; fall back to an insert if absent.
+  const existing = await api('/rest/v1/profiles?id=eq.' + userId + '&select=id');
+  if (existing.length) {
+    await api('/rest/v1/profiles?id=eq.' + userId, {
+      method: 'PATCH',
+      body: { full_name: fullName, designation }
+    });
+    return;
+  }
+  await api('/rest/v1/profiles', {
     method: 'POST',
-    prefer: 'resolution=merge-duplicates,return=minimal',
+    prefer: 'return=minimal',
     body: [{ id: userId, full_name: fullName, designation, account_status: 'active' }]
   });
 }
@@ -118,7 +129,16 @@ async function ensureCompany(def) {
   const created = await api('/rest/v1/companies', {
     method: 'POST',
     prefer: 'return=representation',
-    body: [{ company_name: def.name, organization_code: def.code, status: 'active', onboarding_status: 'active', registered_email: `qa.${def.code.toLowerCase()}@${DOMAIN}` }]
+    body: [{
+      company_name: def.name,
+      organization_code: def.code,
+      status: 'active',
+      onboarding_status: 'active',
+      registered_email: `qa.${def.code.toLowerCase()}@${DOMAIN}`,
+      contact_name: `QA ${def.code}`,
+      contact_email: `qa.${def.code.toLowerCase()}@${DOMAIN}`,
+      contact_mobile: ''
+    }]
   });
   return created[0].id;
 }

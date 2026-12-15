@@ -6,3 +6,8 @@ _inline_*.js
 .env.*
 test-accounts-*.csv
 test-accounts-*.json
+supabase/supabase-token.txt
+supabase/.temp/
+supabase/.env*
+.env.local
+backups/
