@@ -472,7 +472,7 @@ end;
 $$;
 
 create or replace function public.advance_ledger(p_company uuid)
-returns jsonb language plpgsql stable security definer set search_path = '' as $$
+returns jsonb language plpgsql security definer set search_path = '' as $$
 begin
   if not private.dk_is_finance(p_company) then raise exception 'Only Finance/HR can view the advance ledger.' using errcode = '42501'; end if;
   perform private.dk_audit(p_company, 'advance_ledger_viewed', 'advance_requests', null, '{}'::jsonb);

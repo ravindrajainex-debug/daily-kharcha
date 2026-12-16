@@ -462,7 +462,7 @@ $$;
 
 create or replace function public.my_salary_slips(p_company uuid, p_year integer default null)
 returns jsonb
-language plpgsql stable security definer set search_path = '' as $$
+language plpgsql security definer set search_path = '' as $$
 declare out_arr jsonb;
 begin
   if not private.dk_is_member(p_company) then raise exception 'Not an active company member' using errcode = '42501'; end if;
@@ -482,7 +482,7 @@ $$;
 
 create or replace function public.company_salary_slips(p_company uuid, p_year integer default null)
 returns jsonb
-language plpgsql stable security definer set search_path = '' as $$
+language plpgsql security definer set search_path = '' as $$
 declare out_arr jsonb;
 begin
   if not private.dk_is_finance(p_company) then raise exception 'Only Finance/HR can view company salary slips.' using errcode = '42501'; end if;
