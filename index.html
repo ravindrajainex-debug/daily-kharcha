@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b3a6f"><link rel="icon" type="image/png" href="/assets/dk-favicon-64.png"><link rel="apple-touch-icon" href="/assets/dk-touch-180.png">
+<meta name="theme-color" content="#0b3a6f"><link rel="icon" type="image/png" href="/assets/dk-favicon-64.png"><link rel="apple-touch-icon" href="/assets/dk-touch-180.png"><link rel="stylesheet" href="/assets/dk-pro.css"><link rel="stylesheet" href="/assets/vendor/leaflet/leaflet.css">
 <script defer src="/_vercel/insights/script.js"></script>
 <title>Daily Kharcha | हर खर्च का हिसाब, एक ही जगह।</title>
 <style>
@@ -1828,7 +1828,7 @@ injectNavIcons();
 function filterSideNav(){const q=($('moduleSearch')?.value||'').trim().toLowerCase();for(const button of document.querySelectorAll('#appTabs [data-tab]')){const match=!q||button.textContent.toLowerCase().includes(q);if(match)button.removeAttribute('data-nav-hidden');else button.setAttribute('data-nav-hidden','');}syncSideNavGroups();}
 $('moduleSearch').addEventListener('input',filterSideNav);
 function syncSideNavGroups(){for(const group of document.querySelectorAll('#appTabs .side-group')){const items=[...group.querySelectorAll('[data-tab]')];group.classList.toggle('hidden',!items.some(item=>!item.classList.contains('hidden')&&!item.hasAttribute('data-nav-hidden')));}}
-function showTab(tab){activeTab=tab;if(tab==='dashboard'){renderDashboard();loadDashboardCounts(dashboardRole());}if(tab==='company')setCompanyView(activeCompanyView);$('pageHead').classList.toggle('hidden',['dashboard','company','organization','platform'].includes(tab));if(tab==='leave')loadLeaveRequests();if(tab==='attendance'){loadAttendanceApprovedLeave();loadAttendanceMonthlySummary();loadMyLeaveBalance();}['dashboard','company','expenses','attendance','salary','leave','accessories','samples','orders','about','profile','admin','organization','platform'].forEach(t=>{const section=t==='admin'?'adminTabPanel':t+'Tab';const el=$(section);if(el)el.classList.toggle('hidden',t!==tab);});document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));syncSideNavGroups();}
+function showTab(tab){if(window.DKShell&&window.DKShell.beforeTab&&window.DKShell.beforeTab(tab))return;activeTab=tab;if(tab==='dashboard'){renderDashboard();loadDashboardCounts(dashboardRole());}if(tab==='company')setCompanyView(activeCompanyView);$('pageHead').classList.toggle('hidden',['dashboard','company','organization','platform'].includes(tab));if(tab==='leave')loadLeaveRequests();if(tab==='attendance'){loadAttendanceApprovedLeave();loadAttendanceMonthlySummary();loadMyLeaveBalance();}['dashboard','company','expenses','attendance','salary','leave','accessories','samples','orders','about','profile','admin','organization','platform'].forEach(t=>{const section=t==='admin'?'adminTabPanel':t+'Tab';const el=$(section);if(el)el.classList.toggle('hidden',t!==tab);});document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));syncSideNavGroups();if(window.DKShell&&window.DKShell.afterTab)window.DKShell.afterTab(tab);}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{const tab=b.dataset.tab;if(demoMode&&!['dashboard','company','platform','organization'].includes(tab)){showRuntimeNotice('Demo preview — sign in with a real account to open this module.');return;}showTab(tab);if(tab==='accessories'){Promise.resolve().then(()=>loadAccessories()).catch(()=>showRuntimeNotice('Assigned Assets could not load.'));}if(tab==='samples'){Promise.resolve().then(()=>loadSamples()).catch(()=>showRuntimeNotice('Samples could not load.'));}if(tab==='orders'){Promise.resolve().then(()=>loadOrders()).catch(()=>showRuntimeNotice('Orders could not load.'));}if(tab==='company'){loadCompanyAttendanceSettings();Promise.allSettled([loadCompanyMembers(),loadInvitationRequests()]).then(results=>{if(results.some(r=>r.status==='rejected'))showRuntimeNotice('Company data could not load. Try opening this tab again.');});}if(tab==='admin'&&isAdmin){Promise.resolve().then(()=>loadApplications()).catch(()=>showRuntimeNotice('Admin data could not load. Try opening this tab again.'));}if(tab==='platform'||tab==='organization'){window.DKTenant&&window.DKTenant.show(tab);}});
 /* Dashboard module cards */
 let demoMode=false,demoRole='company_owner',dashboardActiveGroup='operational',dashboardCounts={},dashboardCountsKey='';
@@ -1868,6 +1868,7 @@ function dashboardBadge(card){
 }
 function renderDashboard(){
  const root=$('dashboardTab');if(!root)return;
+ if(window.DKDash&&window.DKDash.render&&window.DKDash.render(root))return;
  const role=dashboardRole(),groups=dashboardGroupsFor(role);
  if(!groups.some(g=>g.key===dashboardActiveGroup))dashboardActiveGroup=groups[0]?.key||'operational';
  root.replaceChildren();
@@ -2280,5 +2281,13 @@ window.DK={getContext:()=>({demoMode,demoRole,client,currentUser,profile,members
 </script>
 <script src="/tenant-admin.js"></script>
 <script src="/role-engine.js"></script>
+<script src="/assets/vendor/leaflet/leaflet.js"></script>
+<script src="/assets/vendor/turf.min.js"></script>
+<script src="/geo-utils.js"></script>
+<script src="/geo-service.js"></script>
+<script src="/map-view.js"></script>
+<script src="/employee-dashboard.js"></script>
+<script src="/attendance-v2.js"></script>
+<script src="/finance.js"></script>
 </body></html>
 <!-- Deployment sync: standalone salary PDF fix; no functional changes. -->

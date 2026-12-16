@@ -1,0 +1,909 @@
+/* Daily Kharcha — Attendance v2 + Geofenced Attendance UI
+ * Single attendance module shared by the post-login Dashboard (below quick
+ * actions) and the Attendance tab. One Clock In / Clock Out pair.
+ * Server RPCs validate geofence distance (Haversine) and accuracy; the client
+ * uses DKGeoService only to request coordinates at punch time and maps/geo-utils
+ * for display. Exposes window.DKAttendance.
+ */
+(function () {
+  'use strict';
+  const $id = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ctx = () => (window.DK && window.DK.getContext ? window.DK.getContext() : {});
+  const DEMO = () => !!ctx().demoMode;
+  const ROLE = () => String((ctx().membership && ctx().membership.role) || ctx().demoRole || '').toLowerCase();
+  const HR = () => ['company_owner', 'owner', 'company_admin', 'admin', 'hr_admin', 'hr'].includes(ROLE());
+  const MANAGER = () => HR() || ['finance_admin', 'finance', 'accounts', 'manager', 'department_head', 'team_leader', 'team_lead', 'director', 'senior_manager', 'deputy_manager'].includes(ROLE());
+  const toast = (t, err) => (window.DKDash && window.DKDash.toast ? window.DKDash.toast(t, err) : console.log(t));
+  const pad = (n) => String(n).padStart(2, '0');
+  const localDate = (d) => { d = d || new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  const hm = (mins) => { mins = Math.max(0, Math.round(Number(mins) || 0)); return Math.floor(mins / 60) + 'h ' + pad(mins % 60) + 'm'; };
+  let use24 = true; try { use24 = localStorage.getItem('dk_use24') !== '0'; } catch (e) {}
+  const timeInTz = (ts, tz) => {
+    if (!ts) return '—';
+    const d = new Date(ts);
+    try { return new Intl.DateTimeFormat('en-IN', { timeZone: tz || 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: !use24 }).format(d); }
+    catch (e) { return d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: !use24 }); }
+  };
+  const dtToIso = (val) => { if (!val) return null; const d = new Date(val); return isNaN(d.getTime()) ? null : d.toISOString(); };
+  const STATUS_LABEL = { working: 'Working', present: 'Present · On Time', late: 'Present · Late', missed_clock_out: 'Missed clock out', wfh: 'WFH', leave: 'Leave', holiday: 'Holiday', weekly_off: 'Weekly off', absent: 'Absent', not_started: 'Not started' };
+  const REQ_TYPE_LABEL = { wfh: 'WFH', on_duty: 'On Duty', partial_day: 'Partial Day', shift_swap: 'Shift / Weekly Off Swap' };
+  const state = {
+    tz: 'Asia/Kolkata', month: localDate().slice(0, 7), logScope: '30', logTab: 'log', reqTab: 'requests',
+    today: null, selectedDate: localDate(), day: null, geoStatus: null, geoMessage: null, busy: false,
+    shifts: [], employees: [], offices: [], geoAssignments: [], geoSettings: [], suspicious: [], policy: null,
+    map: null, calendarMonth: localDate().slice(0, 7), activeForm: null, locationsByDay: {}, approvals: { wfh: [], corr: [], all: [] }
+  };
+  const isOrg = () => { const c = ctx(); return !!((c.currentUser && c.activeCompany && c.membership) || (c.demoMode && c.demoRole !== 'founder')); };
+  const companyId = () => ctx().activeCompany && ctx().activeCompany.id;
+
+  /* ---------------- Container + mounting ---------------- */
+  function ensureBox() {
+    let box = $id('dkAttendancePro');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'dkAttendancePro';
+      box.className = 'dk-att-page';
+    }
+    return box;
+  }
+  function buildShell(box) {
+    if (box._built) return;
+    box._built = true;
+    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    box.innerHTML = `
+      <div class="dk-card dk-att-today">
+        <div class="dk-section-head"><h3>Attendance</h3><span class="dk-muted" id="dkAttTzLabel"></span></div>
+        <div class="dk-att-today-grid">
+          <div>
+            <div class="dk-att-label">Timings</div>
+            <div class="dk-week-strip" id="dkWeekStrip"></div>
+            <div class="dk-att-shift" id="dkAttTodayShift">Loading…</div>
+            <div class="dk-att-date" id="dkAttTodayDate"></div>
+            <div class="dk-timeline" id="dkTimeline" aria-label="Shift timeline"><div class="dk-timeline-shift" id="dkTimelineShift"></div><div class="dk-timeline-fill" id="dkTimelineFill"></div></div>
+            <div class="dk-timeline-meta"><span id="dkTimingDur">Duration —</span><span id="dkTimingBreak">Break —</span><span id="dkAttTodayWorked">Worked 0h 00m</span></div>
+            <div class="dk-progress" style="margin-top:10px"><div class="dk-progress-fill" id="dkAttTodayFill" style="width:0%"></div></div>
+            <div class="dk-att-hours"><strong id="dkAttTodayReq">0h 00m / 8h 00m required</strong></div>
+            <div class="dk-att-status" id="dkAttTodayStatus">Loading…</div>
+            <div class="dk-geo-msg" id="dkGeoMsg" role="status" aria-live="polite"></div>
+          </div>
+          <div class="dk-att-today-actions">
+            <div class="dk-clock" id="dkAttTodayClock">--:--</div>
+            <div class="dk-att-date" id="dkAttTodayLiveDate"></div>
+            <div class="dk-att-actions stacked">
+              <button type="button" class="dk-btn primary" id="dkAttClockIn">Clock In</button>
+              <button type="button" class="dk-btn ghost" id="dkAttClockOut" disabled>Clock Out</button>
+            </div>
+            <div class="dk-att-actions compact">
+              <button type="button" class="dk-btn ghost small" data-open-form="wfh">Work From Home</button>
+              <button type="button" class="dk-btn ghost small" data-open-form="onduty">On Duty</button>
+              <button type="button" class="dk-btn ghost small" data-open-form="partial">Partial Day Request</button>
+              <button type="button" class="dk-btn ghost small" data-open-form="policy">Attendance Policy</button>
+            </div>
+          </div>
+        </div>
+        <div class="dk-stat-grid" style="margin-top:14px">
+          <div class="dk-stat"><small>Me · avg hours/day</small><strong id="dkStatMyAvg">—</strong></div>
+          <div class="dk-stat"><small>My Team · avg hours/day</small><strong id="dkStatTeamAvg">—</strong></div>
+          <div class="dk-stat"><small>My on-time arrival</small><strong id="dkStatOnTime">—</strong></div>
+          <div class="dk-stat"><small>Days worked · period</small><strong id="dkStatDays">—</strong><input type="month" id="dkStatsMonth" aria-label="Stats period" style="margin-top:6px;padding:5px 7px;font-size:12px"></div>
+        </div>
+      </div>
+
+      <div class="dk-card hidden" id="dkReqFormsCard">
+        <div class="dk-section-head"><h3 id="dkReqFormTitle">Request</h3><button type="button" class="dk-btn ghost small" id="dkReqFormsClose">Close</button></div>
+        <form id="dkWfhForm" class="dk-form-grid hidden" data-form="wfh">
+          <label>From <input type="date" id="dkWfhStart" required></label>
+          <label>To <input type="date" id="dkWfhEnd" required></label>
+          <label class="span2">Reason <input type="text" id="dkWfhReason" maxlength="500" required placeholder="Why are you working from home?"></label>
+          <div class="span2"><button type="submit" class="dk-btn primary">Apply WFH</button></div>
+        </form>
+        <form class="dk-form-grid hidden" data-form="onduty" id="dkOnDutyForm">
+          <label>From <input type="date" id="dkOdStart" required></label>
+          <label>To <input type="date" id="dkOdEnd" required></label>
+          <label class="span2">Reason <input type="text" id="dkOdReason" maxlength="500" required placeholder="Client visit / field work"></label>
+          <div class="span2"><button type="submit" class="dk-btn primary">Apply On Duty</button></div>
+        </form>
+        <form class="dk-form-grid hidden" data-form="partial" id="dkPartialForm">
+          <label>Date <input type="date" id="dkPdDate" required></label>
+          <label>From <input type="time" id="dkPdFrom" required></label>
+          <label>To <input type="time" id="dkPdTo" required></label>
+          <label>Reason <input type="text" id="dkPdReason" maxlength="500" required></label>
+          <div class="span2"><button type="submit" class="dk-btn primary">Apply Partial Day</button></div>
+        </form>
+        <form class="dk-form-grid hidden" data-form="correction" id="dkCorrForm">
+          <label class="span2">Open session <select id="dkCorrSession"><option value="">No existing session — add a missing punch</option></select></label>
+          <label>Work date <input type="date" id="dkCorrDate"></label>
+          <label>Corrected In <input type="datetime-local" id="dkCorrIn"></label>
+          <label>Corrected Out <input type="datetime-local" id="dkCorrOut"></label>
+          <label class="span2">Reason <input type="text" id="dkCorrReason" maxlength="500" required placeholder="e.g. Forgot to punch out"></label>
+          <div class="span2"><button type="submit" class="dk-btn primary">Send Correction Request</button></div>
+        </form>
+        <div class="hidden" id="dkPolicyPanel" data-form="policy">
+          <p class="dk-muted" id="dkPolicyText">Loading policy…</p>
+          <form id="dkPolicyForm" class="dk-form-grid hidden">
+            <label>Max GPS accuracy (metres) <input type="number" id="dkPolAcc" min="10" max="5000" step="1" required></label>
+            <div class="dk-form-actions"><button type="submit" class="dk-btn primary">Save Policy</button></div>
+          </form>
+          <p class="dk-muted">Geofence: Clock In/Out is validated on the server (Haversine distance) against your assigned office radius (default 200 m). Approved WFH / On Duty days bypass the radius. Coordinates are requested only when you press Clock In/Out — no background tracking.</p>
+        </div>
+      </div>
+
+      <div class="dk-card">
+        <div class="dk-section-head"><h3>Logs & Requests</h3>
+          <div class="dk-row-actions"><label class="dk-check small"><input type="checkbox" id="dkUse24"> 24-hour</label></div>
+        </div>
+        <div class="dk-tabs" id="dkLogsTabs">
+          <button type="button" class="dk-tab active" data-logtab="log">Attendance Log</button>
+          <button type="button" class="dk-tab" data-logtab="calendar">Calendar</button>
+          <button type="button" class="dk-tab" data-logtab="requests">Attendance Requests</button>
+          <button type="button" class="dk-tab" data-logtab="shifts">Shift / Weekly Off Requests</button>
+        </div>
+        <div class="dk-logpanel" data-logpanel="log">
+          <div class="dk-row-actions" style="margin:10px 0"><div class="dk-tabs small"><button type="button" class="dk-tab active" data-logscope="30">Last 30 Days</button><button type="button" class="dk-tab" data-logscope="month">Month</button></div><input type="month" id="dkLogMonth" class="hidden"></div>
+          <div class="table-wrap"><table class="dk-table"><thead><tr><th>Date</th><th>Visual</th><th>Location</th><th>Effective</th><th>Break</th><th>Gross</th><th>Arrival</th><th>Status</th></tr></thead><tbody id="dkLogBody"><tr><td colspan="8" class="dk-empty">Loading…</td></tr></tbody></table></div>
+        </div>
+        <div class="dk-logpanel hidden" data-logpanel="calendar">
+          <div class="dk-row-actions" style="margin:10px 0"><input type="month" id="dkCalendarMonth"><button type="button" class="dk-btn ghost small" id="dkCalendarRefresh">Refresh</button></div>
+          <div id="dkCalendarGrid" class="dk-calendar"><div class="dk-empty">Loading…</div></div>
+        </div>
+        <div class="dk-logpanel hidden" data-logpanel="requests">
+          <h4>My attendance requests</h4><div id="dkMyReqList" class="dk-list"></div>
+          <h4 id="dkCorrMyHeading">My correction requests</h4><div id="dkCorrMyList" class="dk-list"></div>
+          <div id="dkApprovalsWrap" class="hidden"><h4>Pending approvals</h4><div id="dkApprovalsList" class="dk-list"></div></div>
+        </div>
+        <div class="dk-logpanel hidden" data-logpanel="shifts">
+          <form id="dkShiftSwapForm" class="dk-form-grid">
+            <label>Date <input type="date" id="dkSwapDate" required></label>
+            <label>Requested shift <select id="dkSwapShift" required></select></label>
+            <label class="span2">Reason <input type="text" id="dkSwapReason" maxlength="500" required placeholder="Shift or weekly-off change request"></label>
+            <div class="span2"><button type="submit" class="dk-btn primary">Submit Shift / Weekly Off Request</button></div>
+          </form>
+          <div id="dkShiftSwapList" class="dk-list"></div>
+        </div>
+      </div>
+
+      <div class="dk-card hidden" id="dkShiftCard">
+        <div class="dk-section-head"><h3>Shift Management</h3><span class="dk-muted">HR / Admin</span></div>
+        <form id="dkShiftForm" class="dk-form-grid">
+          <input type="hidden" id="dkShiftId">
+          <label>Shift name <input type="text" id="dkShiftName" placeholder="GENERAL" required></label>
+          <label>Start time <input type="time" id="dkShiftStart" value="10:00" required></label>
+          <label>End time <input type="time" id="dkShiftEnd" value="19:00" required></label>
+          <label>Break (min) <input type="number" id="dkShiftBreak" min="0" value="60"></label>
+          <label>Required hours <input type="number" id="dkShiftRequired" min="0.5" max="24" step="0.25" value="8"></label>
+          <label>Grace (min) <input type="number" id="dkShiftGrace" min="0" max="120" value="10"></label>
+          <label>Effective from <input type="date" id="dkShiftFrom"></label>
+          <label class="dk-check"><input type="checkbox" id="dkShiftDefault" checked> Default shift</label>
+          <div class="span2"><span class="dk-field-label">Weekly offs</span><div class="dk-weekdays" id="dkShiftWeekOffs"></div></div>
+          <div class="span2"><button type="submit" class="dk-btn primary">Save Shift</button> <button type="button" class="dk-btn ghost" id="dkShiftReset">Reset</button></div>
+        </form>
+        <div id="dkShiftList" class="dk-list"></div>
+        <div class="dk-divider"></div>
+        <h4>Assign shift to employee</h4>
+        <form id="dkAssignForm" class="dk-form-grid">
+          <label>Employee <select id="dkAssignUser" required></select></label>
+          <label>Shift <select id="dkAssignShift" required></select></label>
+          <label>Effective from <input type="date" id="dkAssignFrom"></label>
+          <div class="dk-form-actions"><button type="submit" class="dk-btn primary">Assign</button></div>
+        </form>
+      </div>
+
+      <div class="dk-card hidden" id="dkGeoAdminCard">
+        <div class="dk-section-head"><h3>Geofenced Attendance</h3><span class="dk-muted">HR / Admin · server-validated (Haversine)</span></div>
+        <div class="dk-geo-grid">
+          <div>
+            <h4>Office locations</h4>
+            <div id="dkOfficeList" class="dk-list"></div>
+            <form id="dkOfficeForm" class="dk-form-grid">
+              <input type="hidden" id="dkOfficeId">
+              <label>Name <input type="text" id="dkOfficeName" placeholder="Head Office" required></label>
+              <label>Radius (m) <input type="number" id="dkOfficeRadius" min="1" max="5000" value="200" required></label>
+              <label>Latitude <input type="number" id="dkOfficeLat" step="0.0000001" min="-90" max="90" required></label>
+              <label>Longitude <input type="number" id="dkOfficeLng" step="0.0000001" min="-180" max="180" required></label>
+              <div class="span2 dk-row-actions"><button type="submit" class="dk-btn primary">Save Office</button><button type="button" class="dk-btn ghost" id="dkOfficeReset">Reset</button><button type="button" class="dk-btn ghost" id="dkOfficeMapClick">Use my location</button></div>
+            </form>
+          </div>
+          <div>
+            <div id="dkGeoMap" class="dk-geo-map" aria-label="Office geofence map"></div>
+            <p class="dk-muted" style="font-size:11.5px">OpenStreetMap / Leaflet preview · circles show office radius (default 200 m). Click the map to pick coordinates, or use Turf helpers to preview nearest office distance.</p>
+          </div>
+        </div>
+        <div class="dk-divider"></div>
+        <h4>Assign employees to offices (one or more)</h4>
+        <form id="dkOfficeAssignForm" class="dk-form-grid">
+          <label>Employee <select id="dkOffAssignUser" required></select></label>
+          <label>Office <select id="dkOffAssignOffice" required></select></label>
+          <div class="span2 dk-row-actions"><button type="submit" class="dk-btn primary" data-assign="1">Assign</button><button type="button" class="dk-btn ghost" id="dkOfficeUnassignBtn">Unassign</button></div>
+        </form>
+        <div id="dkOfficeAssignList" class="dk-list"></div>
+        <div class="dk-divider"></div>
+        <h4>Per-employee “Geolocation required” toggle <span class="dk-muted">(default ON)</span></h4>
+        <div class="dk-row-actions" style="margin:8px 0"><button type="button" class="dk-btn primary small" id="dkGeoToggleOn">Turn ON selected</button><button type="button" class="dk-btn ghost small" id="dkGeoToggleOff">Turn OFF selected</button><button type="button" class="dk-btn ghost small" id="dkGeoAllOn">All ON</button><button type="button" class="dk-btn ghost small" id="dkGeoAllOff">All OFF</button></div>
+        <div class="table-wrap"><table class="dk-table"><thead><tr><th></th><th>Employee</th><th>Geolocation required</th><th>Updated</th></tr></thead><tbody id="dkGeoSettingsBody"></tbody></table></div>
+        <div class="dk-divider"></div>
+        <div class="dk-section-head"><h4>Suspicious punches for review</h4><button type="button" class="dk-btn ghost small" id="dkSuspiciousRefresh">Load last 30 days</button></div>
+        <div id="dkSuspiciousList" class="dk-list"></div>
+      </div>`;
+    // defaults
+    $id('dkStatsMonth').value = state.month;
+    $id('dkShiftFrom').value = localDate();
+    $id('dkAssignFrom').value = localDate();
+    $id('dkLogMonth').value = state.month;
+    $id('dkCalendarMonth').value = state.calendarMonth;
+    $id('dkUse24').checked = use24;
+    $id('dkShiftWeekOffs').innerHTML = days.map((d, i) => `<label class="dk-check small"><input type="checkbox" value="${i}" ${i === 0 ? 'checked' : ''}> ${d}</label>`).join('');
+    bindEvents(box);
+  }
+  function wrapText() { /* header title tweak depending mount */ }
+
+  function mountDashboard() {
+    if (!isOrg()) return;
+    const host = $id('dkDashAttendanceMount');
+    if (!host) return;
+    const box = ensureBox();
+    if (box.parentNode !== host) host.replaceChildren(box);
+    buildShell(box);
+    refresh();
+  }
+  function ensurePageBox() {
+    const tab = $id('attendanceTab'); if (!tab) return null;
+    const box = ensureBox();
+    if (box.parentNode !== tab) tab.insertBefore(box, tab.firstChild);
+    buildShell(box);
+    for (const child of Array.from(tab.children)) {
+      if (child === box) continue;
+      if (child.classList.contains('dk-legacy-keep')) continue;
+      const text = child.textContent || '';
+      if (/My Leave Balance/i.test(text) && child.classList.contains('panel')) {
+        child.classList.add('dk-legacy-keep'); child.id = child.id || 'dkLeaveBalancePanel'; child.classList.remove('hidden');
+      } else child.classList.add('dk-legacy-hidden');
+    }
+    return box;
+  }
+  function mountPage() {
+    if (!isOrg()) return;
+    ensurePageBox();
+    refresh();
+  }
+
+  /* ---------------- Events ---------------- */
+  function bindEvents(box) {
+    $id('dkStatsMonth').onchange = () => { state.month = $id('dkStatsMonth').value || state.month; loadStats(); };
+    $id('dkUse24').onchange = () => { use24 = $id('dkUse24').checked; try { localStorage.setItem('dk_use24', use24 ? '1' : '0'); } catch (e) {} renderTimings(); renderLog(); loadRequests(); };
+    $id('dkReqFormsClose').onclick = () => $id('dkReqFormsCard').classList.add('hidden');
+    box.querySelectorAll('[data-open-form]').forEach(b => b.onclick = () => openForm(b.dataset.openForm));
+    // forms
+    $id('dkWfhForm').onsubmit = async (e) => submitReq(e, 'apply_wfh', () => ({ p_company: companyId(), p_start: $id('dkWfhStart').value, p_end: $id('dkWfhEnd').value, p_reason: $id('dkWfhReason').value.trim() }), 'WFH request submitted.', 'dkWfhForm');
+    $id('dkOnDutyForm').onsubmit = async (e) => submitReq(e, 'apply_on_duty', () => ({ p_company: companyId(), p_start: $id('dkOdStart').value, p_end: $id('dkOdEnd').value, p_reason: $id('dkOdReason').value.trim() }), 'On Duty request submitted.', 'dkOnDutyForm');
+    $id('dkPartialForm').onsubmit = async (e) => submitReq(e, 'apply_partial_day', () => ({ p_company: companyId(), p_date: $id('dkPdDate').value, p_from_time: $id('dkPdFrom').value, p_to_time: $id('dkPdTo').value, p_reason: $id('dkPdReason').value.trim() }), 'Partial Day request submitted.', 'dkPartialForm');
+    $id('dkShiftSwapForm').onsubmit = async (e) => submitReq(e, 'apply_shift_swap', () => ({ p_company: companyId(), p_date: $id('dkSwapDate').value, p_requested_shift_id: $id('dkSwapShift').value, p_reason: $id('dkSwapReason').value.trim() }), 'Shift / Weekly Off request submitted.', 'dkShiftSwapForm');
+    $id('dkCorrForm').onsubmit = async (e) => {
+      e.preventDefault();
+      if (DEMO()) { toast('Demo preview — correction request is disabled.'); return; }
+      const c = ctx(), sess = $id('dkCorrSession').value || null;
+      try {
+        const { error } = await c.client.rpc('request_attendance_correction', {
+          p_company: companyId(), p_session_id: sess, p_work_date: sess ? null : ($id('dkCorrDate').value || localDate()),
+          p_requested_in_at: dtToIso($id('dkCorrIn').value), p_requested_out_at: dtToIso($id('dkCorrOut').value), p_reason: $id('dkCorrReason').value.trim()
+        });
+        if (error) throw error;
+        toast('Correction request sent to your manager.'); $id('dkCorrForm').reset(); $id('dkReqFormsCard').classList.add('hidden'); refresh();
+      } catch (err) { toast(err.message || 'Correction request failed', true); }
+    };
+    $id('dkAttClockIn').onclick = () => doClock('in');
+    $id('dkAttClockOut').onclick = () => doClock('out');
+    // logs tabs
+    box.querySelectorAll('[data-logtab]').forEach(b => b.onclick = () => {
+      state.logTab = b.dataset.logtab;
+      box.querySelectorAll('[data-logtab]').forEach(x => x.classList.toggle('active', x === b));
+      box.querySelectorAll('[data-logpanel]').forEach(p => p.classList.toggle('hidden', p.dataset.logpanel !== state.logTab));
+      if (state.logTab === 'calendar') loadCalendar();
+      if (state.logTab === 'requests') loadRequests();
+    });
+    box.querySelectorAll('[data-logscope]').forEach(b => b.onclick = () => {
+      state.logScope = b.dataset.logscope;
+      box.querySelectorAll('[data-logscope]').forEach(x => x.classList.toggle('active', x === b));
+      $id('dkLogMonth').classList.toggle('hidden', state.logScope !== 'month');
+      if (state.logScope === 'month') state.logMonth = $id('dkLogMonth').value || state.month;
+      loadLog();
+    });
+    $id('dkLogMonth').onchange = () => { state.logMonth = $id('dkLogMonth').value; loadLog(); };
+    $id('dkCalendarMonth').onchange = () => { state.calendarMonth = $id('dkCalendarMonth').value || state.calendarMonth; loadCalendar(); };
+    $id('dkCalendarRefresh').onclick = loadCalendar;
+    // policy
+    $id('dkPolicyForm').onsubmit = async (e) => {
+      e.preventDefault();
+      if (DEMO()) return;
+      try {
+        const { error } = await ctx().client.rpc('attendance_policy_save', { p_company: companyId(), p_max_accuracy_m: Number($id('dkPolAcc').value) });
+        if (error) throw error;
+        toast('Attendance policy saved.'); refresh(); renderPolicyText();
+      } catch (err) { toast(err.message || 'Policy save failed', true); }
+    };
+    // shift management
+    $id('dkShiftForm').onsubmit = async (e) => {
+      e.preventDefault();
+      if (DEMO()) { toast('Demo preview — saving shifts is disabled.'); return; }
+      const offs = Array.from($id('dkShiftWeekOffs').querySelectorAll('input:checked')).map(i => Number(i.value));
+      try {
+        const { error } = await ctx().client.rpc('company_save_shift', {
+          p_company: companyId(), p_id: $id('dkShiftId').value || null, p_name: $id('dkShiftName').value.trim(),
+          p_start_time: $id('dkShiftStart').value, p_end_time: $id('dkShiftEnd').value,
+          p_break_minutes: Number($id('dkShiftBreak').value) || 0,
+          p_required_minutes: Math.round((Number($id('dkShiftRequired').value) || 8) * 60),
+          p_grace_minutes: Number($id('dkShiftGrace').value) || 0, p_weekly_offs: offs,
+          p_effective_from: $id('dkShiftFrom').value || localDate(), p_effective_to: null, p_is_default: $id('dkShiftDefault').checked
+        });
+        if (error) throw error;
+        toast('Shift saved.'); resetShiftForm(); refresh();
+      } catch (err) { toast(err.message || 'Shift save failed', true); }
+    };
+    $id('dkShiftReset').onclick = resetShiftForm;
+    $id('dkAssignForm').onsubmit = async (e) => {
+      e.preventDefault();
+      if (DEMO()) return;
+      try {
+        const { error } = await ctx().client.rpc('company_assign_shift', { p_company: companyId(), p_user: $id('dkAssignUser').value, p_shift_id: $id('dkAssignShift').value, p_effective_from: $id('dkAssignFrom').value || localDate() });
+        if (error) throw error; toast('Shift assigned.'); refresh();
+      } catch (err) { toast(err.message || 'Shift assignment failed', true); }
+    };
+    // geofence admin
+    $id('dkOfficeForm').onsubmit = async (e) => {
+      e.preventDefault();
+      if (DEMO()) { toast('Demo preview — office management is disabled.'); return; }
+      const lat = Number($id('dkOfficeLat').value), lng = Number($id('dkOfficeLng').value);
+      if (!isFinite(lat) || !isFinite(lng)) { toast('Enter valid latitude and longitude.', true); return; }
+      try {
+        const { error } = await ctx().client.rpc('company_save_office', { p_company: companyId(), p_id: $id('dkOfficeId').value || null, p_name: $id('dkOfficeName').value.trim(), p_lat: lat, p_lng: lng, p_radius_m: Number($id('dkOfficeRadius').value) || 200, p_active: true });
+        if (error) throw error;
+        toast('Office location saved.'); resetOfficeForm(); refresh();
+      } catch (err) { toast(err.message || 'Office save failed', true); }
+    };
+    $id('dkOfficeReset').onclick = resetOfficeForm;
+    $id('dkOfficeMapClick').onclick = async () => {
+      if (DEMO()) return;
+      try {
+        const p = await window.DKGeoService.getCurrentPosition({});
+        $id('dkOfficeLat').value = p.lat.toFixed(7); $id('dkOfficeLng').value = p.lng.toFixed(7);
+        if (state.map && window.DKMapView) state.map.setUserPosition({ lat: p.lat, lng: p.lng, accuracy: p.accuracy });
+        toast('Filled coordinates from your current location.');
+      } catch (e) { toast(e.message, true); }
+    };
+    $id('dkOfficeAssignForm').onsubmit = async (e) => {
+      e.preventDefault();
+      if (DEMO()) return;
+      try {
+        const { error } = await ctx().client.rpc('company_assign_office', { p_company: companyId(), p_user: $id('dkOffAssignUser').value, p_office_id: $id('dkOffAssignOffice').value, p_assign: true });
+        if (error) throw error; toast('Office assigned.'); refresh();
+      } catch (err) { toast(err.message || 'Assignment failed', true); }
+    };
+    $id('dkOfficeUnassignBtn').onclick = async () => {
+      if (DEMO()) return;
+      try {
+        const { error } = await ctx().client.rpc('company_assign_office', { p_company: companyId(), p_user: $id('dkOffAssignUser').value, p_office_id: $id('dkOffAssignOffice').value, p_assign: false });
+        if (error) throw error; toast('Office unassigned.'); refresh();
+      } catch (err) { toast(err.message || 'Unassign failed', true); }
+    };
+    const bulkToggle = async (required, onlySelected) => {
+      if (DEMO()) return;
+      try {
+        let ids = null;
+        if (onlySelected) ids = Array.from(document.querySelectorAll('#dkGeoSettingsBody input[data-geo-user]:checked')).map(i => i.dataset.geoUser);
+        if (onlySelected && (!ids || !ids.length)) { toast('Select at least one employee.', true); return; }
+        const { error } = await ctx().client.rpc('company_set_geolocation_required', { p_company: companyId(), p_user: null, p_required: required, p_user_ids: ids });
+        if (error) throw error;
+        toast('Geolocation required turned ' + (required ? 'ON' : 'OFF') + (onlySelected ? ' for selected employees.' : ' for all employees.'));
+        refresh();
+      } catch (err) { toast(err.message || 'Toggle failed', true); }
+    };
+    $id('dkGeoToggleOn').onclick = () => bulkToggle(true, true);
+    $id('dkGeoToggleOff').onclick = () => bulkToggle(false, true);
+    $id('dkGeoAllOn').onclick = () => bulkToggle(true, false);
+    $id('dkGeoAllOff').onclick = () => bulkToggle(false, false);
+    $id('dkSuspiciousRefresh').onclick = loadSuspicious;
+  }
+  function resetShiftForm() {
+    $id('dkShiftId').value = ''; $id('dkShiftName').value = ''; $id('dkShiftStart').value = '10:00'; $id('dkShiftEnd').value = '19:00';
+    $id('dkShiftBreak').value = '60'; $id('dkShiftRequired').value = '8'; $id('dkShiftGrace').value = '10';
+    $id('dkShiftDefault').checked = true; $id('dkShiftFrom').value = localDate();
+    $id('dkShiftWeekOffs').querySelectorAll('input').forEach(i => { i.checked = Number(i.value) === 0; });
+  }
+  function resetOfficeForm() { $id('dkOfficeId').value = ''; $id('dkOfficeName').value = ''; $id('dkOfficeLat').value = ''; $id('dkOfficeLng').value = ''; $id('dkOfficeRadius').value = '200'; }
+
+  async function submitReq(e, rpcName, argsFn, okMsg, formId) {
+    e.preventDefault();
+    if (DEMO()) { toast('Demo preview — this request form is disabled.'); return; }
+    try {
+      const { error } = await ctx().client.rpc(rpcName, argsFn());
+      if (error) throw error;
+      toast(okMsg); if (formId && $id(formId)) $id(formId).reset();
+      refresh();
+    } catch (err) { toast(err.message || 'Request failed', true); }
+  }
+
+  function openForm(kind) {
+    const card = $id('dkReqFormsCard'); if (!card) return;
+    card.classList.remove('hidden');
+    state.activeForm = kind;
+    card.querySelectorAll('[data-form]').forEach(el => el.classList.toggle('hidden', el.dataset.form !== kind));
+    const titles = { wfh: 'Work From Home Request', onduty: 'On Duty Request', partial: 'Partial Day Request', correction: 'Attendance Correction / Regularization', policy: 'Attendance Policy' };
+    $id('dkReqFormTitle').textContent = titles[kind] || 'Request';
+    if (kind === 'policy') renderPolicyText();
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  function renderPolicyText() {
+    const el = $id('dkPolicyText'); if (!el) return;
+    const maxAcc = (state.policy && state.policy.max_accuracy_m) || (state.geoStatus && state.geoStatus.max_accuracy_m) || 100;
+    el.textContent = `Location accuracy limit: ±${maxAcc} m (readings worse than this are rejected and you are asked to retry). Default office radius: 200 m. Geolocation required setting: ${state.geoStatus ? (state.geoStatus.geolocation_required ? 'ON' : 'OFF') : 'ON'}${state.geoStatus && state.geoStatus.bypass ? ' · Today bypassed by approved ' + String(state.geoStatus.bypass).toUpperCase() : ''}.`;
+    $id('dkPolicyForm').classList.toggle('hidden', !HR());
+    if (HR()) $id('dkPolAcc').value = maxAcc;
+  }
+
+  /* ---------------- Timings / timeline ---------------- */
+  function renderWeekStrip() {
+    const el = $id('dkWeekStrip'); if (!el) return;
+    const today = new Date(state.today || localDate());
+    const dow = today.getDay(); // 0 Sun
+    const mondayOffset = (dow + 6) % 7; // days since Monday
+    const monday = new Date(today); monday.setDate(today.getDate() - mondayOffset);
+    const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    el.innerHTML = names.map((n, i) => {
+      const d = new Date(monday); d.setDate(monday.getDate() + i);
+      const ds = localDate(d);
+      return `<button type="button" class="dk-week-btn ${ds === state.selectedDate ? 'active' : ''}" data-week-date="${ds}"><small>${n}</small><strong>${d.getDate()}</strong></button>`;
+    }).join('');
+    el.querySelectorAll('[data-week-date]').forEach(b => b.onclick = () => { state.selectedDate = b.dataset.weekDate; renderWeekStrip(); loadDay(state.selectedDate); });
+  }
+  function renderTimings() {
+    const d = state.day; if (!d) return;
+    const req = Number(d.required_minutes) || 480;
+    const isToday = d.date === state.today;
+    $id('dkAttTodayDate').textContent = new Date(d.date + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }) + (isToday ? ' · Today' : '');
+    const sh = d.shift_name ? `${d.shift_name} · ${d.shift_start} – ${d.shift_end}${d.shift_break_minutes ? ' · ' + d.shift_break_minutes + 'm break' : ''}` : (d.is_leave ? 'Leave' : d.is_wfh ? 'Work From Home' : d.is_holiday ? 'Holiday' : d.is_weekly_off ? 'Weekly Off' : 'No shift assigned');
+    $id('dkAttTodayShift').textContent = sh;
+    const worked = computeWorked(d);
+    $id('dkAttTodayWorked').textContent = 'Worked ' + hm(worked);
+    $id('dkAttTodayReq').textContent = hm(worked) + ' / ' + hm(req) + ' required';
+    $id('dkAttTodayFill').style.width = Math.min(100, req ? Math.round(worked / req * 100) : 0) + '%';
+    $id('dkTimingDur').textContent = 'Duration ' + hm(worked);
+    $id('dkTimingBreak').textContent = 'Break ' + hm(d.break_minutes || 0);
+    const st = $id('dkAttTodayStatus'); st.textContent = STATUS_LABEL[d.status] || d.status || '—';
+    const open = !!(d.sessions || []).find(s => s.open);
+    const inBtn = $id('dkAttClockIn'), outBtn = $id('dkAttClockOut');
+    if (inBtn) inBtn.disabled = !isToday || open || state.busy;
+    if (outBtn) outBtn.disabled = !open || state.busy;
+    // Timeline bar: position shift span and session fills over a 16h window around shift start
+    const tl = $id('dkTimelineShift'), fill = $id('dkTimelineFill');
+    if (tl && fill) {
+      if (!d.shift_start || !d.shift_end) { tl.style.left = '0%'; tl.style.width = '100%'; fill.style.width = '0%'; fill.style.left = '0%'; }
+      else {
+        const toMin = (t) => { const [h, m] = String(t).split(':').map(Number); return h * 60 + (m || 0); };
+        let s = toMin(d.shift_start), e = toMin(d.shift_end); if (e <= s) e += 1440;
+        const winS = Math.max(0, s - 30), winE = Math.min(1440, e + 30), span = Math.max(60, winE - winS);
+        tl.style.left = ((s - winS) / span * 100) + '%'; tl.style.width = ((e - s) / span * 100) + '%';
+        // Session working segments (offsets from shift start); simple approximation relative to window
+        const firstStart = d.sessions && d.sessions[0] ? new Date(d.sessions[0].clock_in_at) : null;
+        if (!firstStart) { fill.style.width = '0%'; }
+        else {
+          const shiftStartMs = new Date(d.date + 'T' + d.shift_start + ':00').getTime();
+          const base = Math.abs(firstStart.getTime() - shiftStartMs) < 16 * 3600 * 1000 ? shiftStartMs : firstStart.getTime();
+          const pct = (ts) => { const mins = (new Date(ts).getTime() - base) / 60000 + (base === shiftStartMs ? s : 0); return Math.max(0, Math.min(100, (mins - winS) / span * 100)); };
+          const startPct = pct(d.sessions[0].clock_in_at);
+          const endPct = pct(d.sessions[d.sessions.length - 1].clock_out_at || new Date().toISOString());
+          fill.style.left = startPct + '%'; fill.style.width = Math.max(0, endPct - startPct) + '%';
+        }
+      }
+    }
+  }
+  function computeWorked(d) {
+    if (!d) return 0;
+    const skew = d.server_now ? (new Date(d.server_now).getTime() - (d._fetchedAt || Date.now())) : 0;
+    const nowMs = Date.now() + skew;
+    let mins = 0;
+    for (const s of (d.sessions || [])) {
+      const a = new Date(s.clock_in_at).getTime();
+      const b = s.clock_out_at ? new Date(s.clock_out_at).getTime() : nowMs;
+      if (a && b > a) mins += (b - a) / 60000;
+    }
+    return mins;
+  }
+  function startLiveClockTick() {
+    const tick = () => {
+      const now = new Date();
+      const clk = $id('dkAttTodayClock');
+      if (clk) clk.textContent = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: !use24 });
+      const ld = $id('dkAttTodayLiveDate'); if (ld) ld.textContent = now.toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+      if (state.day && state.day.date === state.today && (state.day.sessions || []).some(s => s.open)) renderTimings();
+    };
+    tick();
+    if (!startLiveClockTick._t) startLiveClockTick._t = setInterval(tick, 1000);
+  }
+
+  /* ---------------- Clock + geofence ---------------- */
+  function showGeoMessage(text, tone) {
+    const el = $id('dkGeoMsg'); if (!el) return;
+    el.textContent = text || ''; el.dataset.tone = tone || ''; el.classList.toggle('hidden', !text);
+  }
+  async function doClock(kind) {
+    if (DEMO()) { toast('Demo preview — clock in/out is disabled.'); return; }
+    if (state.busy) return;
+    const c = ctx(); const params = {};
+    state.busy = true; renderTimings();
+    try {
+      // Fetch fresh geo policy/status for today before asking the browser for location.
+      const gs = await c.client.rpc('my_attendance_geo_status', { p_company: companyId() });
+      if (!gs.error && gs.data) { state.geoStatus = gs.data; state.geoStatus._fetchedAt = Date.now(); renderPolicyText(); updateGeoMapUser(); }
+      const geo = state.geoStatus || { skip_location: false, max_accuracy_m: 100 };
+      if (!geo.skip_location) {
+        showGeoMessage('Requesting your location for Clock ' + (kind === 'in' ? 'In' : 'Out') + '…', 'info');
+        try {
+          const loc = await window.DKGeoService.locateForPunch(geo.max_accuracy_m || 100);
+          params.p_lat = loc.p_lat; params.p_lng = loc.p_lng; params.p_accuracy_m = loc.p_accuracy_m;
+          // Client-side Turf preview of distance/bearing (server still validates authoritatively).
+          if (geo.offices && geo.offices.length && window.DKGeoUtils) {
+            const near = window.DKGeoUtils.nearestPoint({ lat: loc.p_lat, lng: loc.p_lng }, geo.offices.map(o => ({ lat: o.latitude, lng: o.longitude, name: o.name, radius_m: o.radius_m })));
+            if (near) {
+              const brg = window.DKGeoUtils.bearingDegrees({ lat: loc.p_lat, lng: loc.p_lng }, { lat: near.lat, lng: near.lng });
+              showGeoMessage(`Location found (±${Math.round(loc.p_accuracy_m)} m) · ${Math.round(near.distanceMeters)} m from ${near.properties.name || near.point.name} (${Math.round(brg)}°)`, 'info');
+            } else showGeoMessage(`Location found (±${Math.round(loc.p_accuracy_m)} m)`, 'info');
+          } else showGeoMessage(`Location found (±${Math.round(loc.p_accuracy_m)} m)`, 'info');
+        } catch (e) {
+          showGeoMessage(e.message || 'Location error', e.code === 'PERMISSION_DENIED' ? 'danger' : 'warn');
+          toast(e.message || 'Could not get location', true);
+          return;
+        }
+      } else if (geo.bypass) {
+        showGeoMessage('Approved ' + String(geo.bypass).replace('_', ' ') + ' day — office geofence skipped.', 'info');
+      } else if (geo.geolocation_required === false) {
+        showGeoMessage('Geolocation is turned OFF for your account — clocking from anywhere; location not requested.', 'info');
+      }
+      let res;
+      if (kind === 'in') { params.p_company = companyId(); res = await c.client.rpc('attendance_clock_in', params); }
+      else {
+        const open = ((state.day && state.day.sessions) || []).find(s => s.open);
+        params.p_session_id = open ? open.id : null;
+        res = await c.client.rpc('attendance_clock_out', params);
+      }
+      if (res.error) throw res.error;
+      state.day = Object.assign({}, res.data || {}, { _fetchedAt: Date.now() });
+      if (res.data && res.data.geo && res.data.geo.result === 'inside') showGeoMessage(`Verified inside office · ${Math.round(res.data.geo.distance_m)} m from ${res.data.geo.office_name}`, 'ok');
+      else if (res.data && res.data.geo && res.data.geo.result === 'not_required') showGeoMessage('Clocked successfully (geolocation OFF — no location check).', 'ok');
+      else if (res.data && res.data.geo && String(res.data.geo.result).endsWith('_bypass')) showGeoMessage('Clocked successfully — WFH/On Duty bypass applied.', 'ok');
+      toast(kind === 'in' ? 'Clocked in successfully.' : 'Clocked out successfully.');
+      refresh();
+    } catch (err) {
+      const detail = err && (err.details || err.code);
+      let msg = (err && err.message) || 'Clock action failed.';
+      if (detail === 'OUTSIDE_RADIUS' || /allowed radius/i.test(msg)) {
+        showGeoMessage('Outside office radius: ' + msg, 'danger');
+        if (kind === 'out') {
+          // Offer regularization request for missed clock out without leaving the page.
+          toast(msg + ' Sending a regularization request to your manager is available.', true);
+        } else toast(msg, true);
+      } else if (detail === 'LOW_ACCURACY' || /accuracy is too low/i.test(msg)) {
+        showGeoMessage(msg, 'warn'); toast(msg, true);
+      } else if (detail === 'LOCATION_REQUIRED') {
+        showGeoMessage(msg, 'danger'); toast(msg, true);
+      } else if (detail === 'NO_OFFICE_ASSIGNED') {
+        showGeoMessage(msg, 'danger'); toast(msg, true);
+      } else { showGeoMessage(msg, 'danger'); toast(msg, true); }
+    } finally {
+      state.busy = false; renderTimings();
+    }
+  }
+
+  /* ---------------- Loaders ---------------- */
+  const geoMsg = (t) => showGeoMessage(t, 'danger');
+  async function loadDay(date) {
+    const c = ctx();
+    if (DEMO()) {
+      state.today = state.today || localDate();
+      if (date) state.selectedDate = date;
+      const d = { date: state.selectedDate || state.today, shift_name: 'GENERAL', shift_start: '10:00', shift_end: '19:00', shift_break_minutes: 60, required_minutes: 480, status: 'not_started', sessions: [], server_now: new Date().toISOString(), _fetchedAt: Date.now(), break_minutes: 0 };
+      state.day = d; renderWeekStrip(); renderTimings(); return;
+    }
+    try {
+      const { data, error } = await c.client.rpc('my_attendance_day', { p_company: companyId(), p_date: date || null });
+      if (error) throw error;
+      if (!date) { state.today = data.today || localDate(); state.tz = data.timezone || state.tz; $id('dkAttTzLabel').textContent = 'Company timezone: ' + state.tz; if (!state.day || (state.day && state.day.date !== state.today && state.selectedDate === data.today)) state.selectedDate = state.today; }
+      const d = Object.assign({}, data || {}, { _fetchedAt: Date.now() });
+      state.day = d; renderWeekStrip(); renderTimings();
+    } catch (e) {
+      $id('dkAttTodayShift').textContent = 'Attendance unavailable'; $id('dkAttTodayStatus').textContent = e.message || 'Error';
+    }
+  }
+  async function loadGeoStatus() {
+    if (DEMO()) {
+      state.geoStatus = { geolocation_required: true, skip_location: false, max_accuracy_m: 100, offices: [{ id: 'demo', name: 'Demo HQ', latitude: 28.6139, longitude: 77.2090, radius_m: 200 }], bypass: null };
+      showGeoMessage('Demo · Geofence ON · accuracy limit ±100 m · office radius 200 m', 'info'); return;
+    }
+    try {
+      const { data, error } = await ctx().client.rpc('my_attendance_geo_status', { p_company: companyId() });
+      if (error) throw error;
+      state.geoStatus = data || null;
+      renderPolicyText();
+      if (data && data.skip_location) showGeoMessage(data.bypass ? 'Approved ' + String(data.bypass).replace('_', ' ') + ' day — geofence bypassed.' : 'Geolocation is OFF for your account — location not requested.', 'info');
+      else if (data) showGeoMessage(`Geofence ON · within ${data.max_accuracy_m || 100} m accuracy of an assigned office (${(data.offices || []).map(o => o.name + ' ' + o.radius_m + ' m').join(', ') || 'no office assigned yet'})`, 'info');
+    } catch (e) { /* older db fallback */ }
+  }
+  async function loadStats() {
+    const c = ctx();
+    if (DEMO()) { $id('dkStatMyAvg').textContent = '8h 12m'; $id('dkStatTeamAvg').textContent = '8h 05m'; $id('dkStatOnTime').textContent = '92%'; $id('dkStatDays').textContent = '18'; return; }
+    try {
+      const { data, error } = await c.client.rpc('my_attendance_stats', { p_company: companyId(), p_month: (state.month || localDate().slice(0, 7)) + '-01' });
+      if (error) throw error;
+      $id('dkStatMyAvg').textContent = data && data.days_worked ? hm(data.my_avg_minutes) : '—';
+      $id('dkStatTeamAvg').textContent = data ? hm(data.team_avg_minutes) : '—';
+      $id('dkStatOnTime').textContent = data && data.on_time_percent != null ? data.on_time_percent + '%' : '—';
+      $id('dkStatDays').textContent = data ? String(data.days_worked || 0) : '0';
+    } catch (e) { $id('dkStatMyAvg').textContent = '—'; }
+  }
+  function logLocationText(day, locs) {
+    const arr = locs && locs[day.date];
+    if (day.status === 'wfh') return 'WFH';
+    if (day.is_leave) return 'Leave';
+    if (day.is_holiday) return 'Holiday';
+    if (day.is_weekly_off && !day.session_count) return 'Weekly off';
+    if (!arr || !arr.length) return day.session_count ? '—' : '—';
+    const parts = [];
+    arr.forEach(s => {
+      const r = s.clock_in_result || ''; const d = s.clock_in_distance_m;
+      const label = r === 'inside' ? 'Inside' + (d != null ? ' ' + Math.round(d) + 'm' : '') : r === 'not_required' ? 'Anywhere' : r === 'wfh_bypass' ? 'WFH' : r === 'on_duty_bypass' ? 'On Duty' : (r || 'Punch');
+      if (s.suspicious_in || s.suspicious_out) parts.push(label + ' ⚠');
+      else if (!parts.includes(label)) parts.push(label);
+    });
+    return parts.join(', ') || '—';
+  }
+  async function loadLog() {
+    const c = ctx(); const body = $id('dkLogBody'); if (!body) return;
+    if (DEMO()) { body.innerHTML = '<tr><td colspan="8" class="dk-empty">Demo preview — sign in to load real attendance logs.</td></tr>'; return; }
+    let from, to; const today = new Date();
+    if (state.logScope === 'month') {
+      const m = state.logMonth || state.month || localDate().slice(0, 7);
+      from = m + '-01'; const [y, mo] = m.split('-').map(Number); to = m + '-' + pad(new Date(y, mo, 0).getDate());
+    } else { to = localDate(today); const f = new Date(today); f.setDate(f.getDate() - 29); from = localDate(f); }
+    body.innerHTML = '<tr><td colspan="8" class="dk-empty">Loading…</td></tr>';
+    try {
+      const [histRes, locRes] = await Promise.all([
+        c.client.rpc('my_attendance_history', { p_company: companyId(), p_from: from, p_to: to }),
+        c.client.rpc('attendance_session_locations', { p_company: companyId(), p_from: from, p_to: to, p_user: null })
+      ]);
+      if (histRes.error) throw histRes.error;
+      if (!locRes.error && Array.isArray(locRes.data)) {
+        const map = {}; locRes.data.forEach(s => { (map[s.work_date] = map[s.work_date] || []).push(s); }); state.locationsByDay = map;
+      }
+      const days = ((histRes.data && histRes.data.days) || []).slice().reverse();
+      if (!days.length) { body.innerHTML = '<tr><td colspan="8" class="dk-empty">No attendance records for this period.</td></tr>'; return; }
+      body.innerHTML = days.map(d => {
+        const cls = ['wfh', 'leave', 'holiday', 'weekly_off'].includes(d.status) ? 'dk-row-' + d.status : '';
+        const arrival = d.first_in ? timeInTz(d.first_in, state.tz) + (d.on_time === false ? ' · Late' : d.on_time === true ? ' · On time' : '') : '—';
+        const pct = d.required_minutes ? Math.min(100, Math.round((d.worked_minutes || 0) / d.required_minutes * 100)) : 0;
+        const locText = logLocationText(d, state.locationsByDay);
+        const locCls = /⚠/.test(locText) ? 'dk-loc-warn' : '';
+        return `<tr class="${cls}"><td>${esc(d.date)} <span class="dk-weekday">${esc(d.weekday || '')}</span></td>
+          <td><div class="dk-mini-bar"><span style="width:${pct}%"></span></div></td>
+          <td class="${locCls}" title="${esc(locText)}">${esc(locText)}</td>
+          <td>${hm(d.worked_minutes)}</td><td>${hm(d.break_minutes)}</td><td>${hm(d.gross_minutes)}</td>
+          <td>${esc(arrival)}</td><td><span class="dk-chip status-${esc(d.status)}">${esc(STATUS_LABEL[d.status] || d.status)}</span></td></tr>`;
+      }).join('');
+    } catch (e) { body.innerHTML = '<tr><td colspan="8" class="dk-empty">' + esc(e.message || 'Unable to load logs') + '</td></tr>'; }
+  }
+  async function loadCalendar() {
+    const grid = $id('dkCalendarGrid'); if (!grid) return;
+    if (DEMO()) { grid.innerHTML = '<div class="dk-empty">Demo preview — calendar is not loaded.</div>'; return; }
+    grid.innerHTML = '<div class="dk-empty">Loading…</div>';
+    try {
+      const m = state.calendarMonth || localDate().slice(0, 7);
+      const { data, error } = await ctx().client.rpc('attendance_calendar', { p_company: companyId(), p_month: m + '-01' });
+      if (error) throw error;
+      const days = (data && data.days) || [];
+      const first = days.length ? new Date(days[0].date + 'T00:00:00').getDay() : 0;
+      const labels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      grid.innerHTML = labels.map(l => `<div class="dk-cal-head">${l}</div>`).join('') + '<div style="grid-column:span ' + first + '"></div>' +
+        days.map(d => `<button type="button" class="dk-cal-day status-${esc(d.status)}" data-cal-date="${esc(d.date)}" title="${esc(STATUS_LABEL[d.status] || d.status)} · ${hm(d.worked_minutes)}"><strong>${new Date(d.date + 'T00:00:00').getDate()}</strong><span>${esc((STATUS_LABEL[d.status] || d.status || '').split(' · ')[0])}</span><small>${d.worked_minutes ? hm(d.worked_minutes) : ''}</small></button>`).join('');
+      grid.querySelectorAll('[data-cal-date]').forEach(b => b.onclick = () => { state.selectedDate = b.dataset.calDate; renderWeekStrip(); loadDay(state.selectedDate); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    } catch (e) { grid.innerHTML = '<div class="dk-empty">' + esc(e.message || 'Unable to load calendar') + '</div>'; }
+  }
+  async function loadRequests() {
+    const c = ctx();
+    if (DEMO()) {
+      $id('dkMyReqList').innerHTML = '<div class="dk-empty">Demo preview.</div>'; $id('dkCorrMyList').innerHTML = '<div class="dk-empty">Demo preview.</div>'; $id('dkShiftSwapList').innerHTML = '<div class="dk-empty">Demo preview.</div>'; return;
+    }
+    try {
+      const [reqs, corr, openSessions] = await Promise.all([
+        c.client.from('attendance_requests').select('id,request_type,start_date,end_date,from_time,to_time,reason,status,created_at').eq('company_id', companyId()).eq('user_id', c.currentUser.id).order('created_at', { ascending: false }).limit(50),
+        c.client.from('attendance_corrections').select('id,work_date,session_id,requested_in_at,requested_out_at,reason,status,created_at').eq('company_id', companyId()).eq('user_id', c.currentUser.id).order('created_at', { ascending: false }).limit(30),
+        c.client.from('attendance_sessions').select('id,work_date,clock_in_at').eq('company_id', companyId()).eq('user_id', c.currentUser.id).is('clock_out_at', null)
+      ]);
+      const reqRows = reqs.data || [];
+      const rowHtml = (r) => {
+        const label = REQ_TYPE_LABEL[r.request_type] || r.request_type;
+        const detail = r.request_type === 'partial_day' ? `${esc(r.start_date)} ${esc(String(r.from_time || '').slice(0, 5))}–${esc(String(r.to_time || '').slice(0, 5))}`
+          : `${esc(r.start_date)}${r.end_date && r.end_date !== r.start_date ? ' → ' + esc(r.end_date) : ''}`;
+        return `<div class="dk-list-row"><div><strong>${esc(label)}</strong> · ${detail} <span class="dk-muted">${esc(r.reason || '')}</span></div><span class="dk-chip status-${esc(r.status)}">${esc(r.status)}</span>${r.status === 'pending' ? `<button type="button" class="dk-btn ghost small" data-cancel-req="${esc(r.id)}">Cancel</button>` : ''}</div>`;
+      };
+      $id('dkMyReqList').innerHTML = reqRows.map(rowHtml).join('') || '<div class="dk-empty">No attendance requests yet.</div>';
+      $id('dkMyReqList').querySelectorAll('[data-cancel-req]').forEach(b => b.onclick = async () => { try { const { error } = await c.client.rpc('cancel_attendance_request', { p_request_id: b.dataset.cancelReq }); if (error) throw error; refresh(); } catch (e) { toast(e.message, true); } });
+      const swapRows = reqRows.filter(r => r.request_type === 'shift_swap');
+      $id('dkShiftSwapList').innerHTML = swapRows.map(rowHtml).join('') || '<div class="dk-empty">No shift / weekly-off requests yet.</div>';
+      $id('dkCorrMyList').innerHTML = (corr.data || []).map(r => `<div class="dk-list-row"><div><strong>Correction · ${esc(r.work_date)}</strong> <span class="dk-muted">In ${esc(timeInTz(r.requested_in_at, state.tz))} · Out ${esc(timeInTz(r.requested_out_at, state.tz))} · ${esc(r.reason || '')}</span></div><span class="dk-chip status-${esc(r.status)}">${esc(r.status)}</span>${r.status === 'pending' ? `<button type="button" class="dk-btn ghost small" data-cancel-corr="${esc(r.id)}">Cancel</button>` : ''}</div>`).join('') || '<div class="dk-empty">No correction requests yet.</div>';
+      $id('dkCorrMyList').querySelectorAll('[data-cancel-corr]').forEach(b => b.onclick = async () => { try { const { error } = await c.client.rpc('cancel_attendance_correction', { p_correction_id: b.dataset.cancelCorr }); if (error) throw error; refresh(); } catch (e) { toast(e.message, true); } });
+      const sessSel = $id('dkCorrSession');
+      if (sessSel) { const cur = sessSel.value; sessSel.innerHTML = '<option value="">No existing session — add a missing punch</option>' + (openSessions.data || []).map(s => `<option value="${esc(s.id)}">Open session · ${esc(s.work_date)} · in ${esc(timeInTz(s.clock_in_at, state.tz))}</option>`).join(''); if (cur) sessSel.value = cur; }
+    } catch (e) { /* RLS/offline */ }
+    loadApprovals();
+  }
+  async function loadApprovals() {
+    const wrap = $id('dkApprovalsWrap'); if (!wrap) return;
+    wrap.classList.toggle('hidden', !(MANAGER() && !DEMO()));
+    if (!MANAGER() || DEMO()) return;
+    const c = ctx();
+    const [reqs, corr] = await Promise.all([
+      c.client.from('attendance_requests').select('id,user_id,request_type,start_date,end_date,from_time,to_time,reason,status').eq('company_id', companyId()).eq('status', 'pending').order('created_at', { ascending: false }).limit(50),
+      c.client.from('attendance_corrections').select('id,user_id,work_date,requested_in_at,requested_out_at,reason,status').eq('company_id', companyId()).eq('status', 'pending').order('created_at', { ascending: false }).limit(50)
+    ]);
+    const reqRows = (reqs.data || []).filter(r => r.user_id !== c.currentUser.id);
+    const corrRows = (corr.data || []).filter(r => r.user_id !== c.currentUser.id);
+    const empName = (id) => { const e = state.employees.find(x => x.id === id); return (e && (e.full_name || e.email)) || 'Employee'; };
+    const html = [
+      ...reqRows.map(r => `<div class="dk-list-row"><div><strong>${esc(empName(r.user_id))}</strong> · ${esc(REQ_TYPE_LABEL[r.request_type] || r.request_type)} · ${esc(r.start_date)}${r.end_date && r.end_date !== r.start_date ? ' → ' + esc(r.end_date) : ''}<div class="dk-muted">${esc(r.reason)}</div></div><div class="dk-row-actions"><button type="button" class="dk-btn primary small" data-req-ok="${esc(r.id)}">Approve</button><button type="button" class="dk-btn ghost small" data-req-no="${esc(r.id)}">Reject</button></div></div>`),
+      ...corrRows.map(r => `<div class="dk-list-row"><div><strong>${esc(empName(r.user_id))}</strong> · Correction ${esc(r.work_date)}<div class="dk-muted">${esc(r.reason)} · In ${esc(timeInTz(r.requested_in_at, state.tz))} Out ${esc(timeInTz(r.requested_out_at, state.tz))}</div></div><div class="dk-row-actions"><button type="button" class="dk-btn primary small" data-corr-ok="${esc(r.id)}">Approve</button><button type="button" class="dk-btn ghost small" data-corr-no="${esc(r.id)}">Reject</button></div></div>`)
+    ].join('');
+    $id('dkApprovalsList').innerHTML = html || '<div class="dk-empty">No pending requests.</div>';
+    $id('dkApprovalsList').querySelectorAll('[data-req-ok],[data-req-no]').forEach(b => b.onclick = async () => {
+      const id = b.dataset.reqOk || b.dataset.reqNo, ok = !!b.dataset.reqOk;
+      try { const { error } = await c.client.rpc('review_attendance_request', { p_request_id: id, p_approve: ok, p_note: ok ? 'Approved' : 'Rejected' }); if (error) throw error; toast(ok ? 'Request approved.' : 'Request rejected.'); refresh(); } catch (e) { toast(e.message, true); }
+    });
+    $id('dkApprovalsList').querySelectorAll('[data-corr-ok],[data-corr-no]').forEach(b => b.onclick = async () => {
+      const id = b.dataset.corrOk || b.dataset.corrNo, ok = !!b.dataset.corrOk;
+      try { const { error } = await c.client.rpc('review_attendance_correction', { p_correction_id: id, p_approve: ok, p_note: ok ? 'Approved' : 'Rejected' }); if (error) throw error; toast(ok ? 'Correction approved.' : 'Correction rejected.'); refresh(); } catch (e) { toast(e.message, true); }
+    });
+  }
+
+  /* ---------------- HR: shifts, offices, toggles, suspicious ---------------- */
+  async function loadEmployees() {
+    if (!HR() || DEMO()) return;
+    try {
+      const { data, error } = await ctx().client.rpc('company_employee_directory', { p_company_id: companyId() });
+      if (error) throw error;
+      state.employees = data || [];
+      const opts = state.employees.map(e => `<option value="${esc(e.id)}">${esc(e.full_name || e.email || e.id)}</option>`).join('');
+      ['dkAssignUser', 'dkOffAssignUser'].forEach(id => { const sel = $id(id); if (sel) { const cur = sel.value; sel.innerHTML = opts; if (cur) sel.value = cur; } });
+    } catch (e) {}
+  }
+  async function loadShifts() {
+    const card = $id('dkShiftCard'); if (card) card.classList.toggle('hidden', !(HR() && !DEMO()));
+    if (!HR() || DEMO()) return;
+    try {
+      const { data, error } = await ctx().client.rpc('company_list_shifts', { p_company: companyId() });
+      if (error) throw error;
+      state.shifts = Array.isArray(data) ? data : [];
+      $id('dkShiftList').innerHTML = state.shifts.filter(s => s.is_active !== false).map(s => `<div class="dk-list-row"><div><strong>${esc(s.name)}</strong> <span class="dk-muted">${esc(String(s.start_time).slice(0, 5))} – ${esc(String(s.end_time).slice(0, 5))} · break ${s.break_minutes}m · required ${hm(s.required_minutes)} · grace ${s.grace_minutes}m${s.is_default ? ' · Default' : ''}</span></div><button type="button" class="dk-btn ghost small" data-disable-shift="${esc(s.id)}">Disable</button></div>`).join('') || '<div class="dk-empty">No shifts yet. Create GENERAL as the default shift.</div>';
+      $id('dkShiftList').querySelectorAll('[data-disable-shift]').forEach(b => b.onclick = async () => { try { const { error } = await ctx().client.rpc('company_delete_shift', { p_shift_id: b.dataset.disableShift }); if (error) throw error; toast('Shift disabled.'); refresh(); } catch (e) { toast(e.message, true); } });
+      const opts = state.shifts.filter(s => s.is_active !== false).map(s => `<option value="${esc(s.id)}">${esc(s.name)} (${esc(String(s.start_time).slice(0, 5))}–${esc(String(s.end_time).slice(0, 5))})</option>`).join('');
+      ['dkAssignShift', 'dkSwapShift'].forEach(id => { const sel = $id(id); if (sel) { const cur = sel.value; sel.innerHTML = opts; if (cur) sel.value = cur; } });
+    } catch (e) { $id('dkShiftList').innerHTML = '<div class="dk-empty">' + esc(e.message || 'Unable to load shifts') + '</div>'; }
+  }
+  async function loadGeoAdmin() {
+    const card = $id('dkGeoAdminCard'); if (card) card.classList.toggle('hidden', !(HR() && !DEMO()));
+    if (!HR() || DEMO()) return;
+    const c = ctx();
+    try {
+      const [offRes, asgRes, setRes, polRes] = await Promise.all([
+        c.client.rpc('company_list_offices', { p_company: companyId() }),
+        c.client.rpc('company_list_office_assignments', { p_company: companyId() }),
+        c.client.rpc('company_list_geolocation_settings', { p_company: companyId() }),
+        c.client.rpc('attendance_policy_get', { p_company: companyId() })
+      ]);
+      state.offices = Array.isArray(offRes.data) ? offRes.data : [];
+      state.geoAssignments = Array.isArray(asgRes.data) ? asgRes.data : [];
+      state.geoSettings = Array.isArray(setRes.data) ? setRes.data : [];
+      state.policy = polRes.data || state.policy;
+      renderOffices(); renderGeoSettings(); renderGeoMap(); renderPolicyText();
+    } catch (e) { /* fallback older schema */ }
+  }
+  function renderOffices() {
+    const list = $id('dkOfficeList'); if (!list) return;
+    list.innerHTML = state.offices.map(o => `<div class="dk-list-row"><div><strong>${esc(o.name)}</strong> <span class="dk-muted">${o.latitude}, ${o.longitude} · radius ${o.radius_m} m · ${o.assigned_count || 0} employee(s)${o.active === false ? ' · archived' : ''}</span></div><div class="dk-row-actions"><button type="button" class="dk-btn ghost small" data-edit-office="${esc(o.id)}">Edit</button>${o.active !== false ? `<button type="button" class="dk-btn ghost small" data-archive-office="${esc(o.id)}">Archive</button>` : ''}</div></div>`).join('') || '<div class="dk-empty">No office locations yet. Add one with coordinates and radius (default 200 m).</div>';
+    list.querySelectorAll('[data-edit-office]').forEach(b => b.onclick = () => {
+      const o = state.offices.find(x => x.id === b.dataset.editOffice); if (!o) return;
+      $id('dkOfficeId').value = o.id; $id('dkOfficeName').value = o.name; $id('dkOfficeLat').value = o.latitude; $id('dkOfficeLng').value = o.longitude; $id('dkOfficeRadius').value = o.radius_m;
+    });
+    list.querySelectorAll('[data-archive-office]').forEach(b => b.onclick = async () => {
+      try { const { error } = await ctx().client.rpc('company_archive_office', { p_office_id: b.dataset.archiveOffice }); if (error) throw error; toast('Office archived.'); refresh(); } catch (e) { toast(e.message, true); }
+    });
+    const sel = $id('dkOffAssignOffice'); if (sel) { const cur = sel.value; sel.innerHTML = state.offices.filter(o => o.active !== false).map(o => `<option value="${esc(o.id)}">${esc(o.name)} (${o.radius_m} m)</option>`).join(''); if (cur) sel.value = cur; }
+    const asgList = $id('dkOfficeAssignList');
+    if (asgList) {
+      const officeName = (id) => (state.offices.find(o => o.id === id) || {}).name || id;
+      const rows = state.geoAssignments.filter(a => (a.office_ids || []).length);
+      asgList.innerHTML = rows.map(a => `<div class="dk-list-row"><div><strong>${esc(a.full_name)}</strong> <span class="dk-muted">${(a.office_ids || []).map(id => esc(officeName(id))).join(', ')}</span></div></div>`).join('') || '<div class="dk-empty">No office assignments yet.</div>';
+    }
+  }
+  function renderGeoSettings() {
+    const body = $id('dkGeoSettingsBody'); if (!body) return;
+    body.innerHTML = state.geoSettings.map(g => `<tr>
+      <td><input type="checkbox" data-geo-check="${esc(g.user_id)}" style="width:auto"></td>
+      <td>${esc(g.full_name || g.user_id)}</td>
+      <td><span class="dk-chip ${g.geolocation_required ? 'status-present' : 'status-rejected'}">${g.geolocation_required ? 'ON' : 'OFF'}</span></td>
+      <td>${g.updated_at ? new Date(g.updated_at).toLocaleString('en-IN') : 'Default'}</td></tr>`).join('') || '<tr><td colspan="4" class="dk-empty">No employees.</td></tr>';
+  }
+  function renderGeoMap() {
+    const el = $id('dkGeoMap'); if (!el) return;
+    if (!window.DKMapView || !window.L) { el.innerHTML = '<div class="dk-empty">Map library unavailable.</div>'; return; }
+    const offices = state.offices.filter(o => o.active !== false).map(o => ({ id: o.id, name: o.name, latitude: Number(o.latitude), longitude: Number(o.longitude), radius_m: Number(o.radius_m) }));
+    if (state.map) { try { state.map.destroy(); } catch (e) {} state.map = null; }
+    void el.offsetWidth;
+    const center = offices.length ? { lat: offices[0].latitude, lng: offices[0].longitude } : { lat: 20.5937, lng: 78.9629 };
+    try {
+      state.map = window.DKMapView.create(el, {
+        center, zoom: offices.length ? 15 : 5, offices: offices,
+        onMapClick: (ll) => { $id('dkOfficeLat').value = ll.lat.toFixed(7); $id('dkOfficeLng').value = ll.lng.toFixed(7); toast('Picked coordinates from map: ' + ll.lat.toFixed(6) + ', ' + ll.lng.toFixed(6)); }
+      });
+      // draw committed office form coordinates as a live preview circle
+      const tl = Number($id('dkOfficeLat').value), tg = Number($id('dkOfficeLng').value);
+      if (isFinite(tl) && isFinite(tg) && $id('dkOfficeLat').value !== '') state.map.setPoints([{ lat: tl, lng: tg, label: $id('dkOfficeName').value || 'New office' }]);
+      updateGeoMapUser();
+    } catch (e) { el.innerHTML = '<div class="dk-empty">Map unavailable: ' + esc(e.message) + '</div>'; }
+  }
+  function updateGeoMapUser() {
+    if (!state.map) return;
+    const p = window.DKGeoService && window.DKGeoService.getLastPosition ? window.DKGeoService.getLastPosition() : null;
+    if (p) state.map.setUserPosition({ lat: p.lat, lng: p.lng, accuracy: p.accuracy });
+  }
+  async function loadSuspicious() {
+    const box = $id('dkSuspiciousList'); if (!box || DEMO()) return;
+    box.innerHTML = '<div class="dk-empty">Loading…</div>';
+    const today = new Date(); const f = new Date(today); f.setDate(f.getDate() - 29);
+    try {
+      const { data, error } = await ctx().client.rpc('company_suspicious_punches', { p_company: companyId(), p_from: localDate(f), p_to: localDate(today) });
+      if (error) throw error;
+      const rows = Array.isArray(data) ? data : [];
+      box.innerHTML = rows.map(s => `<div class="dk-list-row dk-overdue"><div><strong>${esc(s.employee_name)}</strong> · ${esc(s.work_date)} <span class="dk-muted">In ${esc(timeInTz(s.clock_in_at, state.tz))} (${esc(s.clock_in_result || '—')}${s.clock_in_distance_m != null ? ', ' + Math.round(s.clock_in_distance_m) + ' m' : ''})${s.suspicious_in ? ' ⚠ ' + esc(s.suspicious_in_reason || 'flagged') : ''}${s.suspicious_out ? ' · Out ⚠ ' + esc(s.suspicious_out_reason || 'flagged') : ''}</span></div></div>`).join('') || '<div class="dk-empty">No suspicious punches in the last 30 days.</div>';
+    } catch (e) { box.innerHTML = '<div class="dk-empty">' + esc(e.message || 'Unable to load suspicious punches') + '</div>'; }
+  }
+
+  /* ---------------- Refresh + public ---------------- */
+  async function refresh() {
+    if (!isOrg()) return;
+    const box = ensureBox(); buildShell(box);
+    await Promise.all([loadDay(null), loadGeoStatus(), loadStats(), loadLog(), loadRequests(), loadEmployees()]);
+    if (HR()) { loadShifts(); loadGeoAdmin(); } else {
+      const sc = $id('dkShiftCard'); if (sc) sc.classList.add('hidden');
+      const gc = $id('dkGeoAdminCard'); if (gc) gc.classList.add('hidden');
+    }
+    if (state.logTab === 'calendar') loadCalendar();
+    startLiveClockTick();
+  }
+  function focus(section) {
+    let box = $id('dkAttendancePro');
+    if (!box || !box._built) {
+      const dash = $id('dkDashAttendanceMount');
+      if (dash && dash.offsetParent !== null) mountDashboard(); else mountPage();
+      box = $id('dkAttendancePro');
+    }
+    setTimeout(() => {
+      if (!box) return;
+      if (section === 'wfh') { openForm('wfh'); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      else if (section === 'balance') {
+        const b = document.querySelector('#appTabs [data-tab="attendance"]');
+        if (b && !DEMO()) b.click();
+        setTimeout(() => { const el = $id('dkLeaveBalancePanel'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 220);
+      } else box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 180);
+  }
+  if (window.DKShell && window.DKShell.register) {
+    window.DKShell.register({
+      afterTab(tab) {
+        if (tab === 'attendance') { ensurePageBox(); refresh(); }
+      }
+    });
+  }
+  // If a preview session lands directly on dashboard/attendance before this script initialises
+  document.addEventListener('DOMContentLoaded', () => {
+    if (isOrg() && !window.DKDash) { /* wait for DK */ }
+    if (isOrg() && $id('dashboardTab') && !$id('dashboardTab').classList.contains('hidden')) setTimeout(mountDashboard, 300);
+  });
+  window.DKAttendance = { refresh, focus, mountDashboard, mountPage };
+})();
