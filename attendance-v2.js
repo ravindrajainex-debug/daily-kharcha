@@ -79,6 +79,7 @@
               <button type="button" class="dk-btn ghost small" data-open-form="onduty">On Duty</button>
               <button type="button" class="dk-btn ghost small" data-open-form="partial">Partial Day Request</button>
               <button type="button" class="dk-btn ghost small" data-open-form="policy">Attendance Policy</button>
+              <button type="button" class="dk-btn ghost small" id="dkGeoTest">Test my location</button>
             </div>
           </div>
         </div>
@@ -198,7 +199,9 @@
             <form id="dkOfficeForm" class="dk-form-grid">
               <input type="hidden" id="dkOfficeId">
               <label>Name <input type="text" id="dkOfficeName" placeholder="Head Office" required></label>
-              <label>Radius (m) <input type="number" id="dkOfficeRadius" min="1" max="5000" value="200" required></label>
+              <label>Office radius (m) <input type="number" id="dkOfficeRadius" min="1" max="5000" value="200" required></label>
+              <label>Accuracy limit (m) <input type="number" id="dkOfficeAccLimit" min="10" max="2500" value="150" required></label>
+              <label>Max accuracy (m) <input type="number" id="dkOfficeAccMax" min="10" max="5000" value="250" required></label>
               <label>Latitude <input type="number" id="dkOfficeLat" step="0.0000001" min="-90" max="90" required></label>
               <label>Longitude <input type="number" id="dkOfficeLng" step="0.0000001" min="-180" max="180" required></label>
               <div class="span2 dk-row-actions"><button type="submit" class="dk-btn primary">Save Office</button><button type="button" class="dk-btn ghost" id="dkOfficeReset">Reset</button><button type="button" class="dk-btn ghost" id="dkOfficeMapClick">Use my location</button></div>
@@ -292,6 +295,7 @@
       } catch (err) { toast(err.message || 'Correction request failed', true); }
     };
     $id('dkAttClockIn').onclick = () => doClock('in');
+    $id('dkGeoTest').onclick = () => testMyLocation();
     $id('dkAttClockOut').onclick = () => doClock('out');
     // logs tabs
     box.querySelectorAll('[data-logtab]').forEach(b => b.onclick = () => {
@@ -357,12 +361,13 @@
       const lat = Number($id('dkOfficeLat').value), lng = Number($id('dkOfficeLng').value);
       if (!isFinite(lat) || !isFinite(lng)) { toast('Enter valid latitude and longitude.', true); return; }
       try {
-        const { error } = await ctx().client.rpc('company_save_office', { p_company: companyId(), p_id: $id('dkOfficeId').value || null, p_name: $id('dkOfficeName').value.trim(), p_lat: lat, p_lng: lng, p_radius_m: Number($id('dkOfficeRadius').value) || 200, p_active: true });
+        const { error } = await ctx().client.rpc('company_save_office', { p_company: companyId(), p_id: $id('dkOfficeId').value || null, p_name: $id('dkOfficeName').value.trim(), p_lat: lat, p_lng: lng, p_radius_m: Number($id('dkOfficeRadius').value) || 200, p_active: true, p_accuracy_limit_m: Number($id('dkOfficeAccLimit').value) || 150, p_accuracy_max_m: Number($id('dkOfficeAccMax').value) || 250 });
         if (error) throw error;
         toast('Office location saved.'); resetOfficeForm(); refresh();
       } catch (err) { toast(err.message || 'Office save failed', true); }
     };
     $id('dkOfficeReset').onclick = resetOfficeForm;
+    ['dkOfficeLat','dkOfficeLng','dkOfficeRadius'].forEach(id => { const el = $id(id); if (el) el.addEventListener('change', () => { const la = Number($id('dkOfficeLat').value), ln = Number($id('dkOfficeLng').value); if ($id('dkOfficeLat').value !== '' && $id('dkOfficeLng').value !== '' && isFinite(la) && isFinite(ln)) updatePinPreview(la, ln); }); });
     $id('dkOfficeMapClick').onclick = async () => {
       if (DEMO()) return;
       try {
@@ -411,7 +416,7 @@
     $id('dkShiftDefault').checked = true; $id('dkShiftFrom').value = localDate();
     $id('dkShiftWeekOffs').querySelectorAll('input').forEach(i => { i.checked = Number(i.value) === 0; });
   }
-  function resetOfficeForm() { $id('dkOfficeId').value = ''; $id('dkOfficeName').value = ''; $id('dkOfficeLat').value = ''; $id('dkOfficeLng').value = ''; $id('dkOfficeRadius').value = '200'; }
+  function resetOfficeForm() { $id('dkOfficeId').value = ''; $id('dkOfficeName').value = ''; $id('dkOfficeLat').value = ''; $id('dkOfficeLng').value = ''; $id('dkOfficeRadius').value = '200'; $id('dkOfficeAccLimit').value = '150'; $id('dkOfficeAccMax').value = '250'; clearPinPreview(); }
 
   async function submitReq(e, rpcName, argsFn, okMsg, formId) {
     e.preventDefault();
@@ -436,10 +441,12 @@
   }
   function renderPolicyText() {
     const el = $id('dkPolicyText'); if (!el) return;
-    const maxAcc = (state.policy && state.policy.max_accuracy_m) || (state.geoStatus && state.geoStatus.max_accuracy_m) || 100;
-    el.textContent = `GPS accuracy limit: ±${maxAcc} m (maximum allowed GPS error; readings worse than this are rejected). Office radius: 200 m default (allowed distance from an assigned office). These are two separate values. Geolocation required setting: ${state.geoStatus ? (state.geoStatus.geolocation_required ? 'ON' : 'OFF') : 'ON'}${state.geoStatus && state.geoStatus.bypass ? ' · Today bypassed by approved ' + String(state.geoStatus.bypass).toUpperCase() : ''}.`;
+    const lim = (state.geoStatus && state.geoStatus.accuracy_limit_m) || (state.policy && state.policy.max_accuracy_m) || 150;
+    const mx = (state.geoStatus && state.geoStatus.accuracy_max_m) || 250;
+    const off = (state.geoStatus && state.geoStatus.offices || [])[0];
+    el.textContent = `Office radius: ${off ? off.radius_m : 200} m — allowed distance from the office centre (default 200 m). GPS accuracy limit: ±${lim} m (default 150 m) — readings up to ±${mx} m are still accepted inside the office and flagged for HR review; readings worse than ±${mx} m are rejected and you can retry or request a manual punch. Geolocation required setting: ${state.geoStatus ? (state.geoStatus.geolocation_required ? 'ON' : 'OFF') : 'ON'}${state.geoStatus && state.geoStatus.bypass ? ' · Today bypassed by approved ' + String(state.geoStatus.bypass).toUpperCase() : ''}.`;
     $id('dkPolicyForm').classList.toggle('hidden', !HR());
-    if (HR()) $id('dkPolAcc').value = maxAcc;
+    if (HR()) $id('dkPolAcc').value = lim;
   }
 
   /* ---------------- Timings / timeline ---------------- */
@@ -532,6 +539,69 @@
     const el = $id('dkGeoMsg'); if (!el) return;
     el.textContent = text || ''; el.dataset.tone = tone || ''; el.classList.toggle('hidden', !text);
   }
+  function showGeoFailure(message, tone, attempt, detail) {
+    const el = $id('dkGeoMsg'); if (!el) return;
+    el.dataset.tone = tone || 'danger'; el.classList.remove('hidden');
+    el.innerHTML = '<div>' + esc(message) + '</div>' +
+      '<div class="dk-row-actions" style="margin-top:8px">' +
+      '<button type="button" class="dk-btn primary small" id="dkGeoRetry">Retry</button>' +
+      '<button type="button" class="dk-btn ghost small" id="dkGeoManual">Request manual punch</button></div>';
+    const retry = $id('dkGeoRetry'); if (retry) retry.onclick = () => doClock((attempt && attempt.kind) || 'in');
+    const manual = $id('dkGeoManual'); if (manual) manual.onclick = () => requestManualPunch(attempt, detail, message);
+  }
+  async function requestManualPunch(attempt, detail, message) {
+    if (DEMO()) { toast('Demo preview — manual punch is disabled.'); return; }
+    const loc = (attempt && attempt.loc) || (window.DKGeoService && window.DKGeoService.getLastPosition && window.DKGeoService.getLastPosition()) || null;
+    const kind = (attempt && attempt.kind) || 'in';
+    const c = ctx();
+    try {
+      const { data, error } = await c.client.rpc('request_manual_punch', {
+        p_company: companyId(), p_punch_type: kind,
+        p_attempted_at: new Date().toISOString(),
+        p_lat: loc && isFinite(loc.lat) ? loc.lat : null,
+        p_lng: loc && isFinite(loc.lng) ? loc.lng : null,
+        p_accuracy_m: loc && isFinite(loc.accuracy) ? loc.accuracy : null,
+        p_reason: (message || 'Location check failed') + (detail ? ' [' + detail + ']' : '')
+      });
+      if (error) throw error;
+      showGeoMessage('Manual punch (' + (kind === 'in' ? 'Clock In' : 'Clock Out') + ') request sent to your manager for approval.', 'info');
+      toast('Manual punch request sent to your manager.');
+      refresh();
+    } catch (e) { toast(e.message || 'Manual punch request failed', true); }
+  }
+  async function testMyLocation() {
+    if (DEMO()) {
+      if (state.geoStatus && !state.geoStatus.offices.length) state.geoStatus.offices = [{ id: 'demo', name: 'Demo HQ', latitude: 28.6139, longitude: 77.209, radius_m: 200, accuracy_limit_m: 150, accuracy_max_m: 250 }];
+    }
+    const geo = state.geoStatus || {};
+    if (geo.skip_location) { showGeoMessage(geo.bypass ? 'Geofence bypassed today by approved ' + String(geo.bypass).replace('_', ' ') + ' — no location needed.' : 'Geolocation is OFF for your account — no location check needed.', 'info'); return; }
+    if (!geo.offices || !geo.offices.length) { showGeoMessage('No office location is assigned to you. Contact HR/Admin to assign one.', 'warn'); return; }
+    showGeoMessage('Getting your location…', 'info');
+    let p;
+    try {
+      const stopAt = Math.min(...geo.offices.map(o => Number(o.accuracy_limit_m) || 150));
+      if (DEMO()) p = { lat: geo.offices[0].latitude + 0.0004, lng: geo.offices[0].longitude, accuracy: 115 };
+      else p = await window.DKGeoService.getBestPosition({ stopAccuracyM: stopAt, maxWaitMs: 20000 });
+    } catch (e) { showGeoFailure(e.message || 'Location error', e.code === 'PERMISSION_DENIED' ? 'danger' : 'warn', { kind: 'in', loc: null }, e.code); return; }
+    if (window.DKGeoService && window.DKGeoService.getLastPosition && !DEMO()) { /* reading stored */ }
+    // Match the server rule client-side for the preview (server is authoritative for punches).
+    let near = null;
+    if (window.DKGeoUtils) {
+      const offices = geo.offices.map(o => ({ lat: Number(o.latitude), lng: Number(o.longitude), name: o.name, radius_m: Number(o.radius_m), accuracy_limit_m: Number(o.accuracy_limit_m) || 150, accuracy_max_m: Number(o.accuracy_max_m) || 250 }));
+      near = window.DKGeoUtils.nearestPoint({ lat: p.lat, lng: p.lng }, offices);
+    }
+    if (!near) { showGeoMessage('Location found ±' + Math.round(p.accuracy) + ' m', 'info'); return; }
+    const o = geo.offices.find(x => x.name === (near.properties.name || near.point.name)) || geo.offices[0];
+    const radius = Number(o.radius_m) || 200, lim = Number(o.accuracy_limit_m) || 150, max = Number(o.accuracy_max_m) || 250;
+    const dist = near.distanceMeters;
+    const brg = window.DKGeoUtils.bearingDegrees({ lat: p.lat, lng: p.lng }, { lat: near.lat, lng: near.lng });
+    let verdict, tone;
+    if (p.accuracy > max) { verdict = 'Rejected — GPS accuracy ±' + Math.round(p.accuracy) + ' m is worse than the maximum ±' + max + ' m.'; tone = 'danger'; }
+    else if (dist > radius) { verdict = 'Rejected — you are ' + Math.round(dist) + ' m from ' + o.name + ' (office radius ' + radius + ' m).'; tone = 'danger'; }
+    else if (p.accuracy > lim) { verdict = 'Inside office zone — allowed and flagged for HR review (accuracy ±' + Math.round(p.accuracy) + ' m is above the ±' + lim + ' m limit, within ±' + max + ' m max).'; tone = 'warn'; }
+    else { verdict = 'Inside office zone — allowed.'; tone = 'ok'; }
+    showGeoMessage(`Test result: ${Math.round(dist)} m from ${o.name} (office radius ${radius} m) · GPS accuracy ±${Math.round(p.accuracy)} m (limit ±${lim} m, max ±${max} m) · bearing ${Math.round(brg)}° · ${verdict}`, tone);
+  }
   async function doClock(kind) {
     if (DEMO()) { toast('Demo preview — clock in/out is disabled.'); return; }
     if (state.busy) return;
@@ -541,11 +611,16 @@
       // Fetch fresh geo policy/status for today before asking the browser for location.
       const gs = await c.client.rpc('my_attendance_geo_status', { p_company: companyId() });
       if (!gs.error && gs.data) { state.geoStatus = gs.data; state.geoStatus._fetchedAt = Date.now(); renderPolicyText(); updateGeoMapUser(); }
-      const geo = state.geoStatus || { skip_location: false, max_accuracy_m: 100 };
+      const geo = state.geoStatus || { skip_location: false, accuracy_limit_m: 150, accuracy_max_m: 250 };
+      const attempt = { kind: kind, loc: null };
       if (!geo.skip_location) {
-        showGeoMessage('Requesting your location for Clock ' + (kind === 'in' ? 'In' : 'Out') + '…', 'info');
+        showGeoMessage('Getting your location…', 'info');
+        window.DKGeoService.subscribe(function onGeo(st) { if (!state.busy) return; if (st.status === 'requesting') showGeoMessage(st.message || 'Getting your location…', 'info'); });
         try {
-          const loc = await window.DKGeoService.locateForPunch(geo.max_accuracy_m || 100);
+          const stopAt = (geo.offices && geo.offices.length) ? Math.min(...geo.offices.map(o => Number(o.accuracy_limit_m) || 150)) : (Number(geo.accuracy_limit_m) || 150);
+          const best = await window.DKGeoService.getBestPosition({ stopAccuracyM: stopAt, maxWaitMs: 20000 });
+          attempt.loc = best;
+          const loc = { p_lat: best.lat, p_lng: best.lng, p_accuracy_m: best.accuracy };
           params.p_lat = loc.p_lat; params.p_lng = loc.p_lng; params.p_accuracy_m = loc.p_accuracy_m;
           // Client-side Turf preview of distance/bearing (server still validates authoritatively).
           if (geo.offices && geo.offices.length && window.DKGeoUtils) {
@@ -556,7 +631,8 @@
             } else showGeoMessage(`Location found (±${Math.round(loc.p_accuracy_m)} m)`, 'info');
           } else showGeoMessage(`Location found (±${Math.round(loc.p_accuracy_m)} m)`, 'info');
         } catch (e) {
-          showGeoMessage(e.message || 'Location error', e.code === 'PERMISSION_DENIED' ? 'danger' : 'warn');
+          attempt.loc = (window.DKGeoService.getLastPosition && window.DKGeoService.getLastPosition()) || null;
+          showGeoFailure((e.message || 'Location error') + ' You can retry, or request a manual punch for manager approval.', e.code === 'PERMISSION_DENIED' ? 'danger' : 'warn', attempt, e.code);
           toast(e.message || 'Could not get location', true);
           return;
         }
@@ -574,7 +650,12 @@
       }
       if (res.error) throw res.error;
       state.day = Object.assign({}, res.data || {}, { _fetchedAt: Date.now() });
-      if (res.data && res.data.geo && res.data.geo.result === 'inside') showGeoMessage(`Verified inside office · ${Math.round(res.data.geo.distance_m)} m from ${res.data.geo.office_name}`, 'ok');
+      if (res.data && res.data.geo && res.data.geo.result === 'inside') {
+        const gg = res.data.geo;
+        if (gg.suspicious || (gg.accuracy_m != null && gg.accuracy_limit_m != null && Number(gg.accuracy_m) > Number(gg.accuracy_limit_m))) {
+          showGeoMessage('Clocked ' + (kind === 'in' ? 'in' : 'out') + ' · ' + Math.round(gg.distance_m) + ' m from ' + gg.office_name + ' · GPS accuracy ±' + Math.round(gg.accuracy_m || params.p_accuracy_m || 0) + ' m is above the ±' + (gg.accuracy_limit_m || 150) + ' m limit (within ±' + (gg.accuracy_max_m || 250) + ' m max) — flagged for HR review.', 'warn');
+        } else showGeoMessage(`Verified inside office · ${Math.round(gg.distance_m)} m from ${gg.office_name} · GPS accuracy ±${Math.round(gg.accuracy_m || params.p_accuracy_m || 0)} m (limit ±${gg.accuracy_limit_m || 150} m)`, 'ok');
+      }
       else if (res.data && res.data.geo && res.data.geo.result === 'not_required') showGeoMessage('Clocked successfully (geolocation OFF — no location check).', 'ok');
       else if (res.data && res.data.geo && String(res.data.geo.result).endsWith('_bypass')) showGeoMessage('Clocked successfully — WFH/On Duty bypass applied.', 'ok');
       toast(kind === 'in' ? 'Clocked in successfully.' : 'Clocked out successfully.');
@@ -582,19 +663,14 @@
     } catch (err) {
       const detail = err && (err.details || err.code);
       let msg = (err && err.message) || 'Clock action failed.';
-      if (detail === 'OUTSIDE_RADIUS' || /allowed radius/i.test(msg)) {
-        showGeoMessage('Outside office radius: ' + msg, 'danger');
-        if (kind === 'out') {
-          // Offer regularization request for missed clock out without leaving the page.
-          toast(msg + ' Sending a regularization request to your manager is available.', true);
-        } else toast(msg, true);
-      } else if (detail === 'LOW_ACCURACY' || /accuracy is too low/i.test(msg)) {
-        showGeoMessage(msg, 'warn'); toast(msg, true);
-      } else if (detail === 'LOCATION_REQUIRED') {
-        showGeoMessage(msg, 'danger'); toast(msg, true);
-      } else if (detail === 'NO_OFFICE_ASSIGNED') {
-        showGeoMessage(msg, 'danger'); toast(msg, true);
-      } else { showGeoMessage(msg, 'danger'); toast(msg, true); }
+      const lastLoc = (window.DKGeoService.getLastPosition && window.DKGeoService.getLastPosition()) || null;
+      const att = { kind: kind, loc: lastLoc };
+      const isGeo = ['OUTSIDE_RADIUS','LOW_ACCURACY','LOCATION_REQUIRED','NO_OFFICE_ASSIGNED','PERMISSION_DENIED','POSITION_UNAVAILABLE','TIMEOUT','GPS_UNAVAILABLE','UNSUPPORTED'].includes(detail) || /accuracy is too low|allowed radius|location/i.test(msg);
+      if (isGeo) {
+        const hint = /accuracy is too low/i.test(msg) ? ' Try moving near a window/open area or using a phone with Precise Location turned ON.' : '';
+        showGeoFailure(msg + hint + ' You can Retry, request a manual punch (manager approval) with this attempted time and location, or use Test my location first.', detail === 'LOW_ACCURACY' || detail === 'LOCATION_REQUIRED' ? 'warn' : 'danger', att, detail || 'GEO_FAILED');
+      } else showGeoMessage(msg, 'danger');
+      toast(msg, true);
     } finally {
       state.busy = false; renderTimings();
     }
@@ -623,7 +699,7 @@
   async function loadGeoStatus() {
     if (DEMO()) {
       state.geoStatus = { geolocation_required: true, skip_location: false, max_accuracy_m: 100, offices: [{ id: 'demo', name: 'Demo HQ', latitude: 28.6139, longitude: 77.2090, radius_m: 200 }], bypass: null };
-      showGeoMessage('Demo · Geofence ON · accuracy limit ±100 m · office radius 200 m', 'info'); return;
+      showGeoMessage('Demo · Geofence ON · office radius 200 m (allowed distance) · GPS accuracy limit ±150 m (max ±250 m; higher accuracy is flagged)', 'info'); return;
     }
     try {
       const { data, error } = await ctx().client.rpc('my_attendance_geo_status', { p_company: companyId() });
@@ -631,7 +707,7 @@
       state.geoStatus = data || null;
       renderPolicyText();
       if (data && data.skip_location) showGeoMessage(data.bypass ? 'Approved ' + String(data.bypass).replace('_', ' ') + ' day — geofence bypassed.' : 'Geolocation is OFF for your account — location not requested.', 'info');
-      else if (data) showGeoMessage(`Geofence ON · Office radius: ${(data.offices || []).map(o => o.name + ' ' + o.radius_m + ' m').join(', ') || 'no office assigned yet'} · GPS accuracy limit: ±${data.max_accuracy_m || 100} m (separate from office radius)`, 'info');
+      else if (data) showGeoMessage(`Geofence ON · Office radius (allowed distance): ${(data.offices || []).map(o => o.name + ' ' + o.radius_m + ' m').join(', ') || 'no office assigned yet'} · GPS accuracy limit: ±${data.accuracy_limit_m || 150} m (max ±${data.accuracy_max_m || 250} m) — accuracy above the limit but within max is allowed & flagged for HR review`, 'info');
     } catch (e) { /* older db fallback */ }
   }
   async function loadStats() {
@@ -821,10 +897,10 @@
   }
   function renderOffices() {
     const list = $id('dkOfficeList'); if (!list) return;
-    list.innerHTML = state.offices.map(o => `<div class="dk-list-row"><div><strong>${esc(o.name)}</strong> <span class="dk-muted">${o.latitude}, ${o.longitude} · radius ${o.radius_m} m · ${o.assigned_count || 0} employee(s)${o.active === false ? ' · archived' : ''}</span></div><div class="dk-row-actions"><button type="button" class="dk-btn ghost small" data-edit-office="${esc(o.id)}">Edit</button>${o.active !== false ? `<button type="button" class="dk-btn ghost small" data-archive-office="${esc(o.id)}">Archive</button>` : ''}</div></div>`).join('') || '<div class="dk-empty">No office locations yet. Add one with coordinates and radius (default 200 m).</div>';
+    list.innerHTML = state.offices.map(o => `<div class="dk-list-row"><div><strong>${esc(o.name)}</strong> <span class="dk-muted">${o.latitude}, ${o.longitude} · office radius ${o.radius_m} m · accuracy limit ±${o.accuracy_limit_m || 150} m (max ±${o.accuracy_max_m || 250} m) · ${o.assigned_count || 0} employee(s)${o.active === false ? ' · archived' : ''}</span></div><div class="dk-row-actions"><button type="button" class="dk-btn ghost small" data-edit-office="${esc(o.id)}">Edit</button>${o.active !== false ? `<button type="button" class="dk-btn ghost small" data-archive-office="${esc(o.id)}">Archive</button>` : ''}</div></div>`).join('') || '<div class="dk-empty">No office locations yet. Add one with coordinates and radius (default 200 m).</div>';
     list.querySelectorAll('[data-edit-office]').forEach(b => b.onclick = () => {
       const o = state.offices.find(x => x.id === b.dataset.editOffice); if (!o) return;
-      $id('dkOfficeId').value = o.id; $id('dkOfficeName').value = o.name; $id('dkOfficeLat').value = o.latitude; $id('dkOfficeLng').value = o.longitude; $id('dkOfficeRadius').value = o.radius_m;
+      $id('dkOfficeId').value = o.id; $id('dkOfficeName').value = o.name; $id('dkOfficeLat').value = o.latitude; $id('dkOfficeLng').value = o.longitude; $id('dkOfficeRadius').value = o.radius_m; $id('dkOfficeAccLimit').value = o.accuracy_limit_m || 150; $id('dkOfficeAccMax').value = o.accuracy_max_m || 250; updatePinPreview(Number(o.latitude), Number(o.longitude)); if (state.map) state.map.map.panTo([Number(o.latitude), Number(o.longitude)]);
     });
     list.querySelectorAll('[data-archive-office]').forEach(b => b.onclick = async () => {
       try { const { error } = await ctx().client.rpc('company_archive_office', { p_office_id: b.dataset.archiveOffice }); if (error) throw error; toast('Office archived.'); refresh(); } catch (e) { toast(e.message, true); }
@@ -855,14 +931,36 @@
     try {
       state.map = window.DKMapView.create(el, {
         center, zoom: offices.length ? 15 : 5, offices: offices,
-        onMapClick: (ll) => { $id('dkOfficeLat').value = ll.lat.toFixed(7); $id('dkOfficeLng').value = ll.lng.toFixed(7); toast('Picked coordinates from map: ' + ll.lat.toFixed(6) + ', ' + ll.lng.toFixed(6)); }
+        onMapClick: (ll) => { $id('dkOfficeLat').value = ll.lat.toFixed(7); $id('dkOfficeLng').value = ll.lng.toFixed(7); updatePinPreview(ll.lat, ll.lng); toast('Picked coordinates from map: ' + ll.lat.toFixed(6) + ', ' + ll.lng.toFixed(6)); }
       });
-      // draw committed office form coordinates as a live preview circle
+      // Editable draggable pin for the office form coordinates (HR can adjust saved pin on map)
       const tl = Number($id('dkOfficeLat').value), tg = Number($id('dkOfficeLng').value);
-      if (isFinite(tl) && isFinite(tg) && $id('dkOfficeLat').value !== '') state.map.setPoints([{ lat: tl, lng: tg, label: $id('dkOfficeName').value || 'New office' }]);
+      updatePinPreview(tl, tg);
       updateGeoMapUser();
     } catch (e) { el.innerHTML = '<div class="dk-empty">Map unavailable: ' + esc(e.message) + '</div>'; }
   }
+  function clearPinPreview() {
+    if (state.pinMarker && state.map) { try { state.map.map.removeLayer(state.pinMarker); } catch (e) {} }
+    if (state.pinCircle && state.map) { try { state.map.map.removeLayer(state.pinCircle); } catch (e) {} }
+    state.pinMarker = null; state.pinCircle = null;
+  }
+  function updatePinPreview(lat, lng) {
+    if (!state.map || !window.L || !isFinite(lat) || !isFinite(lng)) { clearPinPreview(); return; }
+    const L = window.L, map = state.map.map;
+    const radius = Number($id('dkOfficeRadius') && $id('dkOfficeRadius').value) || 200;
+    if (!state.pinMarker) {
+      state.pinMarker = L.marker([lat, lng], { draggable: true, zIndexOffset: 1000 }).addTo(map).bindTooltip('Drag pin to adjust office location');
+      state.pinCircle = L.circle([lat, lng], { radius, color: '#0b3a6f', weight: 2, dashArray: '4 4', fillOpacity: 0.08 }).addTo(map);
+      state.pinMarker.on('dragend', (ev) => {
+        const ll = ev.target.getLatLng();
+        $id('dkOfficeLat').value = ll.lat.toFixed(7); $id('dkOfficeLng').value = ll.lng.toFixed(7);
+        if (state.pinCircle) state.pinCircle.setLatLng(ll);
+        toast('Pin moved to ' + ll.lat.toFixed(6) + ', ' + ll.lng.toFixed(6) + (($id('dkOfficeId').value) ? ' — click Save Office to update the saved pin.' : ' — click Save Office to create it.'));
+      });
+    } else { state.pinMarker.setLatLng([lat, lng]); if (state.pinCircle) { state.pinCircle.setLatLng([lat, lng]); state.pinCircle.setRadius(radius); } }
+    map.setView([lat, lng], Math.max(map.getZoom(), officesZoom()));
+  }
+  function officesZoom() { return 16; }
   function updateGeoMapUser() {
     if (!state.map) return;
     const p = window.DKGeoService && window.DKGeoService.getLastPosition ? window.DKGeoService.getLastPosition() : null;

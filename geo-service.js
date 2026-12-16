@@ -101,13 +101,90 @@
     });
   }
 
-  /** Locate for a punch and shape the RPC arguments, or throw a user-facing Error. */
+
+  /**
+   * Best-accuracy reading for Clock In/Out: uses watchPosition with
+   * enableHighAccuracy + maximumAge 0 for up to 20 s, keeps the most accurate
+   * reading and stops early once accuracy <= stopAccuracyM (office limit).
+   * Never rejects solely for accuracy; the server applies per-office limits.
+   */
+  function getBestPosition(options) {
+    const opts = options || {};
+    const nav = opts.navigatorRef || root.navigator;
+    if (!isSecureContext(opts.env)) {
+      const err = new Error(errorMessage('INSECURE_CONTEXT'));
+      err.code = 'INSECURE_CONTEXT'; emit({ status: 'error', message: err.message }); return Promise.reject(err);
+    }
+    if (!nav || !nav.geolocation) {
+      const err = new Error(errorMessage('UNSUPPORTED'));
+      err.code = 'UNSUPPORTED'; emit({ status: 'unsupported', message: err.message }); return Promise.reject(err);
+    }
+    if (typeof nav.geolocation.watchPosition !== 'function') {
+      return getCurrentPosition(Object.assign({}, opts, { maxAccuracyM: opts.hardMaxAccuracyM != null ? opts.hardMaxAccuracyM : undefined }));
+    }
+    const stopAt = Number(opts.stopAccuracyM || opts.maxAccuracyM || 150);
+    const maxWaitMs = Number(opts.maxWaitMs || 20000);
+    emit({ status: 'requesting', message: 'Getting your location…' });
+    return new Promise((resolve, reject) => {
+      let best = null, done = false, watchId = null, timer = null, lastErr = null;
+      function cleanup() {
+        if (timer) clearTimeout(timer);
+        if (watchId != null) { try { nav.geolocation.clearWatch(watchId); } catch (e) {} }
+      }
+      function finish(err) {
+        if (done) return; done = true; cleanup();
+        if (err) {
+          emit({ status: err.status || 'error', message: err.message, position: best || undefined });
+          reject(err);
+        } else {
+          emit({ status: 'granted', message: 'Location found (±' + Math.round(best.accuracy) + ' m)', position: best });
+          resolve(best);
+        }
+      }
+      function onPos(pos) {
+        if (done) return;
+        const c = (pos && pos.coords) || {};
+        const reading = { lat: Number(c.latitude), lng: Number(c.longitude), accuracy: Number(c.accuracy), timestamp: (pos && pos.timestamp) || Date.now() };
+        if (!isFinite(reading.lat) || !isFinite(reading.lng)) return;
+        if (!best || (isFinite(reading.accuracy) && reading.accuracy < best.accuracy)) {
+          best = reading;
+          emit({ status: 'requesting', message: 'Getting your location… (best ±' + Math.round(reading.accuracy) + ' m)', position: reading });
+        }
+        // Good enough: stop watching early once within the office accuracy limit.
+        if (isFinite(reading.accuracy) && reading.accuracy <= stopAt) finish(null);
+      }
+      function onErr(e) {
+        const num = e && e.code;
+        const code = num === 1 ? 'PERMISSION_DENIED' : num === 2 ? 'POSITION_UNAVAILABLE' : num === 3 ? 'TIMEOUT' : 'ERROR';
+        const status = code === 'PERMISSION_DENIED' ? 'denied' : code === 'TIMEOUT' ? 'timeout' : code === 'POSITION_UNAVAILABLE' ? 'unavailable' : 'error';
+        const err = new Error(errorMessage(code, { message: e && e.message }));
+        err.code = code; err.status = status; err.original = e;
+        lastErr = err;
+        if (code === 'PERMISSION_DENIED') { finish(err); return; }
+        if (best) { finish(null); return; } // keep waiting until timer if no reading yet
+      }
+      timer = setTimeout(() => {
+        if (best) { finish(null); return; }
+        const err = lastErr || (function () { const x = new Error(errorMessage('TIMEOUT')); x.code = 'TIMEOUT'; x.status = 'timeout'; return x; })();
+        finish(err);
+      }, maxWaitMs);
+      try {
+        watchId = nav.geolocation.watchPosition(onPos, onErr, { enableHighAccuracy: true, maximumAge: 0, timeout: opts.timeoutMs || 15000 });
+      } catch (e) {
+        const err = new Error(errorMessage('UNSUPPORTED', { message: e && e.message }));
+        err.code = 'UNSUPPORTED'; err.status = 'unsupported'; finish(err);
+      }
+    });
+  }
+
+  /** Locate for a punch: best reading via watchPosition (up to 20 s). */
   async function locateForPunch(maxAccuracyM, options) {
-    const p = await getCurrentPosition(Object.assign({}, options, { maxAccuracyM: maxAccuracyM != null ? maxAccuracyM : 100 }));
+    const opts = Object.assign({}, options, { stopAccuracyM: maxAccuracyM != null ? maxAccuracyM : 150 });
+    const p = await getBestPosition(opts);
     return { p_lat: p.lat, p_lng: p.lng, p_accuracy_m: p.accuracy };
   }
 
   function reset() { emit({ status: 'idle', message: '', position: null }); }
 
-  return { getCurrentPosition, locateForPunch, subscribe, getState, getLastPosition, reset, errorMessage, isSecureContext, _state: state };
+  return { getCurrentPosition, getBestPosition, locateForPunch, subscribe, getState, getLastPosition, reset, errorMessage, isSecureContext, _state: state };
 });
