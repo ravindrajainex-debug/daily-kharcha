@@ -26,7 +26,7 @@
     catch (e) { return d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: !use24 }); }
   };
   const dtToIso = (val) => { if (!val) return null; const d = new Date(val); return isNaN(d.getTime()) ? null : d.toISOString(); };
-  const STATUS_LABEL = { working: 'Working', present: 'Present · On Time', late: 'Present · Late', missed_clock_out: 'Missed clock out', wfh: 'WFH', leave: 'Leave', holiday: 'Holiday', weekly_off: 'Weekly off', absent: 'Absent', not_started: 'Not started' };
+  const STATUS_LABEL = { working: 'Working', present: 'Present · On Time', late: 'Present · Late', missed_clock_out: 'Missed clock out', wfh: 'WFH', leave: 'Leave', holiday: 'Holiday', weekly_off: 'Weekly off', absent: 'Absent', not_started: 'Not started', no_shift: 'No shift assigned', upcoming: 'Upcoming' };
   const REQ_TYPE_LABEL = { wfh: 'WFH', on_duty: 'On Duty', partial_day: 'Partial Day', shift_swap: 'Shift / Weekly Off Swap' };
   const state = {
     tz: 'Asia/Kolkata', month: localDate().slice(0, 7), logScope: '30', logTab: 'log', reqTab: 'requests',
@@ -125,7 +125,7 @@
             <label>Max GPS accuracy (metres) <input type="number" id="dkPolAcc" min="10" max="5000" step="1" required></label>
             <div class="dk-form-actions"><button type="submit" class="dk-btn primary">Save Policy</button></div>
           </form>
-          <p class="dk-muted">Geofence: Clock In/Out is validated on the server (Haversine distance) against your assigned office radius (default 200 m). Approved WFH / On Duty days bypass the radius. Coordinates are requested only when you press Clock In/Out — no background tracking.</p>
+          <p class="dk-muted">Geofence: Clock In/Out is validated on the server (Haversine distance) against your assigned office radius (default 200 m — this is the allowed distance). Separately, GPS readings with error worse than ±100 m (the accuracy limit) are rejected and you are asked to retry. Approved WFH / On Duty days bypass the office radius. Coordinates are requested only when you press Clock In/Out — no background tracking.</p>
         </div>
       </div>
 
@@ -343,6 +343,8 @@
     $id('dkAssignForm').onsubmit = async (e) => {
       e.preventDefault();
       if (DEMO()) return;
+      if (!$id('dkAssignUser').value) { toast('Choose an employee to assign.', true); return; }
+      if (!$id('dkAssignShift').value) { toast('Create a shift first, then assign it.', true); return; }
       try {
         const { error } = await ctx().client.rpc('company_assign_shift', { p_company: companyId(), p_user: $id('dkAssignUser').value, p_shift_id: $id('dkAssignShift').value, p_effective_from: $id('dkAssignFrom').value || localDate() });
         if (error) throw error; toast('Shift assigned.'); refresh();
@@ -435,7 +437,7 @@
   function renderPolicyText() {
     const el = $id('dkPolicyText'); if (!el) return;
     const maxAcc = (state.policy && state.policy.max_accuracy_m) || (state.geoStatus && state.geoStatus.max_accuracy_m) || 100;
-    el.textContent = `Location accuracy limit: ±${maxAcc} m (readings worse than this are rejected and you are asked to retry). Default office radius: 200 m. Geolocation required setting: ${state.geoStatus ? (state.geoStatus.geolocation_required ? 'ON' : 'OFF') : 'ON'}${state.geoStatus && state.geoStatus.bypass ? ' · Today bypassed by approved ' + String(state.geoStatus.bypass).toUpperCase() : ''}.`;
+    el.textContent = `GPS accuracy limit: ±${maxAcc} m (maximum allowed GPS error; readings worse than this are rejected). Office radius: 200 m default (allowed distance from an assigned office). These are two separate values. Geolocation required setting: ${state.geoStatus ? (state.geoStatus.geolocation_required ? 'ON' : 'OFF') : 'ON'}${state.geoStatus && state.geoStatus.bypass ? ' · Today bypassed by approved ' + String(state.geoStatus.bypass).toUpperCase() : ''}.`;
     $id('dkPolicyForm').classList.toggle('hidden', !HR());
     if (HR()) $id('dkPolAcc').value = maxAcc;
   }
@@ -457,22 +459,27 @@
   }
   function renderTimings() {
     const d = state.day; if (!d) return;
-    const req = Number(d.required_minutes) || 480;
+    const hasTarget = d.has_target != null ? !!d.has_target : (!!d.shift_name && Number(d.required_minutes) > 0);
+    const req = hasTarget ? (Number(d.required_minutes) || 0) : 0;
     const isToday = d.date === state.today;
     $id('dkAttTodayDate').textContent = new Date(d.date + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }) + (isToday ? ' · Today' : '');
     const sh = d.shift_name ? `${d.shift_name} · ${d.shift_start} – ${d.shift_end}${d.shift_break_minutes ? ' · ' + d.shift_break_minutes + 'm break' : ''}` : (d.is_leave ? 'Leave' : d.is_wfh ? 'Work From Home' : d.is_holiday ? 'Holiday' : d.is_weekly_off ? 'Weekly Off' : 'No shift assigned');
     $id('dkAttTodayShift').textContent = sh;
     const worked = computeWorked(d);
     $id('dkAttTodayWorked').textContent = 'Worked ' + hm(worked);
-    $id('dkAttTodayReq').textContent = hm(worked) + ' / ' + hm(req) + ' required';
-    $id('dkAttTodayFill').style.width = Math.min(100, req ? Math.round(worked / req * 100) : 0) + '%';
+    $id('dkAttTodayReq').textContent = hasTarget ? (hm(worked) + ' / ' + hm(req) + ' required') : (d.shift_name ? 'No target hours set' : 'No shift assigned — no target hours');
+    $id('dkAttTodayFill').style.width = (hasTarget && req) ? Math.min(100, Math.round(worked / req * 100)) + '%' : '0%';
     $id('dkTimingDur').textContent = 'Duration ' + hm(worked);
     $id('dkTimingBreak').textContent = 'Break ' + hm(d.break_minutes || 0);
     const st = $id('dkAttTodayStatus'); st.textContent = STATUS_LABEL[d.status] || d.status || '—';
     const open = !!(d.sessions || []).find(s => s.open);
     const inBtn = $id('dkAttClockIn'), outBtn = $id('dkAttClockOut');
-    if (inBtn) inBtn.disabled = !isToday || open || state.busy;
-    if (outBtn) outBtn.disabled = !open || state.busy;
+    const gs = state.geoStatus;
+    const noOfficeBlock = !!(gs && gs.geolocation_required && !gs.skip_location && !(gs.offices || []).length);
+    if (inBtn) { inBtn.disabled = !isToday || open || state.busy || noOfficeBlock; inBtn.title = noOfficeBlock ? 'No office location is assigned to you. Contact HR/Admin to assign one.' : ''; }
+    if (outBtn) { outBtn.disabled = !open || state.busy || (noOfficeBlock && !open); }
+    const gm = $id('dkGeoMsg');
+    if (noOfficeBlock && gm) { gm.textContent = 'Clock In disabled: Geolocation is ON but no office location is assigned to you. Contact HR/Admin to assign an office.'; gm.dataset.tone = 'warn'; gm.classList.remove('hidden'); }
     // Timeline bar: position shift span and session fills over a 16h window around shift start
     const tl = $id('dkTimelineShift'), fill = $id('dkTimelineFill');
     if (tl && fill) {
@@ -624,7 +631,7 @@
       state.geoStatus = data || null;
       renderPolicyText();
       if (data && data.skip_location) showGeoMessage(data.bypass ? 'Approved ' + String(data.bypass).replace('_', ' ') + ' day — geofence bypassed.' : 'Geolocation is OFF for your account — location not requested.', 'info');
-      else if (data) showGeoMessage(`Geofence ON · within ${data.max_accuracy_m || 100} m accuracy of an assigned office (${(data.offices || []).map(o => o.name + ' ' + o.radius_m + ' m').join(', ') || 'no office assigned yet'})`, 'info');
+      else if (data) showGeoMessage(`Geofence ON · Office radius: ${(data.offices || []).map(o => o.name + ' ' + o.radius_m + ' m').join(', ') || 'no office assigned yet'} · GPS accuracy limit: ±${data.max_accuracy_m || 100} m (separate from office radius)`, 'info');
     } catch (e) { /* older db fallback */ }
   }
   async function loadStats() {
@@ -768,7 +775,13 @@
       const { data, error } = await ctx().client.rpc('company_employee_directory', { p_company_id: companyId() });
       if (error) throw error;
       state.employees = data || [];
-      const opts = state.employees.map(e => `<option value="${esc(e.id)}">${esc(e.full_name || e.email || e.id)}</option>`).join('');
+      if (!state.employees.length) {
+        try {
+          const alt = await ctx().client.rpc('company_org_directory', { p_company: companyId() });
+          state.employees = (alt.data || []).map(e => ({ id: e.user_id, full_name: e.full_name || e.email || e.user_id }));
+        } catch (e2) {}
+      }
+      const opts = '<option value="">Select employee…</option>' + state.employees.map(e => `<option value="${esc(e.id)}">${esc(e.full_name || e.email || e.id)}</option>`).join('');
       ['dkAssignUser', 'dkOffAssignUser'].forEach(id => { const sel = $id(id); if (sel) { const cur = sel.value; sel.innerHTML = opts; if (cur) sel.value = cur; } });
     } catch (e) {}
   }
@@ -781,8 +794,11 @@
       state.shifts = Array.isArray(data) ? data : [];
       $id('dkShiftList').innerHTML = state.shifts.filter(s => s.is_active !== false).map(s => `<div class="dk-list-row"><div><strong>${esc(s.name)}</strong> <span class="dk-muted">${esc(String(s.start_time).slice(0, 5))} – ${esc(String(s.end_time).slice(0, 5))} · break ${s.break_minutes}m · required ${hm(s.required_minutes)} · grace ${s.grace_minutes}m${s.is_default ? ' · Default' : ''}</span></div><button type="button" class="dk-btn ghost small" data-disable-shift="${esc(s.id)}">Disable</button></div>`).join('') || '<div class="dk-empty">No shifts yet. Create GENERAL as the default shift.</div>';
       $id('dkShiftList').querySelectorAll('[data-disable-shift]').forEach(b => b.onclick = async () => { try { const { error } = await ctx().client.rpc('company_delete_shift', { p_shift_id: b.dataset.disableShift }); if (error) throw error; toast('Shift disabled.'); refresh(); } catch (e) { toast(e.message, true); } });
-      const opts = state.shifts.filter(s => s.is_active !== false).map(s => `<option value="${esc(s.id)}">${esc(s.name)} (${esc(String(s.start_time).slice(0, 5))}–${esc(String(s.end_time).slice(0, 5))})</option>`).join('');
-      ['dkAssignShift', 'dkSwapShift'].forEach(id => { const sel = $id(id); if (sel) { const cur = sel.value; sel.innerHTML = opts; if (cur) sel.value = cur; } });
+      const activeShifts = state.shifts.filter(s => s.is_active !== false);
+      const opts = activeShifts.length
+        ? activeShifts.map(s => `<option value="${esc(s.id)}">${esc(s.name)} (${esc(String(s.start_time).slice(0, 5))}–${esc(String(s.end_time).slice(0, 5))})</option>`).join('')
+        : '<option value="">No shifts yet — create a shift first (e.g. GENERAL)</option>';
+      ['dkAssignShift', 'dkSwapShift'].forEach(id => { const sel = $id(id); if (sel) { const cur = sel.value; sel.innerHTML = opts; if (cur && activeShifts.some(x => x.id === cur)) sel.value = cur; } });
     } catch (e) { $id('dkShiftList').innerHTML = '<div class="dk-empty">' + esc(e.message || 'Unable to load shifts') + '</div>'; }
   }
   async function loadGeoAdmin() {
