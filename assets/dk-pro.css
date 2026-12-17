@@ -346,3 +346,8 @@ body.dk-pro .dk-profile-dropdown, body.dk-pro .profile-dropdown { background: #f
 body.dk-pro .profile-avatar { background: #eef3f8; border-color: #d7e1ea; }
 body.dk-pro .dk-initials { background: linear-gradient(135deg, #0f8a4d, #0b6b3d); }
 body.dk-pro .dk-toast { background: #0b3a6f; border-color: #0f8a4d; }
+
+/* Hide dashboard-only header widgets (colleague search / notifications) on login and auth screens */
+.dk-colleague-wrap, .dk-notif-wrap { display: none !important; }
+body.dk-pro .dk-colleague-wrap { display: block !important; }
+body.dk-pro .dk-notif-wrap { display: block !important; }
