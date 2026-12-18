@@ -37,6 +37,7 @@
     if (on) ensureHeaderWidgets();
   }
   function ensureHeaderWidgets() {
+    const header = document.querySelector('header');
     const actions = document.querySelector('.header-actions');
     if (!actions) return;
     // Initials avatar inside existing account menu button
@@ -48,13 +49,30 @@
       btn.insertBefore(span, btn.firstChild);
     }
     updateInitials();
-    // Colleague search
+    // Organization name right next to brand + center-left search bar
+    const brand = header && header.querySelector('.brand');
+    if (header && !$id('dkOrgHeaderName')) {
+      const orgEl = document.createElement('div');
+      orgEl.id = 'dkOrgHeaderName';
+      orgEl.className = 'dk-org-header-name';
+      if (brand && brand.nextSibling) header.insertBefore(orgEl, brand.nextSibling);
+      else header.insertBefore(orgEl, actions);
+    }
+    const orgEl = $id('dkOrgHeaderName');
+    if (orgEl) {
+      const compName = (ctx().activeCompany && ctx().activeCompany.company_name) || (DEMO() ? 'Demo Company' : '');
+      orgEl.textContent = compName;
+      orgEl.classList.toggle('hidden', !compName);
+    }
     if (!$id('dkColleagueSearch')) {
       const wrap = document.createElement('div');
       wrap.id = 'dkColleagueWrap';
       wrap.className = 'dk-colleague-wrap';
-      wrap.innerHTML = '<div class="dk-colleague-box"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg><input id="dkColleagueSearch" type="search" placeholder="Search colleagues…" autocomplete="off" aria-label="Search colleagues"></div><div id="dkColleagueResults" class="dk-dropdown hidden"></div>';
-      actions.insertBefore(wrap, actions.firstChild);
+      wrap.innerHTML = '<div class="dk-colleague-box"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg><input id="dkColleagueSearch" type="search" placeholder="Search employees or actions (Ex: Apply Leave)" autocomplete="off" aria-label="Search employees or actions"></div><div id="dkColleagueResults" class="dk-dropdown hidden"></div>';
+      const anchor = $id('dkOrgHeaderName');
+      if (header && anchor && anchor.nextSibling) header.insertBefore(wrap, anchor.nextSibling);
+      else if (header) header.insertBefore(wrap, actions);
+      else actions.insertBefore(wrap, actions.firstChild);
       bindColleagueSearch();
     }
     // Notifications bell
@@ -62,9 +80,10 @@
       const wrap = document.createElement('div');
       wrap.className = 'dk-notif-wrap';
       wrap.innerHTML = '<button id="dkNotifBtn" type="button" class="dk-notif-btn" aria-label="Notifications" title="Notifications"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span id="dkNotifBadge" class="dk-notif-badge hidden">0</span></button><div id="dkNotifDropdown" class="dk-dropdown hidden"></div>';
-      actions.insertBefore(wrap, $id('language') || actions.firstChild);
+      actions.insertBefore(wrap, $id('profileMenu') || actions.lastChild);
       $id('dkNotifBtn').onclick = (e) => { e.stopPropagation(); toggleNotifications(); };
     }
+    initProfileMenuExtras();
   }
   function updateInitials() {
     const c = ctx();
@@ -140,27 +159,23 @@
     syncTheme();
     const name = (c.profile && c.profile.full_name) || 'there';
     const companyName = (c.activeCompany && c.activeCompany.company_name) || 'Demo Company';
-    const first = String(name).split(/\s+/)[0] || 'there';
+    const logoUrl = c.activeCompany && c.activeCompany.logo_url;
+    const first = String(name).trim().split(/\s+/)[0] || 'there';
+    const logoHtml = logoUrl
+      ? `<img class="dk-company-logo-badge" src="${esc(logoUrl)}" alt="${esc(companyName)} logo">`
+      : `<div class="dk-company-logo-fallback" title="${esc(companyName)}">${esc(companyName.slice(0, 2).toUpperCase())}</div>`;
     root.innerHTML = `
       <div class="dk-dash">
-        <div class="dk-dash-head">
-          <div>
-            <div class="dk-eyebrow">Employee Dashboard</div>
-            <h2>Welcome back, ${esc(first)} 👋</h2>
-            <p class="dk-muted">${esc(companyName)} · ${esc((c.profile && c.profile.designation) || 'Employee')}</p>
-          </div>
-          <div class="dk-date-chip" id="dkTodayChip"></div>
+        <div class="dk-dash-welcome">
+          <h2>Welcome ${esc(first)}!</h2>
+          ${logoHtml}
         </div>
-        <section class="dk-quick" aria-label="Quick actions">
-          ${QUICK.map(q => `<button type="button" class="dk-quick-btn" data-q="${q.key}"><span class="dk-q-ico">${icon(q.icon)}</span><span>${esc(q.label)}</span></button>`).join('')}
-        </section>
         <div id="dkDashAttendanceMount" class="dk-dash-attendance" aria-label="Attendance"></div>
         <section class="dk-modules">
           <div class="dk-section-head"><h3>Modules</h3><span class="dk-muted">Open a workspace</span></div>
           <div class="dk-module-grid" id="dkModuleGrid"></div>
         </section>
       </div>`;
-    $id('dkTodayChip').textContent = formatLongDate(new Date());
     renderModules();
     bindDashboardActions();
     if (window.DKAttendance && window.DKAttendance.mountDashboard) setTimeout(() => window.DKAttendance.mountDashboard(), 0);
@@ -338,26 +353,120 @@
     });
     input.addEventListener('focus', () => { if (input.value.trim()) box.classList.remove('hidden'); });
     document.addEventListener('click', (e) => { if (!e.target.closest('#dkColleagueWrap')) box.classList.add('hidden'); });
+    document.addEventListener('keydown', (e) => {
+      if (e.altKey && (e.key === 'k' || e.key === 'K')) {
+        e.preventDefault();
+        input.focus();
+        input.select();
+      }
+    });
   }
+  async function openColleagueProfile(person) {
+    if (!person) return;
+    let dlg = $id('dkColleagueModal');
+    if (!dlg) {
+      dlg = document.createElement('dialog');
+      dlg.id = 'dkColleagueModal';
+      dlg.className = 'dk-raise-modal dk-light-modal dk-person-modal';
+      document.body.appendChild(dlg);
+      dlg.onclick = (e) => { if (e.target === dlg) dlg.close(); };
+    }
+    const c = ctx();
+    let detail = Object.assign({}, person);
+    if (!DEMO() && c.client && c.activeCompany) {
+      try {
+        const { data } = await c.client.rpc('company_org_directory', { p_company: c.activeCompany.id });
+        if (Array.isArray(data)) {
+          const match = data.find(r => (person.user_id && r.user_id === person.user_id) || (person.id && r.user_id === person.id) || (person.full_name && r.full_name === person.full_name));
+          if (match) detail = Object.assign({}, detail, match);
+        }
+      } catch (e) {}
+    }
+    const compName = (c.activeCompany && c.activeCompany.company_name) || 'Demo Company';
+    const fullName = detail.full_name || 'Employee';
+    const parts = String(fullName).trim().split(/\s+/).filter(Boolean);
+    const ini = ((parts[0] || 'E')[0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
+    const avatarHtml = detail.avatar_url
+      ? `<img class="dk-person-avatar" src="${esc(detail.avatar_url)}" alt="${esc(fullName)}">`
+      : `<div class="dk-person-avatar dk-person-ini">${esc(ini)}</div>`;
+    dlg.innerHTML = `
+      <div class="dk-person-banner">
+        <button type="button" class="dk-person-close" id="dkPersonClose" aria-label="Close">✕</button>
+        <div class="dk-person-hero">
+          ${avatarHtml}
+          <div class="dk-person-title">
+            <div class="dk-person-name-row">
+              <h3>${esc(fullName)}</h3>
+              <span class="dk-person-badge">${esc(detail.employment_status || 'Active')}</span>
+            </div>
+            <p>${esc(detail.designation || detail.role || 'Employee')}</p>
+          </div>
+        </div>
+      </div>
+      <div class="dk-person-contact">
+        ${detail.email ? `<span>✉ ${esc(detail.email)}</span>` : ''}
+        ${detail.phone ? `<span>📞 ${esc(detail.phone)}</span>` : ''}
+        ${detail.employee_code ? `<span>🪪 ${esc(detail.employee_code)}</span>` : ''}
+        ${detail.location ? `<span>📍 ${esc(detail.location)}</span>` : ''}
+      </div>
+      <div class="dk-person-meta-grid">
+        <div><small>Organization</small><strong>${esc(compName)}</strong></div>
+        <div><small>Department</small><strong>${esc(detail.department || detail.department_name || '—')}</strong></div>
+        <div><small>Designation</small><strong>${esc(detail.designation || detail.designation_name || '—')}</strong></div>
+        <div><small>Reporting Manager</small><strong>${esc(detail.reporting_to_name || detail.manager_name || '—')}</strong></div>
+      </div>
+      <div class="dk-person-sections">
+        <div class="dk-person-box"><small>About</small><p>${esc(detail.about || detail.bio || 'No bio added yet.')}</p></div>
+        <div class="dk-person-box"><small>Primary Details</small><p>Member of <strong>${esc(compName)}</strong>${detail.team_name ? ' · Team: ' + esc(detail.team_name) : ''}</p></div>
+      </div>`;
+    dlg.querySelector('#dkPersonClose').onclick = () => dlg.close();
+    if (typeof dlg.showModal === 'function') dlg.showModal();
+  }
+  const SEARCH_ACTIONS = [
+    { label: 'Apply Leave', sub: 'Action · Leave / Approval', run: () => clickTab('leave') },
+    { label: 'Apply WFH', sub: 'Action · Work From Home', run: () => { if (window.DKAttendance && window.DKAttendance.focus) window.DKAttendance.focus('wfh'); else clickTab('attendance'); } },
+    { label: 'Raise Request', sub: 'Action · Attendance Requests', run: () => { clickTab('attendance'); setTimeout(() => { const b = $id('dkRaiseReqBtn'); if (b) b.click(); }, 180); } },
+    { label: 'View Payslip', sub: 'Action · Finance / Salary Slips', run: () => { if (window.DKFinance) window.DKFinance.open('slips'); else clickTab('finance'); } },
+    { label: 'Raise Expense', sub: 'Action · Expenses', run: () => clickTab('expenses') },
+    { label: 'Attendance', sub: 'Module · Clock In / Out & Logs', run: () => clickTab('attendance') },
+    { label: 'Finance', sub: 'Module · Salary, Payslips & Advance', run: () => { if (window.DKFinance) window.DKFinance.open('summary'); else clickTab('finance'); } },
+    { label: 'My profile', sub: 'Account · Profile & Details', run: () => clickTab('profile') }
+  ];
   async function runColleagueSearch(q) {
     const box = $id('dkColleagueResults'); if (!box) return;
     const c = ctx();
+    const ql = q.toLowerCase();
+    const actMatches = SEARCH_ACTIONS.filter(a => a.label.toLowerCase().includes(ql) || a.sub.toLowerCase().includes(ql));
     box.classList.remove('hidden');
+    let people = [];
     if (DEMO()) {
-      const demo = [{ full_name: 'Rahul Sharma', designation: 'Sales Manager', department: 'Sales' }, { full_name: 'Priya Verma', designation: 'HR Executive', department: 'Human Resources' }]
-        .filter(r => r.full_name.toLowerCase().includes(q.toLowerCase()));
-      box.innerHTML = demo.length ? demo.map(r => `<div class="dk-result"><strong>${esc(r.full_name)}</strong><span>${esc(r.designation)} · ${esc(r.department)}</span></div>`).join('') : '<div class="dk-empty">No colleagues found</div>';
-      return;
+      people = [
+        { full_name: 'Rahul Sharma', designation: 'Sales Manager', department: 'Sales', email: 'rahul.sharma@demo.local', phone: '+91-9820011223', employee_code: 'DK-0102', reporting_to_name: 'Bindu Nair', location: 'Mumbai', employment_status: 'Active' },
+        { full_name: 'Priya Verma', designation: 'HR Executive', department: 'Human Resources', email: 'priya.verma@demo.local', phone: '+91-9820044556', employee_code: 'DK-0108', reporting_to_name: 'Bindu Nair', location: 'Pune', employment_status: 'Active' }
+      ].filter(r => r.full_name.toLowerCase().includes(ql) || r.designation.toLowerCase().includes(ql) || r.department.toLowerCase().includes(ql));
+    } else {
+      try {
+        const { data, error } = await c.client.rpc('dashboard_colleague_search', { p_company: c.activeCompany.id, p_query: q });
+        if (!error && Array.isArray(data)) people = data;
+      } catch (e) {}
     }
-    box.innerHTML = '<div class="dk-empty">Searching…</div>';
-    try {
-      const { data, error } = await c.client.rpc('dashboard_colleague_search', { p_company: c.activeCompany.id, p_query: q });
-      if (error) throw error;
-      const rows = data || [];
-      box.innerHTML = rows.length ? rows.map(r => `<div class="dk-result"><strong>${esc(r.full_name)}</strong><span>${esc(r.designation || 'Employee')}${r.department ? ' · ' + esc(r.department) : ''}</span></div>`).join('') : '<div class="dk-empty">No colleagues found</div>';
-    } catch (e) {
-      box.innerHTML = '<div class="dk-empty">' + esc(e.message || 'Search unavailable') + '</div>';
-    }
+    const actHtml = actMatches.map((a, idx) => `<button type="button" class="dk-result dk-result-btn" data-act-idx="${idx}"><strong>${esc(a.label)}</strong><span>${esc(a.sub)}</span></button>`).join('');
+    const peopleHtml = people.map((r, idx) => `<button type="button" class="dk-result dk-result-btn" data-person-idx="${idx}"><strong>${esc(r.full_name)}</strong><span>${esc(r.designation || 'Employee')}${r.department ? ' · ' + esc(r.department) : ''}</span></button>`).join('');
+    box.innerHTML = (actHtml + peopleHtml) || '<div class="dk-empty">No matching employees or actions</div>';
+    box.querySelectorAll('[data-act-idx]').forEach(btn => {
+      btn.onclick = () => {
+        const item = actMatches[Number(btn.dataset.actIdx)];
+        box.classList.add('hidden');
+        if (item && item.run) item.run();
+      };
+    });
+    box.querySelectorAll('[data-person-idx]').forEach(btn => {
+      btn.onclick = () => {
+        const person = people[Number(btn.dataset.personIdx)];
+        box.classList.add('hidden');
+        openColleagueProfile(person);
+      };
+    });
   }
 
   /* ---------------- Notifications ---------------- */
@@ -407,7 +516,7 @@
     if (!$id('financeTabButton')) {
       const btn = document.createElement('button');
       btn.type = 'button'; btn.className = 'tab'; btn.id = 'financeTabButton'; btn.dataset.tab = 'finance';
-      btn.textContent = 'Finance';
+      btn.innerHTML = '<span class="nav-ico" aria-hidden="true">' + icon('wallet') + '</span><span class="nav-label">Finance</span>';
       btn.addEventListener('click', (ev) => {
         ev.stopImmediatePropagation();
         if (DEMO()) { toast('Demo preview — sign in with a real account to open this module.'); return; }
@@ -508,6 +617,140 @@
     setTimeout(syncTheme, 50);
     setTimeout(() => { syncTheme(); if (ctx().demoMode) { loadNotifications(); if ($id('dashboardTab') && !$id('dashboardTab').classList.contains('hidden')) { const b = document.querySelector('#appTabs [data-tab="dashboard"]'); if (b && b.classList.contains('active')) b.click(); } } }, 300);
   }
+  /* ---------------- Profile dropdown extras (Display mode, Theme color, Prefs, Password) ---------------- */
+  function applyDisplayMode(mode) {
+    const m = mode || localStorage.getItem('dk_display_mode') || 'light';
+    try { localStorage.setItem('dk_display_mode', m); } catch (e) {}
+    const dark = m === 'dark' || (m === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.body.classList.toggle('dk-dark', dark);
+    const lbl = $id('menuDisplayVal');
+    if (lbl) lbl.textContent = m === 'dark' ? 'Dark' : m === 'system' ? 'System' : 'Light';
+    document.querySelectorAll('#menuDisplaySub [data-display-mode]').forEach(b => b.classList.toggle('active', b.dataset.displayMode === m));
+  }
+  function applyThemeColor(theme) {
+    const t = theme || localStorage.getItem('dk_theme_color') || 'navy';
+    try { localStorage.setItem('dk_theme_color', t); } catch (e) {}
+    document.body.setAttribute('data-dk-theme', t);
+    const lbl = $id('menuThemeVal');
+    if (lbl) lbl.textContent = t === 'purple' ? 'Purple' : t === 'ocean' ? 'Ocean' : 'Navy';
+    document.querySelectorAll('#menuThemeSub [data-theme-color]').forEach(b => b.classList.toggle('active', b.dataset.themeColor === t));
+  }
+  function closeProfileMenu() {
+    const dd = $id('profileDropdown'), btn = $id('logoutBtn');
+    if (dd) dd.classList.add('hidden');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
+  function ensureProfileDialogs() {
+    if (!$id('dkPrefsModal')) {
+      const dlg = document.createElement('dialog');
+      dlg.id = 'dkPrefsModal';
+      dlg.className = 'dk-raise-modal dk-light-modal';
+      dlg.innerHTML = `<div class="dk-raise-head"><h4>User Preferences</h4><button type="button" class="dk-raise-close" data-close-dlg="dkPrefsModal" aria-label="Close">✕</button></div>
+        <form id="dkPrefsForm" class="dk-modal-body">
+          <label class="dk-pref-row"><span>24-hour clock format</span><input type="checkbox" id="dkPrefUse24"></label>
+          <label class="dk-pref-row"><span>Compact card spacing</span><input type="checkbox" id="dkPrefCompact"></label>
+          <div class="dk-modal-actions"><button type="submit" class="dk-btn primary small">Save Preferences</button></div>
+        </form>`;
+      document.body.appendChild(dlg);
+      dlg.onclick = (e) => { if (e.target === dlg) dlg.close(); };
+      dlg.querySelector('[data-close-dlg]').onclick = () => dlg.close();
+      $id('dkPrefsForm').onsubmit = (e) => {
+        e.preventDefault();
+        const u24 = !!$id('dkPrefUse24').checked;
+        const cmp = !!$id('dkPrefCompact').checked;
+        try { localStorage.setItem('dk_use24', u24 ? '1' : '0'); localStorage.setItem('dk_compact', cmp ? '1' : '0'); } catch (err) {}
+        document.body.classList.toggle('dk-compact', cmp);
+        if ($id('dkUse24')) { $id('dkUse24').checked = u24; $id('dkUse24').dispatchEvent(new Event('change')); }
+        dlg.close();
+        toast('Preferences saved.');
+      };
+    }
+    if (!$id('dkPwdModal')) {
+      const dlg = document.createElement('dialog');
+      dlg.id = 'dkPwdModal';
+      dlg.className = 'dk-raise-modal dk-light-modal';
+      dlg.innerHTML = `<div class="dk-raise-head"><h4>Change Password</h4><button type="button" class="dk-raise-close" data-close-dlg="dkPwdModal" aria-label="Close">✕</button></div>
+        <form id="dkPwdForm" class="dk-modal-body">
+          <label class="dk-modal-field"><span>New password</span><input type="password" id="dkPwdNew" minlength="8" required placeholder="At least 8 characters"></label>
+          <label class="dk-modal-field"><span>Confirm password</span><input type="password" id="dkPwdConfirm" minlength="8" required placeholder="Re-enter new password"></label>
+          <div class="dk-modal-actions"><button type="submit" class="dk-btn primary small">Update Password</button></div>
+        </form>`;
+      document.body.appendChild(dlg);
+      dlg.onclick = (e) => { if (e.target === dlg) dlg.close(); };
+      dlg.querySelector('[data-close-dlg]').onclick = () => dlg.close();
+      $id('dkPwdForm').onsubmit = async (e) => {
+        e.preventDefault();
+        if (DEMO()) { toast('Demo preview — password change is disabled.'); dlg.close(); return; }
+        const p1 = $id('dkPwdNew').value, p2 = $id('dkPwdConfirm').value;
+        if (p1 !== p2) { toast('Passwords do not match.', true); return; }
+        try {
+          const { error } = await ctx().client.auth.updateUser({ password: p1 });
+          if (error) throw error;
+          $id('dkPwdForm').reset();
+          dlg.close();
+          toast('Password updated successfully.');
+        } catch (err) { toast(err.message || 'Password update failed.', true); }
+      };
+    }
+  }
+  function initProfileMenuExtras() {
+    const dd = $id('profileDropdown');
+    if (!dd || dd._dkExtrasBound) return;
+    dd._dkExtrasBound = true;
+    ensureProfileDialogs();
+    applyDisplayMode();
+    applyThemeColor();
+    try { document.body.classList.toggle('dk-compact', localStorage.getItem('dk_compact') === '1'); } catch (e) {}
+
+    const myProf = $id('menuMyProfile');
+    if (myProf) myProf.onclick = () => { closeProfileMenu(); clickTab('profile'); };
+
+    const dispBtn = $id('menuDisplayMode'), dispSub = $id('menuDisplaySub');
+    if (dispBtn && dispSub) {
+      dispBtn.onclick = (e) => {
+        e.stopPropagation();
+        const open = dispSub.classList.contains('hidden');
+        dispSub.classList.toggle('hidden', !open);
+        dispBtn.setAttribute('aria-expanded', String(open));
+        if ($id('menuThemeSub')) $id('menuThemeSub').classList.add('hidden');
+      };
+      dispSub.querySelectorAll('[data-display-mode]').forEach(b => {
+        b.onclick = (e) => { e.stopPropagation(); applyDisplayMode(b.dataset.displayMode); };
+      });
+    }
+    const thmBtn = $id('menuThemeColor'), thmSub = $id('menuThemeSub');
+    if (thmBtn && thmSub) {
+      thmBtn.onclick = (e) => {
+        e.stopPropagation();
+        const open = thmSub.classList.contains('hidden');
+        thmSub.classList.toggle('hidden', !open);
+        thmBtn.setAttribute('aria-expanded', String(open));
+        if (dispSub) dispSub.classList.add('hidden');
+      };
+      thmSub.querySelectorAll('[data-theme-color]').forEach(b => {
+        b.onclick = (e) => { e.stopPropagation(); applyThemeColor(b.dataset.themeColor); };
+      });
+    }
+    const prefsBtn = $id('menuUserPrefs');
+    if (prefsBtn) prefsBtn.onclick = () => {
+      closeProfileMenu();
+      const dlg = $id('dkPrefsModal');
+      if (dlg) {
+        try {
+          $id('dkPrefUse24').checked = localStorage.getItem('dk_use24') !== '0';
+          $id('dkPrefCompact').checked = localStorage.getItem('dk_compact') === '1';
+        } catch (e) {}
+        if (typeof dlg.showModal === 'function') dlg.showModal();
+      }
+    };
+    const pwdBtn = $id('menuChangePwd');
+    if (pwdBtn) pwdBtn.onclick = () => {
+      closeProfileMenu();
+      const dlg = $id('dkPwdModal');
+      if (dlg && typeof dlg.showModal === 'function') dlg.showModal();
+    };
+  }
+
   document.addEventListener('DOMContentLoaded', init);
   if (document.readyState !== 'loading') init();
 

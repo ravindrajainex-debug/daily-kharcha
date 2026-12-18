@@ -52,42 +52,108 @@
     box._built = true;
     const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     box.innerHTML = `
+      <div class="dk-att-page-welcome hidden" id="dkAttPageWelcome"></div>
       <div class="dk-card dk-att-today">
-        <div class="dk-section-head"><h3>Attendance</h3><span class="dk-muted" id="dkAttTzLabel"></span></div>
-        <div class="dk-att-today-grid">
-          <div>
-            <div class="dk-att-label">Timings</div>
-            <div class="dk-week-strip" id="dkWeekStrip"></div>
-            <div class="dk-att-shift" id="dkAttTodayShift">Loading…</div>
-            <div class="dk-att-date" id="dkAttTodayDate"></div>
-            <div class="dk-timeline" id="dkTimeline" aria-label="Shift timeline"><div class="dk-timeline-shift" id="dkTimelineShift"></div><div class="dk-timeline-fill" id="dkTimelineFill"></div></div>
-            <div class="dk-timeline-meta"><span id="dkTimingDur">Duration —</span><span id="dkTimingBreak">Break —</span><span id="dkAttTodayWorked">Worked 0h 00m</span></div>
-            <div class="dk-progress" style="margin-top:10px"><div class="dk-progress-fill" id="dkAttTodayFill" style="width:0%"></div></div>
-            <div class="dk-att-hours"><strong id="dkAttTodayReq">0h 00m / 8h 00m required</strong></div>
-            <div class="dk-att-status" id="dkAttTodayStatus">Loading…</div>
-            <div class="dk-geo-msg" id="dkGeoMsg" role="status" aria-live="polite"></div>
+        <div class="dk-section-head">
+          <div class="dk-att-head-title">
+            <h3>Attendance</h3>
+            <span class="dk-geo-msg dk-geo-inline hidden" id="dkGeoMsg" role="status" aria-live="polite"></span>
           </div>
-          <div class="dk-att-today-actions">
-            <div class="dk-clock" id="dkAttTodayClock">--:--</div>
-            <div class="dk-att-date" id="dkAttTodayLiveDate"></div>
-            <div class="dk-att-actions stacked">
-              <button type="button" class="dk-btn primary" id="dkAttClockIn">Clock In</button>
-              <button type="button" class="dk-btn ghost" id="dkAttClockOut" disabled>Clock Out</button>
+          <span class="dk-muted" id="dkAttTzLabel"></span>
+        </div>
+
+        <div class="dk-att-punch-card">
+          <div class="dk-att-punch-top">
+            <span class="dk-att-shift-line" id="dkAttTodayShift">Loading…</span>
+            <span class="dk-att-live-clock" id="dkAttTodayClock">--:--</span>
+          </div>
+
+          <button type="button" class="dk-att-punch-mid" id="dkAttHistoryBtn" aria-expanded="false" title="View past dates login details">
+            <span class="dk-att-id-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="16" rx="2"/>
+                <circle cx="9" cy="11" r="2.2"/>
+                <path d="M5.5 16.5c.7-1.6 2-2.3 3.5-2.3s2.8.7 3.5 2.3"/>
+                <path d="M15 9.5h3.5M15 13h3.5"/>
+              </svg>
+            </span>
+            <span class="dk-att-punch-info">
+              <strong class="dk-att-date-main" id="dkAttTodayDate">—</strong>
+              <span class="dk-att-hours-sub" id="dkAttTodayReq">0h 00m / 8h 00m</span>
+              <span class="dk-progress dk-att-mini-prog"><span class="dk-progress-fill" id="dkAttTodayFill" style="width:0%"></span></span>
+            </span>
+            <span class="dk-att-chevron" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </span>
+          </button>
+
+          <button type="button" class="dk-btn dk-att-clock-toggle is-in" id="dkAttClockBtn">Clock In</button>
+        </div>
+
+        <div class="dk-att-history-drawer hidden" id="dkAttHistoryPanel">
+          <div class="dk-att-history-head">
+            <div>
+              <strong>Past Dates Login Details</strong>
+              <span class="dk-muted">Date-wise Clock In, Clock Out &amp; Correction / Regularization</span>
             </div>
-            <div class="dk-att-actions compact">
-              <button type="button" class="dk-btn ghost small" data-open-form="wfh">Work From Home</button>
-              <button type="button" class="dk-btn ghost small" data-open-form="onduty">On Duty</button>
-              <button type="button" class="dk-btn ghost small" data-open-form="partial">Partial Day Request</button>
-              <button type="button" class="dk-btn ghost small" data-open-form="policy">Attendance Policy</button>
-              <button type="button" class="dk-btn ghost small" id="dkGeoTest">Test my location</button>
+            <div class="dk-row-actions">
+              <button type="button" class="dk-btn primary small" data-open-form="correction">Correction / Regularization</button>
+              <button type="button" class="dk-btn ghost small" id="dkAttHistoryClose">Close</button>
             </div>
+          </div>
+          <div class="dk-att-history-list" id="dkAttHistoryList">
+            <div class="dk-empty">Click &gt; to load past attendance details.</div>
           </div>
         </div>
-        <div class="dk-stat-grid" style="margin-top:14px">
-          <div class="dk-stat"><small>Me · avg hours/day</small><strong id="dkStatMyAvg">—</strong></div>
-          <div class="dk-stat"><small>My Team · avg hours/day</small><strong id="dkStatTeamAvg">—</strong></div>
-          <div class="dk-stat"><small>My on-time arrival</small><strong id="dkStatOnTime">—</strong></div>
-          <div class="dk-stat"><small>Days worked · period</small><strong id="dkStatDays">—</strong><input type="month" id="dkStatsMonth" aria-label="Stats period" style="margin-top:6px;padding:5px 7px;font-size:12px"></div>
+
+        <div class="dk-att-toolbar">
+          <div class="dk-att-geo-tools">
+            <button type="button" class="dk-btn primary small" id="dkRaiseReqBtn">Raise Request</button>
+            <button type="button" class="dk-btn ghost small" data-open-form="policy">Attendance Policy</button>
+            <button type="button" class="dk-btn ghost small" id="dkGeoTest">Test my location</button>
+          </div>
+        </div>
+
+        <dialog class="dk-raise-modal" id="dkRaiseReqModal" aria-labelledby="dkRaiseReqTitle">
+          <div class="dk-raise-head">
+            <h4 id="dkRaiseReqTitle">Raise Request For</h4>
+            <button type="button" class="dk-raise-close" id="dkRaiseReqClose" aria-label="Close">✕</button>
+          </div>
+          <div class="dk-raise-list">
+            <button type="button" class="dk-raise-item" data-raise-kind="wfh">
+              <span class="dk-raise-ico ico-wfh"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-5.5h5V20"/></svg></span>
+              <span>Work from Home</span>
+            </button>
+            <button type="button" class="dk-raise-item" data-raise-kind="partial">
+              <span class="dk-raise-ico ico-partial"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span>
+              <span>Partial Day</span>
+            </button>
+            <button type="button" class="dk-raise-item" data-raise-kind="onduty">
+              <span class="dk-raise-ico ico-onduty"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 16h6"/></svg></span>
+              <span>On Duty</span>
+            </button>
+            <button type="button" class="dk-raise-item" data-raise-kind="shift_change">
+              <span class="dk-raise-ico ico-shift"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 9.5V12l1.5 1.5"/><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"/><path d="M3 21v-5h5"/></svg></span>
+              <span>Shift Change</span>
+            </button>
+            <button type="button" class="dk-raise-item" data-raise-kind="weekly_off">
+              <span class="dk-raise-ico ico-weekoff"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><rect x="7" y="14" width="4" height="4" rx="1"/></svg></span>
+              <span>Weekly Off</span>
+            </button>
+          </div>
+        </dialog>
+
+        <div class="dk-att-stats-wrap">
+          <div class="dk-att-stats-head">
+            <span class="dk-att-bar-label">Attendance Summary</span>
+            <label class="dk-inline-field">Period <input type="month" id="dkStatsMonth" aria-label="Stats period"></label>
+          </div>
+          <div class="dk-stat-grid">
+            <div class="dk-stat"><small>Me · avg hours/day</small><strong id="dkStatMyAvg">—</strong></div>
+            <div class="dk-stat"><small>My Team · avg hours/day</small><strong id="dkStatTeamAvg">—</strong></div>
+            <div class="dk-stat"><small>My on-time arrival</small><strong id="dkStatOnTime">—</strong></div>
+            <div class="dk-stat"><small>Days worked · period</small><strong id="dkStatDays">—</strong></div>
+          </div>
         </div>
       </div>
 
@@ -240,6 +306,18 @@
   }
   function wrapText() { /* header title tweak depending mount */ }
 
+  function renderPageWelcome(show) {
+    const el = $id('dkAttPageWelcome'); if (!el) return;
+    if (!show) { el.classList.add('hidden'); return; }
+    const c = ctx();
+    const name = (c.profile && c.profile.full_name) || 'there';
+    const first = String(name).trim().split(/\s+/)[0] || 'there';
+    const comp = c.activeCompany || {};
+    const compName = comp.company_name || 'Company';
+    const logo = comp.logo_url ? `<img class="dk-company-logo-badge" src="${esc(comp.logo_url)}" alt="${esc(compName)} logo">` : `<div class="dk-company-logo-fallback" title="${esc(compName)}">${esc(compName.slice(0, 2).toUpperCase())}</div>`;
+    el.innerHTML = `<div class="dk-att-welcome-copy"><h2>Welcome ${esc(first)}!</h2><span class="dk-muted">${esc(compName)}</span></div>${logo}`;
+    el.classList.remove('hidden');
+  }
   function mountDashboard() {
     if (!isOrg()) return;
     const host = $id('dkDashAttendanceMount');
@@ -247,6 +325,7 @@
     const box = ensureBox();
     if (box.parentNode !== host) host.replaceChildren(box);
     buildShell(box);
+    renderPageWelcome(false);
     refresh();
   }
   function ensurePageBox() {
@@ -266,7 +345,9 @@
   }
   function mountPage() {
     if (!isOrg()) return;
+    if ($id('pageHead')) $id('pageHead').classList.add('hidden');
     ensurePageBox();
+    renderPageWelcome(false);
     refresh();
   }
 
@@ -294,9 +375,45 @@
         toast('Correction request sent to your manager.'); $id('dkCorrForm').reset(); $id('dkReqFormsCard').classList.add('hidden'); refresh();
       } catch (err) { toast(err.message || 'Correction request failed', true); }
     };
-    $id('dkAttClockIn').onclick = () => doClock('in');
+    const clockBtn = $id('dkAttClockBtn');
+    if (clockBtn) clockBtn.onclick = () => {
+      const open = !!(state.day && (state.day.sessions || []).find(s => s.open));
+      doClock(open ? 'out' : 'in');
+    };
+    const histBtn = $id('dkAttHistoryBtn'), histClose = $id('dkAttHistoryClose');
+    if (histBtn) histBtn.onclick = () => toggleHistoryDrawer();
+    if (histClose) histClose.onclick = () => toggleHistoryDrawer(false);
+    const raiseBtn = $id('dkRaiseReqBtn'), raiseModal = $id('dkRaiseReqModal'), raiseClose = $id('dkRaiseReqClose');
+    const closeRaiseModal = () => { if (raiseModal && raiseModal.open) raiseModal.close(); else if (raiseModal) raiseModal.classList.remove('open-fallback'); };
+    if (raiseBtn && raiseModal) {
+      raiseBtn.onclick = () => {
+        if (typeof raiseModal.showModal === 'function') raiseModal.showModal();
+        else raiseModal.classList.add('open-fallback');
+      };
+    }
+    if (raiseClose) raiseClose.onclick = closeRaiseModal;
+    if (raiseModal) {
+      raiseModal.onclick = (e) => { if (e.target === raiseModal) closeRaiseModal(); };
+      raiseModal.querySelectorAll('[data-raise-kind]').forEach(b => {
+        b.onclick = () => {
+          const kind = b.dataset.raiseKind;
+          closeRaiseModal();
+          if (kind === 'shift_change' || kind === 'weekly_off') {
+            const tabBtn = box.querySelector('[data-logtab="shifts"]');
+            if (tabBtn) tabBtn.click();
+            const form = $id('dkShiftSwapForm');
+            if (form) {
+              const reasonEl = $id('dkSwapReason');
+              if (reasonEl && !reasonEl.value) reasonEl.placeholder = kind === 'weekly_off' ? 'Weekly off swap / change request' : 'Shift change request';
+              form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+          } else {
+            openForm(kind);
+          }
+        };
+      });
+    }
     $id('dkGeoTest').onclick = () => testMyLocation();
-    $id('dkAttClockOut').onclick = () => doClock('out');
     // logs tabs
     box.querySelectorAll('[data-logtab]').forEach(b => b.onclick = () => {
       state.logTab = b.dataset.logtab;
@@ -469,22 +586,37 @@
     const hasTarget = d.has_target != null ? !!d.has_target : (!!d.shift_name && Number(d.required_minutes) > 0);
     const req = hasTarget ? (Number(d.required_minutes) || 0) : 0;
     const isToday = d.date === state.today;
-    $id('dkAttTodayDate').textContent = new Date(d.date + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }) + (isToday ? ' · Today' : '');
-    const sh = d.shift_name ? `${d.shift_name} · ${d.shift_start} – ${d.shift_end}${d.shift_break_minutes ? ' · ' + d.shift_break_minutes + 'm break' : ''}` : (d.is_leave ? 'Leave' : d.is_wfh ? 'Work From Home' : d.is_holiday ? 'Holiday' : d.is_weekly_off ? 'Weekly Off' : 'No shift assigned');
+    const dtObj = new Date(d.date + 'T00:00:00');
+    const dayNum = dtObj.toLocaleDateString('en-IN', { day: '2-digit' });
+    const monStr = dtObj.toLocaleDateString('en-IN', { month: 'short' });
+    const wkStr = dtObj.toLocaleDateString('en-IN', { weekday: 'short' });
+    $id('dkAttTodayDate').textContent = `${dayNum} ${monStr} · ${wkStr}` + (isToday ? ' (Today)' : '');
+    const sh = d.shift_name ? `${d.shift_start} – ${d.shift_end} · ${d.shift_name}` : (d.is_leave ? 'Leave' : d.is_wfh ? 'Work From Home' : d.is_holiday ? 'Holiday' : d.is_weekly_off ? 'Weekly Off' : 'No shift assigned');
     $id('dkAttTodayShift').textContent = sh;
     const worked = computeWorked(d);
-    $id('dkAttTodayWorked').textContent = 'Worked ' + hm(worked);
-    $id('dkAttTodayReq').textContent = hasTarget ? (hm(worked) + ' / ' + hm(req) + ' required') : (d.shift_name ? 'No target hours set' : 'No shift assigned — no target hours');
-    $id('dkAttTodayFill').style.width = (hasTarget && req) ? Math.min(100, Math.round(worked / req * 100)) + '%' : '0%';
-    $id('dkTimingDur').textContent = 'Duration ' + hm(worked);
-    $id('dkTimingBreak').textContent = 'Break ' + hm(d.break_minutes || 0);
-    const st = $id('dkAttTodayStatus'); st.textContent = STATUS_LABEL[d.status] || d.status || '—';
     const open = !!(d.sessions || []).find(s => s.open);
-    const inBtn = $id('dkAttClockIn'), outBtn = $id('dkAttClockOut');
+    const targetMins = req > 0 ? req : 480;
+    const fmtTimer = (mins) => {
+      const totalSec = Math.max(0, Math.floor((Number(mins) || 0) * 60));
+      const h = Math.floor(totalSec / 3600), m = Math.floor((totalSec % 3600) / 60), s = totalSec % 60;
+      return open ? `${pad(h)}:${pad(m)}:${pad(s)}` : hm(mins);
+    };
+    if ($id('dkAttTodayWorked')) $id('dkAttTodayWorked').textContent = 'Worked ' + hm(worked);
+    $id('dkAttTodayReq').textContent = `${fmtTimer(worked)} / ${hm(targetMins)}`;
+    $id('dkAttTodayFill').style.width = Math.min(100, Math.round(worked / targetMins * 100)) + '%';
+    if ($id('dkTimingDur')) $id('dkTimingDur').textContent = 'Duration ' + hm(worked);
+    if ($id('dkTimingBreak')) $id('dkTimingBreak').textContent = 'Break ' + hm(d.break_minutes || 0);
+    const st = $id('dkAttTodayStatus'); if (st) { st.textContent = STATUS_LABEL[d.status] || d.status || '—'; st.className = 'dk-chip dk-att-status-pill status-' + (d.status || 'not_started'); }
+    const clockBtn = $id('dkAttClockBtn');
     const gs = state.geoStatus;
     const noOfficeBlock = !!(gs && gs.geolocation_required && !gs.skip_location && !(gs.offices || []).length);
-    if (inBtn) { inBtn.disabled = !isToday || open || state.busy || noOfficeBlock; inBtn.title = noOfficeBlock ? 'No office location is assigned to you. Contact HR/Admin to assign one.' : ''; }
-    if (outBtn) { outBtn.disabled = !open || state.busy || (noOfficeBlock && !open); }
+    if (clockBtn) {
+      clockBtn.textContent = open ? 'Clock Out' : 'Clock In';
+      clockBtn.classList.toggle('is-out', open);
+      clockBtn.classList.toggle('is-in', !open);
+      clockBtn.disabled = open ? state.busy : (!isToday || state.busy || noOfficeBlock);
+      clockBtn.title = (!open && noOfficeBlock) ? 'No office location is assigned to you. Contact HR/Admin to assign one.' : '';
+    }
     const gm = $id('dkGeoMsg');
     if (noOfficeBlock && gm) { gm.textContent = 'Clock In disabled: Geolocation is ON but no office location is assigned to you. Contact HR/Admin to assign an office.'; gm.dataset.tone = 'warn'; gm.classList.remove('hidden'); }
     // Timeline bar: position shift span and session fills over a 16h window around shift start
@@ -693,7 +825,7 @@
       const d = Object.assign({}, data || {}, { _fetchedAt: Date.now() });
       state.day = d; renderWeekStrip(); renderTimings();
     } catch (e) {
-      $id('dkAttTodayShift').textContent = 'Attendance unavailable'; $id('dkAttTodayStatus').textContent = e.message || 'Error';
+      $id('dkAttTodayShift').textContent = 'Attendance unavailable'; if ($id('dkAttTodayStatus')) $id('dkAttTodayStatus').textContent = e.message || 'Error';
     }
   }
   async function loadGeoStatus() {
@@ -706,6 +838,8 @@
       if (error) throw error;
       state.geoStatus = data || null;
       renderPolicyText();
+      const testBtn = $id('dkGeoTest');
+      if (testBtn) testBtn.classList.toggle('hidden', !!(data && data.skip_location));
       if (data && data.skip_location) showGeoMessage(data.bypass ? 'Approved ' + String(data.bypass).replace('_', ' ') + ' day — geofence bypassed.' : 'Geolocation is OFF for your account — location not requested.', 'info');
       else if (data) showGeoMessage(`Geofence ON · Office radius (allowed distance): ${(data.offices || []).map(o => o.name + ' ' + o.radius_m + ' m').join(', ') || 'no office assigned yet'} · GPS accuracy limit: ±${data.accuracy_limit_m || 150} m (max ±${data.accuracy_max_m || 250} m) — accuracy above the limit but within max is allowed & flagged for HR review`, 'info');
     } catch (e) { /* older db fallback */ }
@@ -737,6 +871,80 @@
       else if (!parts.includes(label)) parts.push(label);
     });
     return parts.join(', ') || '—';
+  }
+  async function toggleHistoryDrawer(force) {
+    const panel = $id('dkAttHistoryPanel'), btn = $id('dkAttHistoryBtn');
+    if (!panel || !btn) return;
+    const show = typeof force === 'boolean' ? force : panel.classList.contains('hidden');
+    panel.classList.toggle('hidden', !show);
+    btn.setAttribute('aria-expanded', show ? 'true' : 'false');
+    if (show) await loadHistoryDrawer();
+  }
+  async function loadHistoryDrawer() {
+    const list = $id('dkAttHistoryList'); if (!list) return;
+    if (DEMO()) {
+      const today = new Date();
+      const samples = [
+        { off: 1, inT: '09:56', outT: '19:04', worked: 488, req: 480, status: 'present', loc: 'Inside 42m' },
+        { off: 2, inT: '10:18', outT: '19:15', worked: 477, req: 480, status: 'late', loc: 'Inside 68m' },
+        { off: 3, inT: '09:58', outT: '19:00', worked: 482, req: 480, status: 'wfh', loc: 'WFH' },
+        { off: 4, inT: '10:02', outT: '19:05', worked: 483, req: 480, status: 'present', loc: 'Inside 35m' },
+        { off: 5, inT: '—', outT: '—', worked: 0, req: 0, status: 'weekly_off', loc: 'Weekly off' }
+      ];
+      list.innerHTML = samples.map(s => {
+        const dt = new Date(today); dt.setDate(dt.getDate() - s.off);
+        const ds = localDate(dt);
+        const label = dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', weekday: 'short' });
+        return `<div class="dk-att-hist-row">
+          <div class="dk-att-hist-date"><strong>${esc(label)}</strong><span class="dk-chip status-${esc(s.status)}">${esc(STATUS_LABEL[s.status] || s.status)}</span></div>
+          <div class="dk-att-hist-times"><span>In: <strong>${esc(s.inT)}</strong></span><span>Out: <strong>${esc(s.outT)}</strong></span></div>
+          <div class="dk-att-hist-meta"><span><strong>${hm(s.worked)}</strong>${s.req ? ' / ' + hm(s.req) : ''} · <span class="dk-muted">${esc(s.loc)}</span></span><button type="button" class="dk-btn ghost small" data-regularize-date="${esc(ds)}">Regularize</button></div>
+        </div>`;
+      }).join('');
+      list.querySelectorAll('[data-regularize-date]').forEach(b => b.onclick = () => {
+        openForm('correction');
+        if ($id('dkCorrDate')) $id('dkCorrDate').value = b.dataset.regularizeDate;
+      });
+      return;
+    }
+    list.innerHTML = '<div class="dk-empty">Loading past login details…</div>';
+    try {
+      const c = ctx(), today = new Date(), fromDt = new Date(today);
+      fromDt.setDate(fromDt.getDate() - 29);
+      const from = localDate(fromDt), to = localDate(today);
+      const [histRes, locRes] = await Promise.all([
+        c.client.rpc('my_attendance_history', { p_company: companyId(), p_from: from, p_to: to }),
+        c.client.rpc('attendance_session_locations', { p_company: companyId(), p_from: from, p_to: to, p_user: null })
+      ]);
+      if (histRes.error) throw histRes.error;
+      const locMap = {};
+      if (!locRes.error && Array.isArray(locRes.data)) {
+        locRes.data.forEach(s => { (locMap[s.work_date] = locMap[s.work_date] || []).push(s); });
+      }
+      const days = ((histRes.data && histRes.data.days) || []).slice().reverse();
+      if (!days.length) { list.innerHTML = '<div class="dk-empty">No past attendance records found in the last 30 days.</div>'; return; }
+      list.innerHTML = days.map(d => {
+        const dt = new Date(d.date + 'T00:00:00');
+        const label = dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', weekday: 'short' });
+        const sess = locMap[d.date] || [];
+        const firstIn = d.first_in || (sess[0] && sess[0].clock_in_at) || null;
+        const lastOut = d.last_out || (sess.length && sess[sess.length - 1].clock_out_at) || null;
+        const inStr = firstIn ? timeInTz(firstIn, state.tz) : '—';
+        const outStr = lastOut ? timeInTz(lastOut, state.tz) : (firstIn ? 'Open' : '—');
+        const locText = logLocationText(d, locMap);
+        return `<div class="dk-att-hist-row">
+          <div class="dk-att-hist-date"><strong>${esc(label)}</strong><span class="dk-chip status-${esc(d.status)}">${esc(STATUS_LABEL[d.status] || d.status)}</span></div>
+          <div class="dk-att-hist-times"><span>In: <strong>${esc(inStr)}</strong></span><span>Out: <strong>${esc(outStr)}</strong></span></div>
+          <div class="dk-att-hist-meta"><span><strong>${hm(d.worked_minutes)}</strong>${d.required_minutes ? ' / ' + hm(d.required_minutes) : ''} · <span class="dk-muted">${esc(locText)}</span></span><button type="button" class="dk-btn ghost small" data-regularize-date="${esc(d.date)}">Regularize</button></div>
+        </div>`;
+      }).join('');
+      list.querySelectorAll('[data-regularize-date]').forEach(b => b.onclick = () => {
+        openForm('correction');
+        if ($id('dkCorrDate')) $id('dkCorrDate').value = b.dataset.regularizeDate;
+      });
+    } catch (e) {
+      list.innerHTML = '<div class="dk-empty">' + esc(e.message || 'Unable to load past attendance details') + '</div>';
+    }
   }
   async function loadLog() {
     const c = ctx(); const body = $id('dkLogBody'); if (!body) return;
@@ -1010,7 +1218,7 @@
   if (window.DKShell && window.DKShell.register) {
     window.DKShell.register({
       afterTab(tab) {
-        if (tab === 'attendance') { ensurePageBox(); refresh(); }
+        if (tab === 'attendance') { mountPage(); }
       }
     });
   }
